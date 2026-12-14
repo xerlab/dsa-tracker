@@ -90,6 +90,12 @@ describe('jts-7.0 matches the documented facts', () => {
     expect(rows.length, `nameless rows: ${rows.join(', ')}`).toBe(facts.namelessRows);
   });
 
+  it('keeps the text of a formula cell, never the formula (Topics C1:73 is a HYPERLINK)', () => {
+    const leaked = c.placements.filter((p) => /^=|HYPERLINK\(/i.test(p.name ?? '')).map(ref);
+    expect(leaked).toEqual([]);
+    expect(c.placements.find((p) => p.code === 'SRM149-D1-500')?.name).toBe('MessageMess');
+  });
+
   it('has 213 formula videos; extra plain-hyperlink videos are exactly the Q-3 rows', () => {
     const formula = c.placements.filter((p) => p.videoSource === 'formula').map(ref);
     const hyperlink = c.placements.filter((p) => p.videoSource === 'hyperlink').map(ref);

@@ -147,10 +147,10 @@ def read_topics(wb) -> dict:
         key = canonical(code)
         if key in out:
             continue  # first row wins (deterministic)
-        name = ws.cell(r, 1).value
+        name, _ = cell_link(ws.cell(r, 1))  # one Topics name is a HYPERLINK() formula: keep its text
         out[key] = {
             "row": r,
-            "name": name.strip() if isinstance(name, str) and name.strip() else None,
+            "name": name if name else None,
             "tags": ws.cell(r, 14).value if isinstance(ws.cell(r, 14).value, str) else None,
             "catCode": ws.cell(r, 15).value,
             "difficulty": number(ws.cell(r, 16).value),

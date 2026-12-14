@@ -7871,7 +7871,7 @@
    "seq": 52,
    "sourceRow": 73,
    "code": "SRM149-D1-500",
-   "name": "=HYPERLINK(\"https://community.topcoder.com/stat?c=problem_statement&pm=1331&rd=4550\",\"MessageMess\")",
+   "name": "MessageMess",
    "url": null,
    "fill": "FFEAD1DC",
    "kind": "knowledge",
