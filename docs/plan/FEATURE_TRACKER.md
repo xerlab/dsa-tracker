@@ -139,12 +139,12 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | NFR-3 | Local-first and offline: every feature except judge sync and opening links works with no network. | 3 | Todo |  |  |
 | NFR-4 | Lightweight: idle memory ideally under 150 MB, idle CPU about 0%, and the flyout opens in under 150 ms after w… | 9 | Todo |  |  |
 | NFR-5 | Reliable timing: drift under 1 s per hour; persisted at least every second while running. | 3,9 | Todo |  |  |
-| NFR-6 | Calm: no modal dialogs during an attempt, no sounds by default, no flashing; motion respects prefers-reduced-m… | 2,4 | Todo |  |  |
-| NFR-7 | Accessibility: keyboard-reachable controls; a visible focus ring (2 px plus 1 px inner); targets at least 24 p… | 2–9 | Todo |  |  |
-| NFR-8 | Design fidelity: matches the prototype screenshots in both themes (see CLAUDE.md § Design fidelity). | 2,4,6,7 | Todo |  |  |
+| NFR-6 | Calm: no modal dialogs during an attempt, no sounds by default, no flashing; motion respects prefers-reduced-m… | 2,4 | In progress | `tools/visual/motion.spec.ts` | P2: reduced motion stops the Dot pulse and popup entry animations (Chromium + WebKit). Card motion (slide, accept beat, 260 ms expand) in P4/P6. |
+| NFR-7 | Accessibility: keyboard-reachable controls; a visible focus ring (2 px plus 1 px inner); targets at least 24 p… | 2–9 | In progress | `packages/design-system/src/components.test.tsx` (roles, names, keyboard, axe) | P2: primitives have accessible names, radio/switch/listbox roles, arrow-key radios, Esc/outside close; axe clean in both themes (contrast not yet measured). Screens in P4–P9. |
+| NFR-8 | Design fidelity: matches the prototype screenshots in both themes (see CLAUDE.md § Design fidelity). | 2,4,6,7 | In progress | `tools/visual/parity.spec.ts` | P2: 16 component cases pixel-identical to the prototype components, both themes, Chromium + WebKit (`docs/progress/evidence/phase-2/`). Screen comparison vs /screenshots from P4. |
 | NFR-9 | Privacy: no telemetry by default, and no data leaves the machine except calls to judge APIs the user enables. | 3 | Todo |  |  |
 | NFR-10 | Data durability: schema migrations are versioned; there's a backup before each migration; the store is never c… | 3 | Todo |  |  |
-| NFR-11 | Fonts and assets bundled: no CDN at runtime. | 2 | Todo |  |  |
+| NFR-11 | Fonts and assets bundled: no CDN at runtime. | 2 | In progress | `npm run build:web` scan (PHASE-2.md) | P2: fonts from @fontsource (26 files bundled), icons inlined by Vite, no external asset URL in the build. Final check on the packaged app in P10. |
 | NFR-12 | Internationalisation-ready: strings externalised; logical CSS properties; digits isolated LTR. Arabic and RTL … | 9 | Todo |  |  |
 
 ## Acceptance criteria (PRD §10)
@@ -202,7 +202,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | F-3 | Subtopics = the tags after a problem's first tag, as written. Bracketed author notes and "NA" are excluded. Di… | 6 | Todo |  |  |
 | F-4 | Subtopic states Not yet / Learning / Covered (0 / ≥1 / all solved); small subtopics (<3 problems, keeping at l… | 6 | Todo |  |  |
 | F-5 | History keeps only the year view (half-year pages). The Week/Month/Year control is removed; the header starts … | 6 | Todo |  |  |
-| F-6 | Scrollbars are 3 px (thumb radius 1.5). No visible scrollbar in the TimeSelect columns and the topics sidebar … | 2,6 | Todo |  |  |
+| F-6 | Scrollbars are 3 px (thumb radius 1.5). No visible scrollbar in the TimeSelect columns and the topics sidebar … | 2,6 | In progress | `tools/visual/parity.spec.ts` (time-select-open) | P2: 3 px identity scrollbars in base.css; TimeSelect columns have no visible scrollbar (matches the prototype). Topics sidebar in P6. |
 | F-7 | Topic rows in the sidebar are 30 px tall (was 26); in By-level mode the list shows half of the next row under … | 6 | Todo |  |  |
 | F-8 | The Ready status says "(sheet pace)" only when "Adjust by difficulty" is on. | 4 | Todo |  |  |
 | F-9 | Alternatives reviewed and rejected on 14 Dec: two scope pickers, a topic×level matrix selector, a level strip … | 6 | Todo |  |  |

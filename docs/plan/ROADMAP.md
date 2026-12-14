@@ -82,14 +82,16 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 2: Design system port
-- [ ] P2.1 Port `tokens.css`, `base.css` (focus ring, 3 px identity scrollbars, no-scrollbar exceptions) and the Problems palettes. Bundle the fonts locally (IBM Plex Sans Arabic and IBM Plex Sans; Manrope Variable for the clock only).
-- [ ] P2.2 Icon component (Fluent 16 px via CSS mask) with the registry in `docs/design/icons-fonts-assets.md`, plus `byTopic`, `byLevel`, `practicing` and `bookBulb`.
-- [ ] P2.3 Primitives, with every state from `components.md` A.1/A.2:
+- [x] P2.1 Port `tokens.css`, `base.css` (focus ring, 3 px identity scrollbars, no-scrollbar exceptions) and the Problems palettes. Bundle the fonts locally (IBM Plex Sans Arabic and IBM Plex Sans; Manrope Variable for the clock only).
+- [x] P2.2 Icon component (Fluent 16 px via CSS mask) with the registry in `docs/design/icons-fonts-assets.md`, plus `byTopic`, `byLevel`, `practicing` and `bookBulb`.
+- [x] P2.3 Primitives, with every state from `components.md` A.1/A.2:
   - IconButton, Button, SegmentedControl, **IconSwitch**, Switch, Stepper, **Select**, **TimeSelect** (no scrollbar), Dot;
   - Flyout, Divider, SettingRow, Tooltip (session ring style).
-- [ ] P2.4 Domain pieces: TimerRing (`display="icon"`), TimeReadout, ProblemTitle, Tag, `formatDuration` and `spokenDuration` (exact formats).
-- [ ] P2.5 A component gallery (Storybook or a simple page) in both themes, plus visual snapshots against the prototype's components.
-- [ ] P2.6 `PHASE-2.md`.
+- [x] P2.4 Domain pieces: TimerRing (`display="icon"`), TimeReadout, ProblemTitle, Tag, `formatDuration` and `spokenDuration` (exact formats).
+- [x] P2.5 A component gallery (Storybook or a simple page) in both themes, plus visual snapshots against the prototype's components.
+- [x] P2.6 `PHASE-2.md`.
+
+> Done 2026-12-14 (PHASE-2.md). Visual check = pixel parity with the prototype's own components (16 cases, both themes, Chromium + WebKit); product-owner review of the gallery still open. Ubuntu waits on Q-1.
 
 **Exit:** component tests pass, visual snapshots are approved, both themes work, and reduced motion is respected. **Covers:** NFR-6, NFR-11, design-system.md, F-6.
 

@@ -34,14 +34,19 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 2)
-- [ ] P2.1 Tokens/base CSS (ported in P0, byte-identical) + Problems palettes; fonts bundled locally (Plex Sans Arabic, Plex Sans, Manrope Variable for the clock only)
-- [ ] P2.2 Icon component (Fluent 16 px via CSS mask) + registry from icons-fonts-assets.md, incl. byTopic, byLevel, practicing, bookBulb
-- [ ] P2.3 Primitives with every state (components.md A.1/A.2): IconButton, Button, SegmentedControl, IconSwitch, Switch, Stepper, Select, TimeSelect, Dot, Flyout, Divider, SettingRow, Tooltip
-- [ ] P2.4 Domain pieces: TimerRing, TimeReadout, ProblemTitle, Tag, formatDuration/spokenDuration
-- [ ] P2.5 Component gallery in both themes + visual snapshots against the prototype components
-- [ ] P2.6 `PHASE-2.md`
+## Current phase plan (Phase 3)
+- [ ] P3.1 SQLite schema + migrations (data-model §3 + problem_subtopic), WAL, settings store with §3.1 defaults (30 min)
+- [ ] P3.2 Event log with compensating-event Undo (state-management §5)
+- [ ] P3.3 Rust clock: monotonic + wall, boot id, ≥1 Hz heartbeat, suspend/resume hooks (G-12)
+- [ ] P3.4 Attempt state machine + guards (G-1, G-2, G-11)
+- [ ] P3.5 Interval maths: pause, defer, reset, suspend gaps, reboot, midnight split
+- [ ] P3.6 Plan generation (G-9, G-10)
+- [ ] P3.7 Selectors: status, level/topic/subtopic/challenge progress, history day aggregates, session progress (G-14)
+- [ ] P3.8 Recovery → Paused at the last heartbeat (FR-92, EC-3)
+- [ ] P3.9 Property tests (fast-check); ≥90% branch coverage on core
+- [ ] P3.10 `PHASE-3.md`
 
+Phase 2 (done with exceptions): P2.1–P2.6 ✓ · gallery pixel-identical to the prototype components · PO review of visuals and Ubuntu run open.
 Phase 1 (done with exceptions): P1.1–P1.6 ✓ · three sheet-vs-doc differences escalated as Q-3 · Ubuntu run waits on Q-1.
 Phase 0 (done with exceptions): P0.1–P0.7, P0.9 ✓ · P0.8 Windows ✓ / Ubuntu + tray click Not verified.
 
