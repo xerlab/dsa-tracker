@@ -31,6 +31,20 @@ pub struct Skeleton {
     clock: Arc<dyn Clock>,
     attempt_id: Option<String>,
     recovered: bool,
+    /// The previous heartbeat: (boot id, monotonic ms, since-boot ms).
+    last_tick: Option<(String, i64, i64)>,
+}
+
+/// Sleep shows up as the suspend-including clock running ahead of the monotonic one. Scheduling
+/// delays move both clocks alike, so 2 s is far above noise and far below any real sleep.
+pub const SUSPEND_GAP_MS: i64 = 2_000;
+
+/// What one heartbeat did.
+#[derive(Debug)]
+pub struct Tick {
+    pub now: Stamp,
+    /// Attempts paused because the machine slept since the previous tick (G-12).
+    pub suspended: Vec<String>,
 }
 
 impl Skeleton {
@@ -46,6 +60,7 @@ impl Skeleton {
             clock,
             attempt_id,
             recovered,
+            last_tick: None,
         })
     }
 
@@ -108,11 +123,26 @@ impl Skeleton {
         self.clock.now()
     }
 
-    /// Called by the heartbeat thread (≥1 Hz). Persists the heartbeat while running and returns the
-    /// state so the tray tooltip can mirror it (FR-82) while the WebView is hidden.
-    pub fn tick(&self) -> Result<SkeletonState> {
-        self.store.heartbeat_running(&self.clock.now())?;
-        self.state()
+    /// Called by the heartbeat thread (≥1 Hz). If the machine slept since the previous tick, every
+    /// running attempt is first closed at its last heartbeat and left Paused (G-12: "close the
+    /// interval at the last durable timestamp"); then the heartbeat is persisted for what still runs.
+    pub fn tick(&mut self) -> Result<Tick> {
+        let now = self.clock.now();
+        let since_boot = self.clock.since_boot_ms();
+        let slept = match self.last_tick.take() {
+            Some((boot, mono, prev_boot_ms)) if boot == now.boot_id => {
+                (since_boot - prev_boot_ms) - (now.mono_ms - mono) > SUSPEND_GAP_MS
+            }
+            _ => false,
+        };
+        self.last_tick = Some((now.boot_id.clone(), now.mono_ms, since_boot));
+        let suspended = if slept {
+            self.store.close_open_at_last_durable("suspend")?
+        } else {
+            Vec::new()
+        };
+        self.store.heartbeat_running(&now)?;
+        Ok(Tick { now, suspended })
     }
 }
 
@@ -170,9 +200,41 @@ mod tests {
         assert_eq!(tooltip(&sk.state().unwrap()), "DSA Tracker");
         sk.toggle().unwrap();
         p.advance(62_000);
-        assert_eq!(tooltip(&sk.tick().unwrap()), "1:02 · Summation of Four");
+        sk.tick().unwrap();
+        assert_eq!(tooltip(&sk.state().unwrap()), "1:02 · Summation of Four");
         sk.toggle().unwrap();
         assert_eq!(tooltip(&sk.state().unwrap()), "Paused · Summation of Four");
+    }
+
+    #[test]
+    fn sleep_pauses_at_the_last_heartbeat() {
+        let (p, mut sk) = setup();
+        sk.toggle().unwrap();
+        p.advance(500);
+        assert!(sk.tick().unwrap().suspended.is_empty());
+        p.advance(500);
+        assert!(sk.tick().unwrap().suspended.is_empty());
+        // The machine sleeps for an hour; the first tick after resume notices it.
+        p.sleep(3_600_000);
+        p.advance(300);
+        let t = sk.tick().unwrap();
+        assert_eq!(t.suspended.len(), 1);
+        let s = sk.state().unwrap();
+        // Closed at the last heartbeat (1 000 ms), not at the tick after resume.
+        assert_eq!((s.status, s.elapsed_ms), (Status::Paused, 1_000));
+        // Further ticks see no new sleep and nothing running.
+        p.advance(500);
+        assert!(sk.tick().unwrap().suspended.is_empty());
+    }
+
+    #[test]
+    fn scheduling_delays_are_not_sleep() {
+        let (p, mut sk) = setup();
+        sk.toggle().unwrap();
+        sk.tick().unwrap();
+        p.advance(5_000); // the heartbeat thread was starved, but the machine was awake
+        assert!(sk.tick().unwrap().suspended.is_empty());
+        assert_eq!(sk.state().unwrap().status, Status::Running);
     }
 
     #[test]

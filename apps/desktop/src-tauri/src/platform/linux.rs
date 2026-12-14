@@ -1,9 +1,30 @@
 //! Linux platform services (Ubuntu GNOME + AppIndicator, KDE Plasma; G-4, G-5).
 
-use super::{PlatformInfo, PlatformServices};
+use super::{xdg, AppIdentity, PlatformInfo, PlatformServices};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 
 pub struct LinuxPlatform;
+
+/// `$XDG_CONFIG_HOME`, defaulting to `~/.config`.
+fn config_home() -> Result<PathBuf, String> {
+    match std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
+        Some(dir) => Ok(PathBuf::from(dir)),
+        None => std::env::var_os("HOME")
+            .map(|h| PathBuf::from(h).join(".config"))
+            .ok_or_else(|| "HOME is not set".to_string()),
+    }
+}
+
+fn clock_ms(id: libc::clockid_t) -> i64 {
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: valid out-pointer and a supported clock id.
+    unsafe { libc::clock_gettime(id, &mut ts) };
+    ts.tv_sec as i64 * 1000 + ts.tv_nsec as i64 / 1_000_000
+}
 
 impl PlatformServices for LinuxPlatform {
     fn info(&self) -> PlatformInfo {
@@ -19,13 +40,25 @@ impl PlatformServices for LinuxPlatform {
 
     fn mono_ms(&self) -> i64 {
         // CLOCK_MONOTONIC does not advance during suspend on Linux (unlike CLOCK_BOOTTIME).
-        let mut ts = libc::timespec {
-            tv_sec: 0,
-            tv_nsec: 0,
-        };
-        // SAFETY: valid out-pointer and a supported clock id.
-        unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut ts) };
-        ts.tv_sec as i64 * 1000 + ts.tv_nsec as i64 / 1_000_000
+        clock_ms(libc::CLOCK_MONOTONIC)
+    }
+
+    fn since_boot_ms(&self) -> i64 {
+        clock_ms(libc::CLOCK_BOOTTIME)
+    }
+
+    fn autostart_enabled(&self, app: &AppIdentity) -> Result<bool, String> {
+        Ok(xdg::is_enabled(&xdg::entry_path(&config_home()?, app.id)))
+    }
+
+    fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String> {
+        // An AppImage runs from a temporary mount: start the AppImage file itself.
+        let exe = std::env::var_os("APPIMAGE")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| app.exe.to_path_buf());
+        let path = xdg::entry_path(&config_home()?, app.id);
+        xdg::set_enabled(&path, &xdg::desktop_entry(app.name, &exe), enabled)
+            .map_err(|e| e.to_string())
     }
 
     fn boot_id(&self) -> String {

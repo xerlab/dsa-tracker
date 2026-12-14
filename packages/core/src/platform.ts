@@ -18,6 +18,19 @@ export interface TrayStatus {
   state: TrayState;
   /** Mirrors the prototype taskbar pill: "29:58 · Summation of Four", "Paused · …", "1/3 today". */
   tooltip: string;
+  /**
+   * While an attempt runs: its time `elapsedMs` at backend monotonic `atMonoMs`, so the shell can keep
+   * the tooltip ticking while the flyout is hidden and its timers are throttled (FR-82, EC-2).
+   */
+  live?: TrayLive;
+}
+
+export interface TrayLive {
+  elapsedMs: number;
+  atMonoMs: number;
+  /** Countdown target in seconds; null in stopwatch mode. */
+  targetSec: number | null;
+  name: string;
 }
 
 export interface NotifyRequest {

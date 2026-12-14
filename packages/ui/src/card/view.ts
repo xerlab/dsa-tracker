@@ -20,6 +20,7 @@ import {
   type SolvePhase,
   type Stamp,
   type Tracker,
+  type TrayStatus,
 } from '@dsa/core';
 
 export type CardPhase = 'untouched' | 'opening' | 'solving' | 'paused' | 'deferred' | 'accepted';
@@ -269,10 +270,7 @@ export function fullVideoTitle(t: string) {
  * The tray tooltip, as the prototype's taskbar pill reads (Explore.tsx): "29:58 · Summation of Four",
  * "1:05 over · …" past the target, "Paused · …", otherwise "N/3 today".
  */
-export function trayTooltip(v: CardView | null): {
-  state: 'idle' | 'running' | 'paused' | 'overtime';
-  tooltip: string;
-} {
+export function trayTooltip(v: CardView | null, atMonoMs?: number): TrayStatus {
   if (!v) return { state: 'idle', tooltip: 'DSA Tracker' };
   const running = v.phase === 'solving' || v.phase === 'opening';
   const sec = Math.floor(v.elapsedMs / 1000);
@@ -282,7 +280,20 @@ export function trayTooltip(v: CardView | null): {
       v.target != null
         ? formatDuration(over ? sec - v.target : v.target - sec) + (over ? ' over' : '')
         : formatDuration(sec);
-    return { state: over ? 'overtime' : 'running', tooltip: `${clock} · ${v.problem.name}` };
+    return {
+      state: over ? 'overtime' : 'running',
+      tooltip: `${clock} · ${v.problem.name}`,
+      ...(atMonoMs != null
+        ? {
+            live: {
+              elapsedMs: v.elapsedMs,
+              atMonoMs,
+              targetSec: v.target ?? null,
+              name: v.problem.name,
+            },
+          }
+        : {}),
+    };
   }
   if (v.phase === 'paused') return { state: 'paused', tooltip: `Paused · ${v.problem.name}` };
   return { state: 'idle', tooltip: `${v.acceptedToday}/${v.dailyTarget} today` };

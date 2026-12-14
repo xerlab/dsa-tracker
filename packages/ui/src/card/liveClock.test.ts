@@ -53,4 +53,16 @@ describe('trayTooltip (taskbar pill copy)', () => {
       tooltip: 'Paused · Summation of Four',
     });
   });
+  it('gives the shell a clock base while running, so the tooltip keeps ticking when hidden', () => {
+    expect(trayTooltip(v({ phase: 'solving', elapsedMs: 2_000 }), 50_000).live).toEqual({
+      elapsedMs: 2_000,
+      atMonoMs: 50_000,
+      targetSec: 1800,
+      name: 'Summation of Four',
+    });
+    expect(trayTooltip(v({ phase: 'solving', elapsedMs: 2_000, target: undefined }), 1).live?.targetSec).toBe(
+      null,
+    );
+    expect(trayTooltip(v({ phase: 'paused', elapsedMs: 2_000 }), 50_000).live).toBeUndefined();
+  });
 });

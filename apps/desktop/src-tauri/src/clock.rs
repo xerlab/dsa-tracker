@@ -16,6 +16,8 @@ pub struct Stamp {
 
 pub trait Clock: Send + Sync {
     fn now(&self) -> Stamp;
+    /// Suspend-including ms since boot; compared with `Stamp::mono_ms` to notice sleep (G-12).
+    fn since_boot_ms(&self) -> i64;
 }
 
 pub struct SystemClock {
@@ -36,6 +38,9 @@ impl Clock for SystemClock {
             boot_id: self.platform.boot_id(),
         }
     }
+    fn since_boot_ms(&self) -> i64 {
+        self.platform.since_boot_ms()
+    }
 }
 
 /// A clock over a (fake) platform; tests advance it by hand.
@@ -48,5 +53,8 @@ impl Clock for PlatformClock {
             mono_ms: self.0.mono_ms(),
             boot_id: self.0.boot_id(),
         }
+    }
+    fn since_boot_ms(&self) -> i64 {
+        self.0.since_boot_ms()
     }
 }

@@ -351,6 +351,13 @@ impl Store {
     /// (the heartbeat, or the latest event if that is later) and leave the attempt Paused.
     /// Returns the recovered attempt ids.
     pub fn recover(&self) -> Result<Vec<String>> {
+        self.close_open_at_last_durable("recovered")
+    }
+
+    /// Closes every open interval at its last durable timestamp (the heartbeat, or the latest event
+    /// if that is later) with a pause carrying `reason`: "recovered" after a crash, "suspend" when
+    /// the heartbeat notices the machine slept (G-12). Returns the paused attempt ids.
+    pub fn close_open_at_last_durable(&self, reason: &str) -> Result<Vec<String>> {
         let open = self.open_attempts()?;
         let tx = self.conn.unchecked_transaction()?;
         for id in &open {
@@ -362,7 +369,7 @@ impl Store {
                 // No heartbeat after the latest event: the process died within one period.
                 _ => last,
             };
-            self.append_pause(id, &close_at, "recovered", session)?;
+            self.append_pause(id, &close_at, reason, session)?;
         }
         tx.commit()?;
         Ok(open)

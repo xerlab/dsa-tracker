@@ -1,13 +1,15 @@
 //! Windows 10/11 platform services.
 
-use super::{PlatformInfo, PlatformServices};
+use super::{AppIdentity, PlatformInfo, PlatformServices};
 use std::sync::OnceLock;
 
 #[link(name = "kernel32")]
 extern "system" {
+    /// Fails with APPMODEL_ERROR_NO_PACKAGE when the process has no package identity (not MSIX).
+    fn GetCurrentPackageFullName(len: *mut u32, name: *mut u16) -> i32;
     /// 100 ns units since boot, **excluding** time spent in sleep/hibernate.
     fn QueryUnbiasedInterruptTime(unbiased_time: *mut u64) -> i32;
-    /// ms since boot, including sleep. Used only to estimate the boot time for the boot id.
+    /// ms since boot, including sleep: the boot id, and noticing that the machine slept.
     fn GetTickCount64() -> u64;
 }
 
@@ -42,5 +44,178 @@ impl PlatformServices for WindowsPlatform {
             format!("win-{boot_min}")
         })
         .clone()
+    }
+
+    fn since_boot_ms(&self) -> i64 {
+        // SAFETY: no arguments, cannot fail.
+        unsafe { GetTickCount64() as i64 }
+    }
+
+    fn autostart_enabled(&self, app: &AppIdentity) -> Result<bool, String> {
+        if packaged() {
+            // OPEN: MSIX StartupTask (Package.appxmanifest windows.startupTask + the WinRT StartupTask
+            // API) arrives with the package in Phase 10. Until then a packaged build reports "off".
+            return Ok(false);
+        }
+        Ok(run_key::get(RUN_KEY, app.name)?.is_some())
+    }
+
+    fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String> {
+        if packaged() {
+            // A packaged app must not write a Run key (platform-integration.md §5).
+            return Err("Launch at login for the Store package arrives with the MSIX build".into());
+        }
+        if enabled {
+            run_key::set(RUN_KEY, app.name, &format!("\"{}\"", app.exe.display()))
+        } else {
+            run_key::delete(RUN_KEY, app.name)
+        }
+    }
+}
+
+const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+
+/// Whether this process runs with MSIX package identity.
+fn packaged() -> bool {
+    const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
+    let mut len: u32 = 0;
+    // SAFETY: a null buffer with length 0 only asks for the required length.
+    let rc = unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) };
+    rc != APPMODEL_ERROR_NO_PACKAGE
+}
+
+/// String values under HKEY_CURRENT_USER (the unpackaged autostart, `…\Run`).
+mod run_key {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+
+    type Hkey = isize;
+    const HKEY_CURRENT_USER: Hkey = 0x8000_0001_u32 as i32 as isize;
+    const REG_SZ: u32 = 1;
+    const RRF_RT_REG_SZ: u32 = 0x2;
+    const ERROR_FILE_NOT_FOUND: i32 = 2;
+    const ERROR_MORE_DATA: i32 = 234;
+
+    #[link(name = "advapi32")]
+    extern "system" {
+        fn RegGetValueW(
+            hkey: Hkey,
+            sub_key: *const u16,
+            value: *const u16,
+            flags: u32,
+            kind: *mut u32,
+            data: *mut u8,
+            len: *mut u32,
+        ) -> i32;
+        fn RegSetKeyValueW(
+            hkey: Hkey,
+            sub_key: *const u16,
+            value: *const u16,
+            kind: u32,
+            data: *const u8,
+            len: u32,
+        ) -> i32;
+        fn RegDeleteKeyValueW(hkey: Hkey, sub_key: *const u16, value: *const u16) -> i32;
+        #[cfg(test)]
+        fn RegDeleteKeyW(hkey: Hkey, sub_key: *const u16) -> i32;
+    }
+
+    fn wide(s: &str) -> Vec<u16> {
+        OsStr::new(s).encode_wide().chain(Some(0)).collect()
+    }
+
+    fn check(rc: i32, what: &str) -> Result<(), String> {
+        if rc == 0 {
+            Ok(())
+        } else {
+            Err(format!("{what} failed ({rc})"))
+        }
+    }
+
+    pub fn get(key: &str, name: &str) -> Result<Option<String>, String> {
+        let (k, n) = (wide(key), wide(name));
+        let mut buf = vec![0u16; 512];
+        loop {
+            let mut len = (buf.len() * 2) as u32;
+            // SAFETY: valid NUL-terminated strings; `len` is the buffer size in bytes.
+            let rc = unsafe {
+                RegGetValueW(
+                    HKEY_CURRENT_USER,
+                    k.as_ptr(),
+                    n.as_ptr(),
+                    RRF_RT_REG_SZ,
+                    std::ptr::null_mut(),
+                    buf.as_mut_ptr().cast(),
+                    &mut len,
+                )
+            };
+            match rc {
+                0 => {
+                    let chars = (len as usize / 2).saturating_sub(1);
+                    return Ok(Some(String::from_utf16_lossy(&buf[..chars])));
+                }
+                ERROR_FILE_NOT_FOUND => return Ok(None),
+                ERROR_MORE_DATA => buf.resize(len as usize / 2 + 1, 0),
+                rc => return check(rc, "reading the registry").map(|_| None),
+            }
+        }
+    }
+
+    pub fn set(key: &str, name: &str, value: &str) -> Result<(), String> {
+        let (k, n, v) = (wide(key), wide(name), wide(value));
+        // SAFETY: valid NUL-terminated strings; the data length includes the terminator.
+        let rc = unsafe {
+            RegSetKeyValueW(
+                HKEY_CURRENT_USER,
+                k.as_ptr(),
+                n.as_ptr(),
+                REG_SZ,
+                v.as_ptr().cast(),
+                (v.len() * 2) as u32,
+            )
+        };
+        check(rc, "writing the registry")
+    }
+
+    pub fn delete(key: &str, name: &str) -> Result<(), String> {
+        let (k, n) = (wide(key), wide(name));
+        // SAFETY: valid NUL-terminated strings.
+        let rc = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, k.as_ptr(), n.as_ptr()) };
+        if rc == ERROR_FILE_NOT_FOUND {
+            return Ok(());
+        }
+        check(rc, "deleting from the registry")
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        /// Uses a throwaway key, never the real Run key.
+        #[test]
+        fn set_get_delete_round_trip() {
+            let key = r"Software\DSA Tracker Tests\autostart";
+            let name = "DSA Tracker";
+            assert_eq!(get(key, name).unwrap(), None);
+            set(
+                key,
+                name,
+                r#""C:\Program Files\DSA Tracker\dsa-tracker.exe""#,
+            )
+            .unwrap();
+            assert_eq!(
+                get(key, name).unwrap().as_deref(),
+                Some(r#""C:\Program Files\DSA Tracker\dsa-tracker.exe""#)
+            );
+            delete(key, name).unwrap();
+            delete(key, name).unwrap(); // idempotent
+            assert_eq!(get(key, name).unwrap(), None);
+            let (k1, k2) = (wide(key), wide(r"Software\DSA Tracker Tests"));
+            // SAFETY: valid NUL-terminated strings; removes only the test keys.
+            unsafe {
+                RegDeleteKeyW(HKEY_CURRENT_USER, k1.as_ptr());
+                RegDeleteKeyW(HKEY_CURRENT_USER, k2.as_ptr());
+            }
+        }
     }
 }

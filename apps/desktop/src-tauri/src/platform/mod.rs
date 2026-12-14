@@ -12,6 +12,17 @@ use serde::Serialize;
 mod linux;
 #[cfg(windows)]
 mod windows;
+pub mod xdg;
+
+/// What autostart needs to know about the app (platform-integration.md §5).
+pub struct AppIdentity<'a> {
+    /// The bundle identifier (tauri.conf.json), e.g. for the XDG file name.
+    pub id: &'a str,
+    /// The display name, e.g. the Windows Run value name.
+    pub name: &'a str,
+    /// The executable to start at login.
+    pub exe: &'a std::path::Path,
+}
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -28,6 +39,13 @@ pub trait PlatformServices: Send + Sync {
     fn mono_ms(&self) -> i64;
     /// Identifies the current boot, so durations are never computed across a reboot.
     fn boot_id(&self) -> String;
+    /// Milliseconds since boot **including** time spent suspended. Only compared with `mono_ms` to
+    /// notice that the machine slept (G-12): never used for recorded time.
+    fn since_boot_ms(&self) -> i64;
+    /// Launch at login (G-6): off unless the user turned it on.
+    fn autostart_enabled(&self, app: &AppIdentity) -> Result<bool, String>;
+    /// Turns launch at login on or off; only ever called for an explicit user choice (G-6).
+    fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String>;
 }
 
 /// The platform this binary was built for.
@@ -52,22 +70,36 @@ pub fn current() -> &'static dyn PlatformServices {
 #[derive(Debug)]
 pub struct FakePlatform {
     pub mono: std::sync::atomic::AtomicI64,
+    pub since_boot: std::sync::atomic::AtomicI64,
     pub boot: std::sync::Mutex<String>,
+    pub autostart: std::sync::atomic::AtomicBool,
 }
 
 impl FakePlatform {
     pub fn new(mono_ms: i64, boot_id: &str) -> Self {
         Self {
             mono: std::sync::atomic::AtomicI64::new(mono_ms),
+            since_boot: std::sync::atomic::AtomicI64::new(mono_ms),
+            autostart: std::sync::atomic::AtomicBool::new(false),
             boot: std::sync::Mutex::new(boot_id.to_string()),
         }
     }
+    /// Awake time passes: both clocks advance.
     pub fn advance(&self, ms: i64) {
         self.mono.fetch_add(ms, std::sync::atomic::Ordering::SeqCst);
+        self.since_boot
+            .fetch_add(ms, std::sync::atomic::Ordering::SeqCst);
+    }
+    /// The machine sleeps: only the suspend-including clock advances.
+    pub fn sleep(&self, ms: i64) {
+        self.since_boot
+            .fetch_add(ms, std::sync::atomic::Ordering::SeqCst);
     }
     pub fn reboot(&self, boot_id: &str, mono_ms: i64) {
         *self.boot.lock().unwrap() = boot_id.to_string();
         self.mono
+            .store(mono_ms, std::sync::atomic::Ordering::SeqCst);
+        self.since_boot
             .store(mono_ms, std::sync::atomic::Ordering::SeqCst);
     }
 }
@@ -85,6 +117,17 @@ impl PlatformServices for FakePlatform {
     }
     fn boot_id(&self) -> String {
         self.boot.lock().unwrap().clone()
+    }
+    fn since_boot_ms(&self) -> i64 {
+        self.since_boot.load(std::sync::atomic::Ordering::SeqCst)
+    }
+    fn autostart_enabled(&self, _: &AppIdentity) -> Result<bool, String> {
+        Ok(self.autostart.load(std::sync::atomic::Ordering::SeqCst))
+    }
+    fn set_autostart(&self, _: &AppIdentity, enabled: bool) -> Result<(), String> {
+        self.autostart
+            .store(enabled, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
     }
 }
 

@@ -20,23 +20,33 @@ const pageClock = {
 
 const store: DomainStore = isTauri() ? tauriDomainStore() : new MemoryDomainStore(pageClock);
 
-const onTrayToggle: Subscribe | undefined = isTauri()
-  ? (fn) => {
-      let off: (() => void) | undefined;
-      let cancelled = false;
-      void listen('tray-toggle', () => fn()).then((un) => {
-        if (cancelled) un();
-        else off = un;
-      });
-      return () => {
-        cancelled = true;
-        off?.();
-      };
-    }
-  : undefined;
+/** Subscribes to a backend event; `undefined` in the web preview. */
+const on = (event: string): Subscribe | undefined =>
+  isTauri()
+    ? (fn) => {
+        let off: (() => void) | undefined;
+        let cancelled = false;
+        void listen(event, () => fn()).then((un) => {
+          if (cancelled) un();
+          else off = un;
+        });
+        return () => {
+          cancelled = true;
+          off?.();
+        };
+      }
+    : undefined;
+
+const onTrayToggle = on('tray-toggle');
+const onReload = on('domain-reload');
 
 createRoot(root).render(
   <StrictMode>
-    <App store={store} platform={createPlatform()} {...(onTrayToggle ? { onTrayToggle } : {})} />
+    <App
+      store={store}
+      platform={createPlatform()}
+      {...(onTrayToggle ? { onTrayToggle } : {})}
+      {...(onReload ? { onReload } : {})}
+    />
   </StrictMode>,
 );

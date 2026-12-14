@@ -22,7 +22,15 @@ export function createTauriPlatform(): PlatformServices {
       return { os: 'windows', trayClickSupported: true, windowPositioningSupported: true };
     },
     openUrl: (url) => call('platform_open_url', { url }),
-    copyText: (text) => call('platform_copy_text', { text }),
+    // The WebView's async clipboard API: the click that asks for it is the required user gesture.
+    async copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return { ok: true, value: undefined };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    },
     tray: {
       setStatus: (status) => call('platform_tray_status', { status }),
     },
@@ -32,10 +40,11 @@ export function createTauriPlatform(): PlatformServices {
     },
     // Phase 8: toast (Windows, needs MSIX identity) / libnotify (Linux).
     notify: async () => ({ ok: false, error: 'not implemented until phase 8' }),
+    // Off by default (G-6): HKCU Run (unpackaged Windows) or XDG autostart (Linux); the MSIX
+    // StartupTask arrives with the package (Phase 10).
     autostart: {
-      // Phase 5: MSIX StartupTask / XDG autostart. Off by default (G-6).
-      isEnabled: async () => ({ ok: true, value: false }),
-      setEnabled: async () => ({ ok: false, error: 'not implemented until phase 5' }),
+      isEnabled: () => call<boolean>('platform_autostart_get'),
+      setEnabled: (enabled) => call('platform_autostart_set', { enabled }),
     },
     onPower(listener) {
       let off: (() => void) | undefined;

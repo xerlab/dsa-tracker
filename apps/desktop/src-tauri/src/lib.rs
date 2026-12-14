@@ -10,7 +10,6 @@ pub mod store;
 pub mod timing;
 
 use clock::SystemClock;
-use serde::Deserialize;
 use skeleton::{Skeleton, SkeletonState};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
@@ -124,7 +123,16 @@ pub fn on_suspend(app: &AppHandle) {
     if let Ok(mut core) = app.state::<Core>().lock() {
         let _ = core.pause_if_running("suspend");
     }
-    let _ = app.emit("domain-changed", ());
+    rust_paused(app);
+}
+
+/// Rust paused attempts on its own (sleep): the card reloads from the store and the tray stops
+/// counting until the card sends a new status.
+fn rust_paused(app: &AppHandle) {
+    shell::clear_live(app);
+    let _ = app.emit("power", "suspend");
+    let _ = app.emit("power", "resume");
+    let _ = app.emit("domain-reload", ());
 }
 
 #[tauri::command]
@@ -167,22 +175,38 @@ fn data_dir(app: &tauri::App) -> tauri::Result<std::path::PathBuf> {
     app.path().app_data_dir()
 }
 
-#[tauri::command]
-fn platform_copy_text(_text: String) -> Result<(), String> {
-    Err("clipboard arrives in phase 4".into())
+/// Launch at login (G-6): off by default; changed only by an explicit choice in Settings (P7).
+fn with_identity<T>(
+    app: &AppHandle,
+    f: impl FnOnce(&platform::AppIdentity) -> Result<T, String>,
+) -> Result<T, String> {
+    let exe = std::env::current_exe().map_err(err)?;
+    let id = &app.config().identifier;
+    let name = app
+        .config()
+        .product_name
+        .clone()
+        .unwrap_or_else(|| "DSA Tracker".into());
+    f(&platform::AppIdentity {
+        id,
+        name: &name,
+        exe: &exe,
+    })
 }
 
-#[derive(Deserialize)]
-struct TrayStatusArg {
-    tooltip: String,
+#[tauri::command]
+fn platform_autostart_get(app: AppHandle) -> Result<bool, String> {
+    with_identity(&app, |a| platform::current().autostart_enabled(a))
 }
 
 #[tauri::command]
-fn platform_tray_status(app: AppHandle, status: TrayStatusArg) -> Result<(), String> {
-    if let Some(tray) = app.tray_by_id(shell::TRAY) {
-        tray.set_tooltip(Some(status.tooltip)).map_err(err)?;
-    }
-    Ok(())
+fn platform_autostart_set(app: AppHandle, enabled: bool) -> Result<(), String> {
+    with_identity(&app, |a| platform::current().set_autostart(a, enabled))
+}
+
+#[tauri::command]
+fn platform_tray_status(app: AppHandle, status: shell::TrayStatus) -> Result<(), String> {
+    shell::set_status(&app, status).map_err(err)
 }
 
 #[tauri::command]
@@ -196,12 +220,7 @@ fn platform_flyout_hide(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn platform_flyout_height(app: AppHandle, px: f64) -> Result<(), String> {
-    // Phase 5 keeps the tray-side edge fixed while resizing; Phase 0 resizes only.
-    if let Some(w) = shell::flyout(&app) {
-        w.set_size(tauri::LogicalSize::new(640.0, px))
-            .map_err(err)?;
-    }
-    Ok(())
+    shell::resize(&app, px).map_err(err)
 }
 
 fn update_tray(app: &AppHandle, state: &SkeletonState) {
@@ -214,6 +233,12 @@ fn update_tray(app: &AppHandle, state: &SkeletonState) {
 /// so the tray asks it to act; the card also opens the problem on a start.
 fn tray_toggle(app: &AppHandle) {
     let _ = app.emit("tray-toggle", ());
+}
+
+/// Tray menu "Settings": shows the flyout and asks it to open Settings (Phase 7 builds the page).
+fn tray_settings(app: &AppHandle) {
+    shell::show_flyout(app, None);
+    let _ = app.emit("open-settings", ());
 }
 
 pub(crate) fn quit(app: &AppHandle) {
@@ -239,10 +264,17 @@ pub fn run() {
             let core: Core = Arc::new(Mutex::new(Skeleton::new(store, clock)?));
             app.manage(core.clone());
 
-            shell::build_tray(app.handle(), tray_toggle)?;
+            shell::build_tray(app.handle(), tray_toggle, tray_settings)?;
 
-            // The tray tooltip is set by the card (platform_tray_status); the heartbeat only persists.
-            heartbeat::spawn(core, |_| {});
+            // The heartbeat persists running time, notices sleep (G-12) and keeps a running tray
+            // tooltip current while the WebView is hidden (FR-82, EC-2).
+            let handle = app.handle().clone();
+            heartbeat::spawn(core, move |tick| {
+                if !tick.suspended.is_empty() {
+                    rust_paused(&handle);
+                }
+                shell::refresh_tooltip(&handle, tick.now.mono_ms);
+            });
 
             if let Some(win) = shell::flyout(app.handle()) {
                 let handle = app.handle().clone();
@@ -263,8 +295,9 @@ pub fn run() {
             skeleton_toggle,
             platform_info,
             platform_open_url,
-            platform_copy_text,
             platform_tray_status,
+            platform_autostart_get,
+            platform_autostart_set,
             platform_flyout_hide,
             platform_flyout_height,
             domain_snapshot,

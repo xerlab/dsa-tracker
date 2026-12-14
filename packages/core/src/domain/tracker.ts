@@ -62,6 +62,26 @@ export class Tracker {
     this.lastNow = snap.now;
   }
 
+  /**
+   * Re-reads everything from the store after the backend changed it on its own (a pause when the
+   * machine slept, G-12). The Undo window closes: the event it offered may no longer be the latest.
+   */
+  async reload(): Promise<void> {
+    const snap = await this.store.load();
+    this.attempts = snap.attempts;
+    this.events = snap.events;
+    this.sessionsList = snap.sessions;
+    this.settingsValue = mergeSettings(snap.settings);
+    this.plans = snap.plans;
+    this.watchedSet = new Set(snap.watched);
+    this.challengeList = snap.challenges;
+    this.lastNow = snap.now;
+    this.ledgerCache = null;
+    this.statusCache = null;
+    this.undoable = null;
+    this.changed();
+  }
+
   static async open(store: DomainStore, catalog: Catalog): Promise<Tracker> {
     const t = new Tracker(store, catalog, await store.load());
     await t.ensurePlan(localDate(t.lastNow.wall));

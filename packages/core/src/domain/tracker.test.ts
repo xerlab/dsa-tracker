@@ -33,6 +33,33 @@ async function setup(configure?: (s: MemoryDomainStore) => void) {
 }
 
 describe('Tracker: the card flow', () => {
+  it('reload picks up a pause the backend wrote on its own (sleep, G-12) and closes the Undo window', async () => {
+    const { t, store, clock, p } = await setup();
+    const id = p[0]!;
+    await t.toggle(id);
+    clock.advance(3_000);
+    await t.leave(id);
+    expect(t.activeUndo(clock.now())).not.toBeNull();
+    await t.undo(t.activeUndo(clock.now())!.seq); // running again
+    clock.advance(2_000);
+    const { attempt, state } = t.attemptOf(id)!;
+    expect(state.phase).toBe('running');
+    let notified = 0;
+    t.subscribe(() => notified++);
+    await store.append({
+      attemptId: attempt.id,
+      type: 'pause',
+      payload: { reason: 'suspend' },
+      sessionId: t.currentSession()?.id ?? null,
+      runningAfter: false,
+    });
+    expect(t.attemptOf(id)!.state.phase).toBe('running'); // not seen yet
+    await t.reload();
+    expect(t.attemptOf(id)!.state.phase).toBe('paused');
+    expect(t.activeUndo(clock.now())).toBeNull();
+    expect(notified).toBe(1);
+  });
+
   it("builds today's plan from the next unsolved problems in sheet order (G-9)", async () => {
     const { t, p, store } = await setup();
     expect(p).toEqual(['CF677-D2-A', 'CF734-D2-A', catalog.placements[2]!.problemId]);

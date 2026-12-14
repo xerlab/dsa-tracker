@@ -1,6 +1,7 @@
 //! Tray + flyout shell (platform-integration.md §1–2). Uses Tauri's cross-platform tray/window APIs;
 //! OS differences are expressed through `PlatformInfo` capability flags, never `cfg` here.
 
+use serde::Deserialize;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -19,14 +20,122 @@ pub struct ShellState {
     /// When the flyout was last hidden because it lost focus. A tray click arriving right after
     /// is the click that caused the blur, so it must not re-open the flyout.
     pub hidden_on_blur: Mutex<Option<Instant>>,
+    /// While an attempt runs, the clock base the card sent, so the heartbeat can keep the tooltip
+    /// current while the WebView is hidden (and its timers are throttled).
+    pub live: Mutex<Option<TrayLive>>,
+    /// The tooltip last set, to avoid redundant OS calls.
+    pub tooltip: Mutex<String>,
+    /// The tray state the card reported (idle | running | paused | overtime), kept for the per-state
+    /// icon once it is designed.
+    pub state: Mutex<String>,
 }
 
-pub fn build_tray(app: &AppHandle, on_toggle: fn(&AppHandle)) -> tauri::Result<TrayIcon> {
+/// The status the card sends (`TrayStatus` in packages/core/src/platform.ts).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrayStatus {
+    /// idle | running | paused | overtime. The icon per state is an OPEN design item.
+    pub state: String,
+    pub tooltip: String,
+    pub live: Option<TrayLive>,
+}
+
+/// A running attempt's clock: `elapsed_ms` was the attempt's time at monotonic `at_mono_ms`.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TrayLive {
+    pub elapsed_ms: i64,
+    pub at_mono_ms: i64,
+    /// Countdown target in seconds; `None` in stopwatch mode.
+    pub target_sec: Option<i64>,
+    pub name: String,
+}
+
+/// `formatDuration` in packages/core/src/time/format.ts.
+fn format_duration(total_sec: i64) -> String {
+    let t = total_sec.max(0);
+    let (h, m, s) = (t / 3600, (t % 3600) / 60, t % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m}:{s:02}")
+    }
+}
+
+/// The running tooltip at monotonic time `now_mono`, exactly as `trayTooltip` in
+/// packages/ui/src/card/view.ts words it: "29:58 · name", "1:05 over · name", "12:03 · name".
+pub fn live_tooltip(live: &TrayLive, now_mono: i64) -> String {
+    let elapsed = live.elapsed_ms + (now_mono - live.at_mono_ms).max(0);
+    let sec = elapsed.div_euclid(1000);
+    let clock = match live.target_sec {
+        Some(t) if sec > t => format!("{} over", format_duration(sec - t)),
+        Some(t) => format_duration(t - sec),
+        None => format_duration(sec),
+    };
+    format!("{clock} · {}", live.name)
+}
+
+/// Applies a status from the card (FR-82).
+pub fn set_status(app: &AppHandle, status: TrayStatus) -> tauri::Result<()> {
+    let shell = app.state::<ShellState>();
+    *shell.live.lock().unwrap() = status.live;
+    // OPEN: icons — one placeholder icon for every state until the tray icon set is designed.
+    *shell.state.lock().unwrap() = status.state;
+    set_tooltip(app, status.tooltip)
+}
+
+/// Called by the heartbeat: keeps a running tooltip ticking while the WebView sleeps.
+pub fn refresh_tooltip(app: &AppHandle, now_mono: i64) {
+    let live = app.state::<ShellState>().live.lock().unwrap().clone();
+    if let Some(live) = live {
+        let _ = set_tooltip(app, live_tooltip(&live, now_mono));
+    }
+}
+
+/// Rust paused the attempt on its own (sleep): drop the running clock until the card re-sends.
+pub fn clear_live(app: &AppHandle) {
+    *app.state::<ShellState>().live.lock().unwrap() = None;
+}
+
+fn set_tooltip(app: &AppHandle, text: String) -> tauri::Result<()> {
+    let shell = app.state::<ShellState>();
+    let mut last = shell.tooltip.lock().unwrap();
+    if *last == text {
+        return Ok(());
+    }
+    if let Some(tray) = app.tray_by_id(TRAY) {
+        tray.set_tooltip(Some(&text))?;
+    }
+    // Test seam, debug builds only: the notification area does not expose tooltips to UI
+    // Automation, so E2E runs read them from this log.
+    #[cfg(debug_assertions)]
+    if let Some(log) = std::env::var_os("DSA_TRAY_LOG") {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+        {
+            let _ = writeln!(f, "{text}");
+        }
+    }
+    *last = text;
+    Ok(())
+}
+
+/// Tray menu (platform-integration.md §1): Open · Start/Pause · Settings · Quit. "Open" comes first,
+/// which is also the Linux fallback where the tray delivers no clicks (G-4).
+pub fn build_tray(
+    app: &AppHandle,
+    on_toggle: fn(&AppHandle),
+    on_settings: fn(&AppHandle),
+) -> tauri::Result<TrayIcon> {
     let open = MenuItem::with_id(app, "open", "Open DSA Tracker", true, None::<&str>)?;
     let toggle = MenuItem::with_id(app, "toggle", "Start / Pause", true, None::<&str>)?;
+    let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&open, &toggle, &sep, &quit])?;
+    let menu = Menu::with_items(app, &[&open, &toggle, &settings, &sep, &quit])?;
 
     // OPEN: icons — placeholder until the tray icon set is designed (icons-fonts-assets.md).
     let icon = app
@@ -42,6 +151,7 @@ pub fn build_tray(app: &AppHandle, on_toggle: fn(&AppHandle)) -> tauri::Result<T
         .on_menu_event(move |app, event| match event.id.as_ref() {
             "open" => show_flyout(app, None),
             "toggle" => on_toggle(app),
+            "settings" => on_settings(app),
             "quit" => crate::quit(app),
             _ => {}
         })
@@ -90,13 +200,22 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
         let size = rect.size.to_physical::<u32>(scale);
         *shell.anchor.lock().unwrap() = Some((pos, size));
     }
-    let anchor = *shell.anchor.lock().unwrap();
-    if crate::platform::current()
-        .info()
-        .window_positioning_supported
-    {
-        if let Some(pos) = place(&win, anchor) {
-            let _ = win.set_position(pos);
+    let info = crate::platform::current().info();
+    let mut anchor = *shell.anchor.lock().unwrap();
+    if anchor.is_none() && !info.tray_click_supported {
+        // No tray rect (Linux AppIndicator): place near the cursor, which just used the tray menu.
+        if let Ok(c) = app.cursor_position() {
+            anchor = Some((
+                PhysicalPosition::new(c.x as i32, c.y as i32),
+                tauri::PhysicalSize::new(1, 1),
+            ));
+        }
+    }
+    if info.window_positioning_supported {
+        if let Ok(size) = win.outer_size() {
+            if let Some(pos) = place(&win, anchor, size) {
+                let _ = win.set_position(pos);
+            }
         }
     }
     let _ = win.show();
@@ -108,8 +227,8 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
 fn place(
     win: &WebviewWindow,
     anchor: Option<(PhysicalPosition<i32>, tauri::PhysicalSize<u32>)>,
+    size: tauri::PhysicalSize<u32>,
 ) -> Option<PhysicalPosition<i32>> {
-    let size = win.outer_size().ok()?;
     let monitor = match anchor {
         Some((p, s)) => win
             .monitor_from_point(
@@ -178,6 +297,38 @@ pub fn flyout_position(work: Area, icon: Option<Area>, (w, h): (i32, i32)) -> (i
     } else {
         (clamp_x(cx - w / 2), clamp_y(icon.top - h - MARGIN)) // icon inside the work area
     }
+}
+
+/// The card's height changed (platform-integration.md §2): resize to `px` logical pixels, keeping
+/// the tray-side edge where it is, so the flyout grows away from the taskbar.
+pub fn resize(app: &AppHandle, px: f64) -> tauri::Result<()> {
+    let Some(win) = flyout(app) else {
+        return Ok(());
+    };
+    let scale = win.scale_factor()?;
+    let size = tauri::LogicalSize::new(640.0, px).to_physical::<u32>(scale);
+    let old = win.outer_size()?;
+    let positioned = crate::platform::current()
+        .info()
+        .window_positioning_supported;
+    if positioned && win.is_visible()? && old.height != size.height {
+        let anchor = *app.state::<ShellState>().anchor.lock().unwrap();
+        // Growing: move first, so the tray-side edge never jumps; shrinking: resize first.
+        let pos = place(&win, anchor, size);
+        if size.height > old.height {
+            if let Some(p) = pos {
+                win.set_position(p)?;
+            }
+            win.set_size(size)?;
+        } else {
+            win.set_size(size)?;
+            if let Some(p) = pos {
+                win.set_position(p)?;
+            }
+        }
+        return Ok(());
+    }
+    win.set_size(size)
 }
 
 pub fn on_blur(app: &AppHandle) {
@@ -276,6 +427,70 @@ mod tests {
             bottom: 524,
         };
         assert_eq!(flyout_position(left, Some(icon), (W, H)), (68, 512 - H / 2));
+    }
+
+    #[test]
+    fn a_taller_flyout_keeps_the_tray_edge() {
+        let work = Area {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1040,
+        };
+        let icon = Area {
+            left: 1800,
+            top: 1044,
+            right: 1824,
+            bottom: 1076,
+        };
+        let (_, y1) = flyout_position(work, Some(icon), (W, 200));
+        let (_, y2) = flyout_position(work, Some(icon), (W, 700));
+        assert_eq!(y1 + 200, y2 + 700, "bottom edge stays fixed");
+        let top = Area {
+            top: 40,
+            bottom: 1080,
+            ..work
+        };
+        let up = Area {
+            top: 4,
+            bottom: 36,
+            ..icon
+        };
+        assert_eq!(
+            flyout_position(top, Some(up), (W, 200)).1,
+            flyout_position(top, Some(up), (W, 700)).1,
+            "top edge stays fixed"
+        );
+    }
+
+    #[test]
+    fn live_tooltip_counts_down_then_over_like_the_card() {
+        let live = TrayLive {
+            elapsed_ms: 1_500,
+            at_mono_ms: 10_000,
+            target_sec: Some(1800),
+            name: "Summation of Four".into(),
+        };
+        assert_eq!(live_tooltip(&live, 10_000), "29:59 · Summation of Four");
+        assert_eq!(live_tooltip(&live, 10_600), "29:58 · Summation of Four");
+        assert_eq!(
+            live_tooltip(&live, 10_000 + 1_798_500),
+            "0:00 · Summation of Four"
+        );
+        assert_eq!(
+            live_tooltip(&live, 10_000 + 1_864_000),
+            "1:05 over · Summation of Four"
+        );
+        let watch = TrayLive {
+            target_sec: None,
+            ..live
+        };
+        assert_eq!(
+            live_tooltip(&watch, 10_000 + 3_600_000),
+            "1:00:01 · Summation of Four"
+        );
+        // A stale base never runs backwards.
+        assert_eq!(live_tooltip(&watch, 0), "0:01 · Summation of Four");
     }
 
     #[test]

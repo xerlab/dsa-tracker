@@ -19,9 +19,11 @@ interface Props {
   platform: PlatformServices;
   /** The tray menu's Start / Pause (the same as the ring). */
   onTrayToggle?: Subscribe;
+  /** The backend changed the data on its own (a pause when the machine slept, G-12). */
+  onReload?: Subscribe;
 }
 
-export function App({ store, platform, onTrayToggle }: Props) {
+export function App({ store, platform, onTrayToggle, onReload }: Props) {
   const [ready, setReady] = useState<{ tracker: Tracker; clock: LiveClock } | { error: string } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -42,6 +44,7 @@ export function App({ store, platform, onTrayToggle }: Props) {
       store={store}
       platform={platform}
       {...(onTrayToggle ? { onTrayToggle } : {})}
+      {...(onReload ? { onReload } : {})}
     />
   );
 }
@@ -52,12 +55,14 @@ function Card({
   store,
   platform,
   onTrayToggle,
+  onReload,
 }: {
   tracker: Tracker;
   clock: LiveClock;
   store: DomainStore;
   platform: PlatformServices;
   onTrayToggle?: Subscribe;
+  onReload?: Subscribe;
 }) {
   const { view, flash, handlers } = useActionsCard({ tracker, catalog, platform, clock });
   const { appearance } = tracker.settings;
@@ -88,11 +93,22 @@ function Card({
   }, [appearance.theme, appearance.palette]);
 
   // The tray tooltip mirrors the card (FR-82); the tray menu's Start / Pause acts like the ring.
-  const tip = trayTooltip(view);
+  // While running, the shell ticks the tooltip itself from the clock base (the WebView may be
+  // throttled while hidden), so the status is sent only when that base changes: elapsed − mono is
+  // constant while an attempt runs, and moves with every event that changes its time.
+  const tip = trayTooltip(view, clock.now().monoMs);
+  const tipKey = tip.live
+    ? `${tip.state}|${tip.live.name}|${tip.live.targetSec}|${Math.round((tip.live.elapsedMs - tip.live.atMonoMs) / 250)}`
+    : `${tip.state}|${tip.tooltip}`;
+  const tipRef = useRef(tip);
   useEffect(() => {
-    void platform.tray.setStatus({ state: tip.state, tooltip: tip.tooltip });
-  }, [platform, tip.state, tip.tooltip]);
+    tipRef.current = tip; // runs before the effect below, so it sends the latest status
+  });
+  useEffect(() => {
+    void platform.tray.setStatus(tipRef.current);
+  }, [platform, tipKey]);
   useEffect(() => onTrayToggle?.(() => handlers.onTimer()), [onTrayToggle, handlers]);
+  useEffect(() => onReload?.(() => void tracker.reload()), [onReload, tracker]);
 
   // Escape hides the flyout (timers keep running, FR-35); a first Escape closes an open menu.
   useEffect(() => {
