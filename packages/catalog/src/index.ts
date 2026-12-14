@@ -1,16 +1,11 @@
-/** Phase 1 adds the importer output (jts-7.0) and its loader types here. */
+import data from '../data/jts-7.0.json';
+import type { CatalogFile, LevelId } from './types';
+
+export type * from './types';
 
 export const CATALOG_VERSION = 'jts-7.0';
 
-/** Level tabs in sheet order with their expected row counts (data-model.md §1.1). */
-export const LEVELS = [
-  { id: 'A', rows: 205 },
-  { id: 'B', rows: 177 },
-  { id: 'C1', rows: 162 },
-  { id: 'C2', rows: 167 },
-  { id: 'D1', rows: 147 },
-  { id: 'D2', rows: 144 },
-  { id: 'D3', rows: 156 },
-] as const;
+/** The generated jts-7.0 catalog (build-time import of the sheet; never parsed at runtime). */
+export const catalogFile = data as unknown as CatalogFile;
 
-export type LevelId = (typeof LEVELS)[number]['id'];
+export const LEVEL_IDS: readonly LevelId[] = ['A', 'B', 'C1', 'C2', 'D1', 'D2', 'D3'];

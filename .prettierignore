@@ -13,3 +13,4 @@ apps/desktop/src-tauri/icons/
 dist/
 # Ported verbatim from prototype/src/design-system/tokens (diffable against the reference)
 packages/design-system/src/tokens/
+packages/catalog/data/

@@ -45,11 +45,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - run: pip install -r packages/catalog/requirements.txt
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - name: Regenerate the catalog and check it against the committed one
+        run: npm run test:catalog
       - run: npm run lint:rust
       - run: npm run test:rust
       - name: Tauri build (debug, no bundle)

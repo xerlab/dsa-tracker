@@ -7,6 +7,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 |---|---|---|
 | Q-1 · GitHub repository and CI | Open | P0.6 hosted CI (local runs continue) |
 | Q-2 · Linux test machine | Open | every [U] verification (Phases 0, 5, 8, 10) |
+| Q-3 · Sheet data vs documented facts | Open | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
 
 ---
 
@@ -32,6 +33,25 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. Rely on GitHub Actions ubuntu runners (needs Q-1) for builds and tests, and on you for real-desktop checks with steps I write.
   3. Both.
 - **Recommendation:** Option 3 — CI for automated coverage, WSL for quick local Linux debugging; real GNOME/KDE checks stay with you.
+- **Answer:** _(product owner)_
+
+## Q-3 · The sheet disagrees with three documented facts
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 1
+- **Blocks:** the final values of three facts. Nothing is blocked: the importer uses the documented rules, `expected-facts.json` keeps the documented numbers, and each difference is listed there under `pendingDeltas` with its rows. Rows are written `tab:row` (1-based worksheet rows).
+- **Context and options:**
+  - **(a) Which colour means "easier problem" (FR-3, changes the `easier` count).** `data-model.md` §1.1 maps `FFD9EAD3` (green) to *easier* and says to ignore `FF00FF00`. The sheet's own legend (Info tab, rows 59–62) says: white = Codeforces problem, `FFEAD1DC` = basic knowledge, `FFD5A6BD` = harder knowledge, and **`FF00FF00` (bright green) = "easier level than the current sheet page"**, with the example CF518-D2-B (C1:24). The rows agree with the legend: the 67 `FF00FF00` rows are Div2-B problems placed in C1–D3 (C1:23 CF437-D2-B, C1:24 CF518-D2-B, C1:29, C1:30, C1:50, C1:65 …; C1 17 · C2 12 · D1 18 · D2 10 · D3 10). The 90 `FFD9EAD3` rows are Div2-A problems in levels A (68) and B (22) (A:11 CF677-D2-A, A:12, A:16, A:17 …), which the legend does not mention.
+    1. Keep the documented mapping: `FFD9EAD3` → easier (90 rows), ignore `FF00FF00`.
+    2. Follow the legend: `FF00FF00` → easier (67 rows), `FFD9EAD3` has no meaning.
+    3. Both colours → easier (157 rows).
+    - **Recommendation:** option 2, because it is the sheet author's own definition. Until you answer, option 1 (documented) is built. The raw fill is stored on every placement, so switching is a one-line change plus a re-import.
+  - **(b) Rows with a video solution: 213 documented, 249 in the sheet.** 213 rows carry the video as a `HYPERLINK()` formula (exactly the documented number). 36 more carry a YouTube link as a plain cell hyperlink, which the prototype extraction did not read: A:11, A:12, A:134, A:135, A:137–141, A:143, A:146–149, A:154, A:156–163, A:165, A:168, A:249, A:250 (column 13, "Eng Mohamed Ayman" and similar), B:44, B:75, B:85, B:108, B:109, B:112, B:113, B:118, C1:126.
+    1. Show all 249 videos.
+    2. Show only the 213 documented ones.
+    - **Recommendation:** option 1; these are real solution videos on real rows. Until you answer, the catalog keeps all 249 with `videoSource: "formula" | "hyperlink"`, and the UI (Phase 4+) will show only `formula` videos.
+  - **(c) Family `adhoc`: 157 documented, 158 in the sheet.** The documented family buckets add up to 1,157, but the documented row total is 1,158. The importer's per-row family is identical to the prototype extraction for all 1,158 rows, and only `adhoc` differs. This looks like a typo in the doc.
+    - **Recommendation:** correct the doc to 158.
+  - **Recorded, no decision needed (G-3 applied as written):** B:109 "OR in Matrix" has "Video Solution - Eng Mohamed Khaled" in its code cell (kept as a problem, judge Other). 16 rows without a code carry YouTube links that are not labelled "Watch" (B:5 "Study STL", B:18, B:56, B:57, C1:68, D1:92, D1:114, D1:134, D1:145, D2:3, D2:32, D2:113, D2:114, D2:131, D2:136, D3:3). They are not lesson videos under G-3's label rule and are listed in the catalog's `notes`. Lesson videos: 63 in 35 groups (the documented 35 headings).
 - **Answer:** _(product owner)_
 
 ---

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { LEVELS } from './index';
+import { CATALOG_VERSION, LEVEL_IDS, catalogFile } from './index';
 
-it('level tabs add up to 1,158 placements', () => {
-  expect(LEVELS.map((l) => l.id)).toEqual(['A', 'B', 'C1', 'C2', 'D1', 'D2', 'D3']);
-  expect(LEVELS.reduce((s, l) => s + l.rows, 0)).toBe(1158);
+it('exports the generated jts-7.0 catalog', () => {
+  expect(catalogFile.catalogVersion).toBe(CATALOG_VERSION);
+  expect(catalogFile.levels.map((l) => l.id)).toEqual(LEVEL_IDS);
 });
