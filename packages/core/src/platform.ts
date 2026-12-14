@@ -1,0 +1,142 @@
+/**
+ * PlatformServices: the only way shared code (core, ui) reaches the operating system.
+ * See docs/technical/architecture.md §3 and platform-integration.md.
+ *
+ * Implementations:
+ *  - apps/desktop/src/platform/tauriPlatform.ts → Tauri commands → Rust `platform::{windows,linux}`
+ *  - createFakePlatform() below → tests and the web build (visual regression)
+ *
+ * Rules: no `if (os === …)` outside the platform layer. Every capability is async and never throws
+ * for expected failures: it returns a Result so the UI can show the quiet inline error (EC-1).
+ */
+
+export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };
+
+export type TrayState = 'idle' | 'running' | 'paused' | 'overtime';
+
+export interface TrayStatus {
+  state: TrayState;
+  /** Mirrors the prototype taskbar pill: "29:58 · Summation of Four", "Paused · …", "1/3 today". */
+  tooltip: string;
+}
+
+export interface NotifyRequest {
+  title: string;
+  body: string;
+  /** FR-80: notifications are silent by default. */
+  silent: boolean;
+}
+
+export type PowerEvent = 'suspend' | 'resume';
+
+export type Unsubscribe = () => void;
+
+export interface PlatformInfo {
+  /** For diagnostics only. Shared code must not branch on it. */
+  os: 'windows' | 'linux' | 'macos' | 'web' | 'test';
+  /** True when the tray can deliver click events (Windows); false on AppIndicator (G-4). */
+  trayClickSupported: boolean;
+  /** True when the app may position its own window (false on Wayland, risk R3). */
+  windowPositioningSupported: boolean;
+}
+
+export interface PlatformServices {
+  info(): Promise<PlatformInfo>;
+
+  /** Open a URL in the default browser (FR-11, FR-18). Never embeds the judge. */
+  openUrl(url: string): Promise<Result>;
+
+  /** Copy text to the clipboard ("Copy problem link", EC-1 "Copy link"). */
+  copyText(text: string): Promise<Result>;
+
+  tray: {
+    setStatus(status: TrayStatus): Promise<Result>;
+  };
+
+  flyout: {
+    /** Hide the flyout; timers keep running (FR-35). */
+    hide(): Promise<Result>;
+    /** Resize keeping the tray-side edge fixed (platform-integration §2). */
+    setContentHeight(px: number): Promise<Result>;
+  };
+
+  notify(req: NotifyRequest): Promise<Result>;
+
+  autostart: {
+    /** G-6: off by default; explicit opt-in. */
+    isEnabled(): Promise<Result<boolean>>;
+    setEnabled(enabled: boolean): Promise<Result>;
+  };
+
+  onPower(listener: (event: PowerEvent) => void): Unsubscribe;
+}
+
+/** A recording fake for tests and the web build. */
+export interface FakePlatform extends PlatformServices {
+  readonly calls: ReadonlyArray<{ method: string; args: unknown[] }>;
+  /** Make openUrl fail, to exercise EC-1. */
+  failOpenUrl: boolean;
+  emitPower(event: PowerEvent): void;
+}
+
+export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatform {
+  const calls: { method: string; args: unknown[] }[] = [];
+  const powerListeners = new Set<(e: PowerEvent) => void>();
+  let autostart = false;
+  const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+  const record = (method: string, ...args: unknown[]) => calls.push({ method, args });
+
+  const fake: FakePlatform = {
+    calls,
+    failOpenUrl: false,
+    async info() {
+      return { os: 'test', trayClickSupported: true, windowPositioningSupported: true, ...info };
+    },
+    async openUrl(url) {
+      record('openUrl', url);
+      return fake.failOpenUrl ? { ok: false, error: 'Could not open the browser' } : ok(undefined);
+    },
+    async copyText(text) {
+      record('copyText', text);
+      return ok(undefined);
+    },
+    tray: {
+      async setStatus(status) {
+        record('tray.setStatus', status);
+        return ok(undefined);
+      },
+    },
+    flyout: {
+      async hide() {
+        record('flyout.hide');
+        return ok(undefined);
+      },
+      async setContentHeight(px) {
+        record('flyout.setContentHeight', px);
+        return ok(undefined);
+      },
+    },
+    async notify(req) {
+      record('notify', req);
+      return ok(undefined);
+    },
+    autostart: {
+      async isEnabled() {
+        return ok(autostart);
+      },
+      async setEnabled(enabled) {
+        record('autostart.setEnabled', enabled);
+        autostart = enabled;
+        return ok(undefined);
+      },
+    },
+    onPower(listener) {
+      powerListeners.add(listener);
+      return () => powerListeners.delete(listener);
+    },
+    emitPower(event) {
+      powerListeners.forEach((l) => l(event));
+    },
+  };
+  return fake;
+}

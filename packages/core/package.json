@@ -1,0 +1,10 @@
+{
+  "name": "@dsa/core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pure TypeScript domain: curriculum, attempt state machine, timing maths, progress selectors. No UI, Tauri or OS imports.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
