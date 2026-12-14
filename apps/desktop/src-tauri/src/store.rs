@@ -179,6 +179,17 @@ impl Store {
         self.conn.execute_batch(&format!("VACUUM INTO '{target}'"))
     }
 
+    /// The latest attempt for a problem, if any.
+    pub fn find_attempt(&self, problem_id: &str) -> Result<Option<String>> {
+        self.conn
+            .query_row(
+                "SELECT id FROM attempt WHERE problem_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                [problem_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+    }
+
     /// The latest attempt for a problem, created on first use (walking skeleton).
     pub fn ensure_attempt(&self, problem_id: &str, at: &Stamp) -> Result<String> {
         if let Some(id) = self

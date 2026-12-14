@@ -1,0 +1,16 @@
+/* The flyout window: the window is the flyout (640 px, decorations off). */
+html,
+body {
+  margin: 0;
+  background: var(--card);
+}
+
+.app {
+  width: 640px;
+}
+
+.app .empty {
+  margin: 24px 0;
+  color: var(--fg3);
+  font-size: 12px;
+}

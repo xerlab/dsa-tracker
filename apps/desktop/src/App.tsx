@@ -1,125 +1,141 @@
 /**
- * Phase 0 walking skeleton (deliberately unstyled beyond the ported tokens).
- * It proves: tray → flyout, one problem with ▶/❚❚, time persisted by the Rust backend,
- * and recovery as Paused after a kill. The real Actions Card arrives in Phase 4.
+ * The tray flyout (Phase 4: the Actions Card). The tracker (core) owns the rules; Rust owns time and
+ * storage (DomainStore over Tauri commands); the platform layer opens links and talks to the tray.
+ * Problems + History (Phase 6) and Settings (Phase 7) are not built yet.
  */
-import { useCallback, useEffect, useState } from 'react';
-import { formatDuration, type PlatformServices } from '@dsa/core';
-import '@dsa/design-system/base.css';
-import '@fontsource-variable/manrope/wght.css';
-import './skeleton.css';
-import type { Backend, SkeletonState } from './backend';
+import { catalogFile } from '@dsa/catalog';
+import { loadCatalog, localDate, Tracker, type DomainStore, type PlatformServices } from '@dsa/core';
+import { Flyout } from '@dsa/design-system';
+import { ActionsCard, LiveClock, trayTooltip, useActionsCard } from '@dsa/ui';
+import { useEffect, useRef, useState } from 'react';
+import './app.css';
+
+const catalog = loadCatalog(catalogFile);
+
+export type Subscribe = (fn: () => void) => () => void;
 
 interface Props {
-  backend: Backend;
+  store: DomainStore;
   platform: PlatformServices;
+  /** The tray menu's Start / Pause (the same as the ring). */
+  onTrayToggle?: Subscribe;
 }
 
-export function App({ backend, platform }: Props) {
-  const [snap, setSnap] = useState<{ s: SkeletonState; at: number } | null>(null);
-  const [now, setNow] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const state = snap?.s ?? null;
-
-  const apply = useCallback((s: SkeletonState) => {
-    const at = performance.now();
-    setSnap({ s, at });
-    setNow(at);
-  }, []);
-
-  // Re-sync from the backend (the source of truth) every second and whenever the flyout is shown.
+export function App({ store, platform, onTrayToggle }: Props) {
+  const [ready, setReady] = useState<{ tracker: Tracker; clock: LiveClock } | { error: string } | null>(null);
   useEffect(() => {
     let alive = true;
-    const sync = () =>
-      backend.getState().then(
-        (s) => alive && apply(s),
-        (e) => alive && setError(String(e)),
-      );
-    void sync();
-    const id = window.setInterval(sync, 1000);
-    const onVisible = () => document.visibilityState === 'visible' && void sync();
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
+    Promise.all([Tracker.open(store, catalog), store.now()]).then(
+      ([tracker, now]) => alive && setReady({ tracker, clock: new LiveClock(now) }),
+      (e: unknown) => alive && setReady({ error: String(e) }),
+    );
     return () => {
       alive = false;
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onVisible);
     };
-  }, [backend, apply]);
+  }, [store]);
+  if (!ready) return <main className="ds-root app" aria-busy="true" />;
+  if ('error' in ready) return <main className="ds-root app">{ready.error}</main>;
+  return (
+    <Card
+      tracker={ready.tracker}
+      clock={ready.clock}
+      store={store}
+      platform={platform}
+      {...(onTrayToggle ? { onTrayToggle } : {})}
+    />
+  );
+}
 
-  // Per-frame interpolation for the hundredths while running (never persisted).
+function Card({
+  tracker,
+  clock,
+  store,
+  platform,
+  onTrayToggle,
+}: {
+  tracker: Tracker;
+  clock: LiveClock;
+  store: DomainStore;
+  platform: PlatformServices;
+  onTrayToggle?: Subscribe;
+}) {
+  const { view, flash, handlers } = useActionsCard({ tracker, catalog, platform, clock });
+  const { appearance } = tracker.settings;
+  const root = useRef<HTMLElement>(null);
+
+  // Re-sync the display clock with Rust every second and on show; roll the plan over at midnight.
   useEffect(() => {
-    if (state?.status !== 'running') return;
-    let raf = 0;
-    const tick = () => {
-      setNow(performance.now());
-      raf = requestAnimationFrame(tick);
+    const sync = () =>
+      void store.now().then((s) => {
+        clock.sync(s);
+        void tracker.ensurePlan(localDate(s.wall));
+      });
+    const t = window.setInterval(sync, 1000);
+    const onShow = () => document.visibilityState === 'visible' && sync();
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('focus', onShow);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener('focus', onShow);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [state?.status]);
+  }, [store, clock, tracker]);
 
+  // Theme and Problems colour apply to every token at once (FR-26, AC-14).
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && void platform.flyout.hide();
+    document.documentElement.dataset.theme = appearance.theme;
+    document.documentElement.dataset.pal = appearance.palette;
+  }, [appearance.theme, appearance.palette]);
+
+  // The tray tooltip mirrors the card (FR-82); the tray menu's Start / Pause acts like the ring.
+  const tip = trayTooltip(view);
+  useEffect(() => {
+    void platform.tray.setStatus({ state: tip.state, tooltip: tip.tooltip });
+  }, [platform, tip.state, tip.tooltip]);
+  useEffect(() => onTrayToggle?.(() => handlers.onTimer()), [onTrayToggle, handlers]);
+
+  // Escape hides the flyout (timers keep running, FR-35); a first Escape closes an open menu.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[role="menu"]')) void platform.flyout.hide();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [platform]);
 
-  if (!state || !snap) return <main className="ds-root skeleton">{error ?? 'Loading…'}</main>;
-
-  const elapsed = state.elapsedMs + (state.status === 'running' ? Math.max(0, now - snap.at) : 0);
-  const hundredths = String(Math.floor((elapsed % 1000) / 10)).padStart(2, '0');
-
-  const onToggle = async () => {
-    const wasReady = state.status === 'ready';
-    apply(await backend.toggle());
-    if (wasReady) {
-      const r = await platform.openUrl(state.problemUrl);
-      if (!r.ok) setError(`Couldn't open the browser · ${r.error}`);
-    }
-  };
-
-  const label =
-    state.status === 'running'
-      ? 'Solving'
-      : state.status === 'paused'
-        ? `Paused · ${formatDuration(elapsed / 1000)} so far${state.recovered ? ' · restored after an unexpected exit' : ''}`
-        : 'Ready';
+  // The window follows the content height (the upper area expands and collapses).
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(
+      () => void platform.flyout.setContentHeight(Math.ceil(el.getBoundingClientRect().height)),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [platform]);
 
   return (
-    <main className="ds-root skeleton">
-      <div className="row">
-        <button
-          type="button"
-          className="ring"
-          onClick={() => void onToggle()}
-          aria-label={
-            state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Start problem'
-          }
-        >
-          {state.status === 'running' ? '❚❚' : '▶'}
-        </button>
-        <div className="title">
-          <div className="name">{state.problemName}</div>
-          <div className="sub">{state.problemId} · walking skeleton</div>
-        </div>
-        <div className="clock ds-tabular ds-ltr-isolate" aria-label="Elapsed time">
-          {formatDuration(elapsed / 1000)}
-          <span className="hs">.{hundredths}</span>
-        </div>
-      </div>
-      <div className="status">
-        <span className={`dot ${state.status}`} /> {error ?? label}
-      </div>
-      <div className="probe" aria-hidden>
-        <div className="scroll">
-          {Array.from({ length: 12 }, (_, i) => (
-            <div key={i}>token probe row {i + 1}</div>
-          ))}
-        </div>
-        <div className="mix" title="color-mix(in srgb, var(--acc) 35%, transparent)" />
-      </div>
+    <main className="ds-root app" ref={root}>
+      <Flyout>
+        {view ? (
+          <ActionsCard
+            view={view}
+            flash={flash}
+            handlers={handlers}
+            theme={appearance.theme}
+            onToggleTheme={() =>
+              void tracker.updateSettings('appearance', {
+                ...appearance,
+                theme: appearance.theme === 'dark' ? 'light' : 'dark',
+              })
+            }
+            // The upper area (Problems + History) and its chevron arrive in Phase 6.
+          />
+        ) : (
+          // OPEN: an empty plan (every problem in the sheet done) has no designed state.
+          <p className="empty">No problems left in today’s plan.</p>
+        )}
+      </Flyout>
     </main>
   );
 }

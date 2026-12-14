@@ -210,17 +210,10 @@ fn update_tray(app: &AppHandle, state: &SkeletonState) {
     }
 }
 
-/// Tray menu "Start / Pause": same as the ring; opening the problem on the first start (FR-11).
+/// Tray menu "Start / Pause": the same as the ring (FR-11). The card owns the state machine (TD-16),
+/// so the tray asks it to act; the card also opens the problem on a start.
 fn tray_toggle(app: &AppHandle) {
-    let core = app.state::<Core>();
-    let result = core.lock().map(|mut c| c.toggle());
-    if let Ok(Ok((state, first_start))) = result {
-        if first_start {
-            let _ = open_url(app, state.problem_url);
-        }
-        update_tray(app, &state);
-        let _ = app.emit("state-changed", ());
-    }
+    let _ = app.emit("tray-toggle", ());
 }
 
 pub(crate) fn quit(app: &AppHandle) {
@@ -248,8 +241,8 @@ pub fn run() {
 
             shell::build_tray(app.handle(), tray_toggle)?;
 
-            let handle = app.handle().clone();
-            heartbeat::spawn(core, move |state| update_tray(&handle, state));
+            // The tray tooltip is set by the card (platform_tray_status); the heartbeat only persists.
+            heartbeat::spawn(core, |_| {});
 
             if let Some(win) = shell::flyout(app.handle()) {
                 let handle = app.handle().clone();

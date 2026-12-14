@@ -1,5 +1,8 @@
 //! Phase 0 walking-skeleton domain: one hard-coded problem with start / pause / resume,
-//! persisted as events with a heartbeat. Replaced by the full attempt machine in Phase 3.
+//! persisted as events with a heartbeat. Since Phase 4 the app runs the real domain (TS tracker
+//! over `domain.rs`); the skeleton stays as the backend core (store + clock, recovery at launch,
+//! the heartbeat) and as the kill/recover probe. Its own attempt is created only when toggled,
+//! never at launch, so app users never get it.
 
 use crate::clock::{Clock, Stamp};
 use crate::store::{Result, Store};
@@ -26,7 +29,7 @@ pub struct SkeletonState {
 pub struct Skeleton {
     store: Store,
     clock: Arc<dyn Clock>,
-    attempt_id: String,
+    attempt_id: Option<String>,
     recovered: bool,
 }
 
@@ -34,8 +37,10 @@ impl Skeleton {
     /// Opens the attempt and runs crash recovery first (an interrupted attempt comes back Paused).
     pub fn new(store: Store, clock: Arc<dyn Clock>) -> Result<Self> {
         let recovered_ids = store.recover()?;
-        let attempt_id = store.ensure_attempt(PROBLEM_ID, &clock.now())?;
-        let recovered = recovered_ids.contains(&attempt_id);
+        let attempt_id = store.find_attempt(PROBLEM_ID)?;
+        let recovered = attempt_id
+            .as_ref()
+            .is_some_and(|a| recovered_ids.contains(a));
         Ok(Self {
             store,
             clock,
@@ -46,7 +51,11 @@ impl Skeleton {
 
     pub fn state(&self) -> Result<SkeletonState> {
         let now = self.clock.now();
-        let s = summarize(&self.store.events(&self.attempt_id)?, Some(&now));
+        let events = match &self.attempt_id {
+            Some(a) => self.store.events(a)?,
+            None => Vec::new(),
+        };
+        let s = summarize(&events, Some(&now));
         Ok(SkeletonState {
             problem_id: PROBLEM_ID,
             problem_name: PROBLEM_NAME,
@@ -61,16 +70,24 @@ impl Skeleton {
     /// Returns the new state and whether this was the first start (the caller opens the URL).
     pub fn toggle(&mut self) -> Result<(SkeletonState, bool)> {
         let now = self.clock.now();
-        let status = summarize(&self.store.events(&self.attempt_id)?, Some(&now)).status;
+        let attempt_id = match &self.attempt_id {
+            Some(a) => a.clone(),
+            None => {
+                let a = self.store.ensure_attempt(PROBLEM_ID, &now)?;
+                self.attempt_id = Some(a.clone());
+                a
+            }
+        };
+        let status = summarize(&self.store.events(&attempt_id)?, Some(&now)).status;
         let kind = match status {
             Status::Ready => EventKind::Start,
             Status::Running => EventKind::Pause,
             Status::Paused => EventKind::Resume,
         };
-        self.store.append(&self.attempt_id, kind, &now, None)?;
+        self.store.append(&attempt_id, kind, &now, None)?;
         if kind.opens_interval() {
             // Make the new interval durable immediately, not one heartbeat later.
-            self.store.heartbeat(&self.attempt_id, &now)?;
+            self.store.heartbeat(&attempt_id, &now)?;
         }
         self.recovered = false;
         Ok((self.state()?, status == Status::Ready))
@@ -156,6 +173,12 @@ mod tests {
         assert_eq!(tooltip(&sk.tick().unwrap()), "1:02 · Summation of Four");
         sk.toggle().unwrap();
         assert_eq!(tooltip(&sk.state().unwrap()), "Paused · Summation of Four");
+    }
+
+    #[test]
+    fn launch_creates_no_attempt() {
+        let (_, sk) = setup();
+        assert!(sk.store().snapshot(sk.now()).unwrap().attempts.is_empty());
     }
 
     #[test]
