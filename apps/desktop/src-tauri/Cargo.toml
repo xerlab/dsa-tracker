@@ -42,6 +42,9 @@ libc = "0.2"
 tauri-winrt-notification = "0.8.1"
 webview2-com = "0.39"
 windows-core = "0.62"
+# MSIX StartupTask (launch at login when packaged); already in the tree through webview2-com.
+windows = { version = "0.62", features = ["ApplicationModel"] }
+windows-future = "0.3"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 notify-rust = "4.17.0"

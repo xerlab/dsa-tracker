@@ -42,7 +42,23 @@
     "category": "Education",
     "shortDescription": "Daily practice companion for the Junior Training Sheet",
     "linux": {
-      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "librsvg2-2"] }
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "librsvg2-2"],
+        "files": {
+          "/usr/share/metainfo/local.dsatracker.dev.metainfo.xml": "../linux/local.dsatracker.dev.metainfo.xml"
+        }
+      },
+      "rpm": {
+        "depends": ["webkit2gtk4.1", "libayatana-appindicator-gtk3", "librsvg2"],
+        "files": {
+          "/usr/share/metainfo/local.dsatracker.dev.metainfo.xml": "../linux/local.dsatracker.dev.metainfo.xml"
+        }
+      },
+      "appimage": {
+        "files": {
+          "/usr/share/metainfo/local.dsatracker.dev.metainfo.xml": "../linux/local.dsatracker.dev.metainfo.xml"
+        }
+      }
     }
   }
 }

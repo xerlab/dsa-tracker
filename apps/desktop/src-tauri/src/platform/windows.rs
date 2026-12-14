@@ -55,9 +55,7 @@ impl PlatformServices for WindowsPlatform {
 
     fn autostart_enabled(&self, app: &AppIdentity) -> Result<bool, String> {
         if packaged() {
-            // OPEN: MSIX StartupTask (Package.appxmanifest windows.startupTask + the WinRT StartupTask
-            // API) arrives with the package in Phase 10. Until then a packaged build reports "off".
-            return Ok(false);
+            return startup_task::enabled();
         }
         Ok(run_key::get(RUN_KEY, app.name)?.is_some())
     }
@@ -74,8 +72,9 @@ impl PlatformServices for WindowsPlatform {
 
     fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String> {
         if packaged() {
-            // A packaged app must not write a Run key (platform-integration.md §5).
-            return Err("Launch at login for the Store package arrives with the MSIX build".into());
+            // A packaged app must not write a Run key (platform-integration.md §5): it uses the
+            // manifest's windows.startupTask instead.
+            return startup_task::set(enabled);
         }
         if enabled {
             run_key::set(RUN_KEY, app.name, &format!("\"{}\"", app.exe.display()))
@@ -130,6 +129,50 @@ fn packaged() -> bool {
     // SAFETY: a null buffer with length 0 only asks for the required length.
     let rc = unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) };
     rc != APPMODEL_ERROR_NO_PACKAGE
+}
+
+/// The MSIX `windows.startupTask` declared in `apps/desktop/msix/AppxManifest.xml` (G-6: disabled
+/// until the user turns it on). Only meaningful with package identity.
+mod startup_task {
+    use windows::core::HSTRING;
+    use windows::ApplicationModel::{StartupTask, StartupTaskState};
+
+    /// Must match `TaskId` in the manifest.
+    const TASK_ID: &str = "DsaTrackerStartup";
+
+    fn task() -> Result<StartupTask, String> {
+        StartupTask::GetAsync(&HSTRING::from(TASK_ID))
+            .and_then(|op| op.join())
+            .map_err(|e| format!("startup task: {e}"))
+    }
+
+    fn is_on(s: StartupTaskState) -> bool {
+        s == StartupTaskState::Enabled || s == StartupTaskState::EnabledByPolicy
+    }
+
+    pub fn enabled() -> Result<bool, String> {
+        let state = task()?.State().map_err(|e| e.to_string())?;
+        Ok(is_on(state))
+    }
+
+    pub fn set(on: bool) -> Result<(), String> {
+        let t = task()?;
+        if !on {
+            return t.Disable().map_err(|e| e.to_string());
+        }
+        let state = t
+            .RequestEnableAsync()
+            .and_then(|op| op.join())
+            .map_err(|e| e.to_string())?;
+        if is_on(state) {
+            Ok(())
+        } else if state == StartupTaskState::DisabledByUser {
+            // Windows lets only the user re-enable it after they turned it off in Settings › Startup.
+            Err("Launch at login was turned off in Windows Settings › Apps › Startup".into())
+        } else {
+            Err("Launch at login is turned off by policy on this PC".into())
+        }
+    }
 }
 
 /// String values under HKEY_CURRENT_USER (the unpackaged autostart, `…\Run`).

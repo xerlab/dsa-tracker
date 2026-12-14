@@ -16,6 +16,7 @@
     "build": "npm run tauri -w @dsa/desktop -- build",
     "build:debug": "npm run tauri -w @dsa/desktop -- build --debug --no-bundle",
     "build:web": "npm run build -w @dsa/desktop",
+    "pack:msix": "powershell -ExecutionPolicy Bypass -File tools/release/pack-msix.ps1",
     "check:bundle": "npm run build:web && node tools/release/check-bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings 0",

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest for DSA Tracker (P10.1; cross-platform-and-packaging.md §4).
+  tools/release/pack-msix.ps1 fills the {{…}} values and packs the staged folder with makeappx.
+
+  OPEN: G-17 / Q-10: the release identity. Name, Publisher and PublisherDisplayName below are
+  development placeholders; the Store values come from the Partner Center reservation.
+  OPEN: icons. Assets/* are the neutral placeholders from src-tauri/icons (no app icon is designed).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+    Name="DSATracker.Development"
+    Publisher="CN=DSA Tracker Development"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="{{ARCH}}" />
+
+  <Properties>
+    <DisplayName>DSA Tracker</DisplayName>
+    <PublisherDisplayName>DSA Tracker (development build)</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <!-- Windows 10 1809+ (platform matrix). WebView2 is an evergreen runtime dependency (§4.7). -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <!-- "App" is the Application Id the toast AUMID uses (<family>!App, platform/windows.rs). -->
+    <Application Id="App" Executable="dsa-tracker.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="DSA Tracker"
+        Description="Daily practice companion for the Junior Training Sheet"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Launch at login: off until the user turns it on (G-6). TaskId is read by platform/windows.rs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="dsa-tracker.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DsaTrackerStartup" Enabled="false" DisplayName="DSA Tracker" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

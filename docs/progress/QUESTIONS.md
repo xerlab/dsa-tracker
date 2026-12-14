@@ -14,6 +14,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 | Q-7 · Notifications and their copy (OQ-26) | Open | final reminder copy and click action; the reminder works with placeholder copy |
 | Q-8 · Accessibility findings from approved design values | Open | a fully clean axe run (contrast of `--faint`, rose chip, 14 px cells) |
 | Q-9 · Telling the user the database was restored | Open | nothing; recovery works and is logged |
+| Q-10 · Release identity, signing, Store reservation, icons, install test machine | Open | Store submission (P10.4); MSIX install/upgrade/uninstall tests and WACK (P10.1, P10.3) |
 
 ---
 
@@ -150,6 +151,30 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. A line in Settings › Appearance (or a future About section) that shows the last recovery.
   3. Logged only (as now).
 - **Recommendation:** option 1, with your copy. It's the only signal the user would notice, and it fires at most once.
+- **Answer:** _(product owner)_
+
+---
+
+## Q-10 · Release identity, signing, Store reservation, icons, and an install test machine
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 10
+- **Blocks:**
+  - a submittable Store package (P10.4);
+  - the MSIX install, upgrade and uninstall tests and the WACK run (P10.1, P10.3).
+
+  The unsigned MSIX builds and validates, and work continues with the development identity (G-17).
+- **Context:**
+  - `tools/release/pack-msix.ps1` builds an unsigned MSIX from the release binary. The manifest (`apps/desktop/msix/AppxManifest.xml`) uses placeholders:
+    - Name `DSATracker.Development`;
+    - Publisher `CN=DSA Tracker Development`;
+    - the neutral placeholder icons.
+  - A Store package needs the values Partner Center assigns when the name is reserved. Microsoft signs Store uploads; a sideloaded package must be signed with a code-signing certificate.
+  - This machine has Developer Mode off and no administrator rights. Installing an MSIX (signed with a trusted test certificate, or registered loose in Developer Mode) and running the App Certification Kit both need one of these. So the install, upgrade and uninstall checks and WACK haven't run.
+- **Options:**
+  1. You reserve the name in Partner Center and send the Identity Name, Publisher and PublisherDisplayName, plus a designed icon set. For testing, you run `pack-msix.ps1` and WACK on an admin machine, or enable Developer Mode here.
+  2. Keep the development identity for now. You provide a test machine or VM with administrator rights, where a self-signed test certificate may be trusted, so I can run install/upgrade/uninstall and WACK.
+  3. Ship direct-download builds first (signed MSIX or MSI) with a purchased code-signing certificate.
+- **Recommendation:** option 1 for the release itself, plus a test VM (option 2) so the install tests and WACK become repeatable.
 - **Answer:** _(product owner)_
 
 ---

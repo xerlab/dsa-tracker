@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream metadata (P10.2; cross-platform-and-packaging.md §5), installed by the .deb and .rpm
+  to /usr/share/metainfo. The id is the development bundle id (G-17).
+  OPEN: Q-10: the release id, the developer name, the homepage and screenshots.
+-->
+<component type="desktop-application">
+  <id>local.dsatracker.dev</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>DSA Tracker</name>
+  <summary>Daily practice companion for the Junior Training Sheet</summary>
+  <description>
+    <p>
+      A calm tray utility for Mostafa Saad's Junior Training Sheet: it shows the current problem,
+      starts the timer and opens the problem with one click, records the result with one click,
+      and shows progress by level and topic, history, a daily habit and challenges.
+    </p>
+    <p>All data stays on this computer. There is no account and no telemetry.</p>
+  </description>
+  <!-- Tauri names the entry after the main binary; check on Linux (Q-2). -->
+  <launchable type="desktop-id">dsa-tracker.desktop</launchable>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-12-14" />
+  </releases>
+</component>
