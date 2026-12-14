@@ -18,7 +18,13 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["packages/*/src", "apps/desktop/src", "apps/desktop/vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "packages/*/src",
+    "apps/desktop/src",
+    "apps/desktop/vite.config.ts",
+    "vitest.config.ts",
+    "tools/test"
+  ]
 }

@@ -1,0 +1,11 @@
+/* Problems block palettes [N-new] (design-system.md §1.5; values from explore/problems.module.css).
+   Inside the Problems block and Settings, --ramp-1..4 and --acc are overridden; --ramp-0 stays neutral.
+   Sky = the base ramp (no override). */
+[data-pal='green'] { --ramp-1: #cdebd9; --ramp-2: #8fd1a9; --ramp-3: #4aa974; --ramp-4: #107c41; --acc: #107c41; }
+[data-theme='dark'] [data-pal='green'], [data-theme='dark'][data-pal='green'] { --ramp-1: #1d4430; --ramp-2: #2f7350; --ramp-3: #4ea56f; --ramp-4: #6ccb8f; --acc: #6ccb8f; }
+[data-pal='teal'] { --ramp-1: #c6e8e4; --ramp-2: #85cbc3; --ramp-3: #3f9e94; --ramp-4: #12706a; --acc: #12706a; }
+[data-theme='dark'] [data-pal='teal'], [data-theme='dark'][data-pal='teal'] { --ramp-1: #17423f; --ramp-2: #276e68; --ramp-3: #46a39a; --ramp-4: #7fd3c9; --acc: #7fd3c9; }
+[data-pal='indigo'] { --ramp-1: #dcdbf6; --ramp-2: #aba8e7; --ramp-3: #716ccc; --ramp-4: #4a43a9; --acc: #4a43a9; }
+[data-theme='dark'] [data-pal='indigo'], [data-theme='dark'][data-pal='indigo'] { --ramp-1: #2c2a55; --ramp-2: #48448c; --ramp-3: #7671c9; --ramp-4: #aaa6f3; --acc: #aaa6f3; }
+[data-pal='amber'] { --ramp-1: #f6e3bd; --ramp-2: #e9c07a; --ramp-3: #cf9a3e; --ramp-4: #a8690f; --acc: #a8690f; }
+[data-theme='dark'] [data-pal='amber'], [data-theme='dark'][data-pal='amber'] { --ramp-1: #43331a; --ramp-2: #7a5a24; --ramp-3: #b58937; --ramp-4: #f0c060; --acc: #f0c060; }

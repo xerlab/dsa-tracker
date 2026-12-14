@@ -1,0 +1,81 @@
+/* Ported from prototype/src/design-system/primitives/surfaces.module.css (approved components only). */
+
+/* ============ Flyout card [M] ============ */
+.flyout {
+  width: var(--flyout-width);
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--space-6) var(--space-28) var(--space-14);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============ Divider [M] ============ */
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: none;
+  margin: 0;
+  flex: none;
+}
+.divider[data-weak='true'] {
+  background: var(--line2);
+}
+.divider[data-bleed='true'] {
+  margin-inline: calc(var(--space-28) * -1);
+}
+
+/* ============ Settings row [M] 40h + line2 divider ============ */
+.settingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--row-height-settings);
+  border-bottom: 1px solid var(--line2);
+}
+.settingRow:last-child {
+  border-bottom: none;
+}
+.settingLabel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.settingHint {
+  font-size: var(--text-caption);
+  line-height: var(--lh-caption);
+  color: var(--fg3);
+}
+
+/* ============ Tooltip [MF] ============ */
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+}
+.tip {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  background: var(--card);
+  color: var(--fg1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius-icon-btn);
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base);
+  z-index: 10;
+}
+.tipWrap:hover .tip,
+.tipWrap:focus-within .tip,
+.tip[data-open='true'] {
+  opacity: 1;
+}

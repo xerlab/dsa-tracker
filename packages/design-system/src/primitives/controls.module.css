@@ -1,0 +1,487 @@
+/* Ported from prototype/src/design-system/primitives/controls.module.css (approved components only). */
+
+/* ============ IconButton ============
+ * Mawaqeet: 30×30 header buttons, 28×28 bell, 26 small, 22 in dense pills.
+ * Borderless, fg3 at rest, hover bg. "on" uses acc (bell on).            */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-icon-btn);
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.iconButton:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.iconButton:active {
+  background: var(--pressed);
+}
+.iconButton[data-on='true'] {
+  color: var(--acc);
+}
+.iconButton[data-tone='ok'][data-on='true'] {
+  color: var(--ok-fg);
+  background: var(--ok-bg);
+}
+.iconButton[data-round='true'] {
+  border-radius: var(--radius-round);
+}
+.iconButton[data-outline='true'] {
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+}
+.iconButton:disabled {
+  color: var(--disabled-fg);
+  background: transparent;
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* ============ Button ============ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--text-body-s);
+  line-height: var(--lh-body-s);
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+/* Mawaqeet "History", "Done", "Customise": text-only, acc, 600 */
+.button[data-variant='text'] {
+  height: 28px;
+  padding: 0 var(--space-4);
+  color: var(--acc);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-icon-btn);
+}
+.button[data-variant='text']:hover {
+  background: var(--hover);
+}
+/* Mawaqeet popover "unlock" button style generalised */
+.button[data-variant='accent'] {
+  height: var(--target-default);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-row);
+  background: var(--acc);
+  color: var(--on-acc);
+  font-weight: var(--weight-semibold);
+}
+.button[data-variant='accent']:hover {
+  filter: brightness(1.08);
+}
+.button[data-variant='subtle'] {
+  height: var(--target-default);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-row);
+  color: var(--fg2);
+}
+.button[data-variant='subtle']:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.button[data-variant='outline'] {
+  height: var(--target-default);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-row);
+  color: var(--fg1);
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+}
+.button[data-variant='outline']:hover {
+  background: var(--hover);
+}
+.button[data-variant='danger'] {
+  height: 28px;
+  padding: 0;
+  color: var(--rose);
+  font-weight: var(--weight-semibold);
+}
+.button:active {
+  background: var(--pressed);
+}
+.button[data-variant='accent']:active {
+  background: var(--acc);
+  filter: brightness(0.94);
+}
+.button:disabled {
+  color: var(--disabled-fg);
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+  filter: none;
+}
+.button[data-variant='accent']:disabled {
+  background: var(--track);
+}
+
+/* ============ SegmentedControl [M] ============ */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-row);
+  background: var(--hover);
+}
+.segItem {
+  height: 24px;
+  padding: 0 var(--space-10);
+  border: none;
+  border-radius: var(--radius-icon-btn);
+  background: transparent;
+  color: var(--fg2);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.segItem:hover {
+  color: var(--fg1);
+}
+.segItem[aria-checked='true'] {
+  background: var(--seg);
+  color: var(--fg1);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--seg-shadow);
+}
+
+/* ============ IconSwitch [N-new] (from explore/problems.module.css) ============ */
+.iconSwitch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-row);
+  background: var(--hover);
+}
+.iconSwitch + .iconSwitch {
+  margin-inline-start: 6px;
+}
+.iconSwitch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.iconSwitch button:hover {
+  color: var(--fg1);
+}
+.iconSwitch button[aria-checked='true'] {
+  background: var(--seg);
+  box-shadow: var(--seg-shadow);
+  color: var(--fg1);
+}
+
+/* ============ Switch [M] 36×20 ============ */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: 10px;
+  border: 1px solid var(--faint);
+  background: transparent;
+  cursor: pointer;
+  justify-content: flex-start;
+  transition: background var(--dur-base);
+}
+.switch .knob {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.switch[aria-checked='true'] {
+  border-color: transparent;
+  background: var(--acc);
+  justify-content: flex-end;
+}
+.switch[aria-checked='true'] .knob {
+  width: 14px;
+  height: 14px;
+  background: var(--on-acc);
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ============ Stepper [M] ============ */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.stepBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-icon-btn);
+  background: transparent;
+  color: var(--fg2);
+  cursor: pointer;
+}
+.stepBtn:hover {
+  background: var(--hover);
+}
+.stepBtn:disabled {
+  color: var(--disabled-fg);
+  cursor: default;
+  background: transparent;
+}
+.stepValue {
+  min-width: 64px;
+  text-align: center;
+  font-size: var(--text-body-s);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ Dot [M] 8px record dot ============ */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.dot[data-variant='pending'] {
+  box-shadow: inset 0 0 0 0 transparent;
+  border: 1.5px dashed var(--faint);
+}
+.dot[data-variant='outline'] {
+  box-shadow: inset 0 0 0 1.5px var(--faint);
+}
+.dot[data-pulse='true'] {
+  animation: dsPulse 2s ease-in-out infinite;
+}
+@keyframes dsPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot[data-pulse='true'] {
+    animation: none;
+  }
+}
+
+/* ============ Select [N-new] — popover-style dropdown ============ */
+.selectWrap {
+  position: relative;
+  display: inline-flex;
+}
+.selectTrigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border: none;
+  border-radius: var(--radius-icon-btn);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+  color: var(--fg1);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.selectTrigger:hover {
+  background: var(--hover);
+}
+.selectTrigger[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.selectTrigger > span:last-child {
+  color: var(--fg3);
+  transition: transform var(--dur-fast);
+}
+.selectTrigger[aria-expanded='true'] > span:last-child {
+  transform: rotate(180deg);
+}
+.selectValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selectMenu {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + 4px);
+  z-index: 30;
+  min-width: 100%;
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  animation: selIn 0.14s ease-out;
+}
+@keyframes selIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.selectItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg1);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+.selectItem[data-active='true'] {
+  background: var(--hover);
+}
+.selectItem[aria-selected='true'] {
+  font-weight: 500;
+}
+.selectItem:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+.selectCheck {
+  width: 14px;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--acc);
+}
+.selectLabel {
+  flex: 1;
+}
+.selectMeta {
+  color: var(--fg3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .selectMenu {
+    animation: none;
+  }
+}
+
+/* ============ TimeSelect [N-new] ============ */
+.timeMenu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 4px);
+  z-index: 30;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  animation: selIn 0.14s ease-out;
+}
+.timeCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 52px;
+  max-height: 196px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+.timeCol + .timeCol {
+  border-inline-start: 1px solid var(--line2);
+  padding-inline-start: 4px;
+}
+.timeCol[data-short='true'] {
+  max-height: none;
+}
+/* Time picker columns scroll without a visible scrollbar (kept simple) */
+.timeMenu .timeCol {
+  scrollbar-width: none;
+  padding-inline-end: 0;
+}
+.timeMenu .timeCol::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.timeItem {
+  flex: none;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg2);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.timeItem:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.timeItem[aria-selected='true'] {
+  background: var(--acc);
+  color: var(--card);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeMenu {
+    animation: none;
+  }
+}
