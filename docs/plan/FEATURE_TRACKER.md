@@ -80,7 +80,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | FR-82 | The tray icon or tooltip reflects the running state and time. The prototype's taskbar pill shows "‹clock› · ‹p… | 5 | Todo |  |  |
 | FR-90 | All personal data is stored locally and survives restarts. No account is required. | 3 | Todo |  |  |
 | FR-91 | Attempts, events, settings and challenges persist immediately (write-through). A crash loses at most the last … | 3 | Todo |  |  |
-| FR-92 | After an unexpected exit, the running attempt is restored as paused, with time up to the last persisted heartb… | 3 | Todo |  |  |
+| FR-92 | After an unexpected exit, the running attempt is restored as paused, with time up to the last persisted heartb… | 3 | In progress | `store.rs` recovery tests; `tests/kill_recover.rs` | P0: open interval closed at last heartbeat, restored Paused. Full attempt machine in P3. |
 
 ## Business rules (PRD §5)
 
@@ -109,7 +109,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 |---|---|---|---|---|---|
 | EC-1 | The browser fails to open the URL | 4 | Todo |  |  |
 | EC-2 | The flyout closes during an attempt | 5 | Todo |  |  |
-| EC-3 | Crash, kill, power loss | 3 | Todo |  |  |
+| EC-3 | Crash, kill, power loss | 3 | In progress | `tests/kill_recover.rs` | P0: kill → relaunch Paused, ≤1 s loss (measured 488 ms). |
 | EC-4 | The system sleeps or hibernates during an attempt | 3,5 | Todo |  |  |
 | EC-5 | An attempt runs past midnight | 3 | Todo |  |  |
 | EC-6 | The system clock changes or a DST shift happens | 3 | Todo |  |  |
@@ -125,7 +125,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | EC-16 | Deleting the last challenge | 7 | Todo |  |  |
 | EC-17 | Mode switched after acceptance | 4 | Todo |  |  |
 | EC-18 | ↺ on an accepted problem | 4 | Todo |  |  |
-| EC-19 | Two instances launched | 5 | Todo |  |  |
+| EC-19 | Two instances launched | 5 | In progress | `tools/e2e/skeleton-kill-recover.ps1` (secondLaunchShowsFlyout) | P0: single-instance plugin; a second launch shows the existing flyout (verified on Windows). |
 | EC-20 | Phase keys 1–4 pressed with no attempt running | 4 | Todo |  |  |
 | EC-21 | A very long problem name | 4 | Todo |  |  |
 | EC-22 | Habit time arrives while an attempt is already running | 8 (OPEN) | Todo |  |  |
@@ -134,7 +134,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 
 | ID | Summary | Phase | Status | Tests | Evidence / notes |
 |---|---|---|---|---|---|
-| NFR-1 | Platforms: Windows 10 (1809+) and 11, and Linux, from one shared codebase, and extensible to macOS. | 0,5,10 | Todo |  |  |
+| NFR-1 | Platforms: Windows 10 (1809+) and 11, and Linux, from one shared codebase, and extensible to macOS. | 0,5,10 | In progress | `tools/e2e/skeleton-kill-recover.ps1`; CI matrix `.github/workflows/ci.yml` | P0: one codebase builds and runs on Windows 10 (local). Linux build/run not yet verified (Q-1/Q-2). |
 | NFR-2 | Distribution: Microsoft Store via MSIX, plus Linux packages. | 10 | Todo |  |  |
 | NFR-3 | Local-first and offline: every feature except judge sync and opening links works with no network. | 3 | Todo |  |  |
 | NFR-4 | Lightweight: idle memory ideally under 150 MB, idle CPU about 0%, and the flyout opens in under 150 ms after w… | 9 | Todo |  |  |
@@ -188,9 +188,9 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | AC-54 | The New challenge Selects show "N left" and disable empty topics; the preview computes the pace; Start creates… | 7 | Todo |  |  |
 | AC-55 | The Problems challenge button pre-fills the form for its scope, or opens the existing challenge. (59) | 7 | Todo |  |  |
 | AC-56 | Changing the Problems colour recolours the Problems block, the challenge UI and their scrollbars, while Histor… | 7 | Todo |  |  |
-| AC-60 | The app lives in the tray only: no taskbar window and no main window. The tray icon click toggles the flyout, … | 5 | Todo |  |  |
+| AC-60 | The app lives in the tray only: no taskbar window and no main window. The tray icon click toggles the flyout, … | 5 | In progress | `tools/e2e/skeleton-kill-recover.ps1` (hiddenAtLaunch) | P0: tray-only, skipTaskbar, flyout hidden at launch; tray left-click toggle implemented, placement unit-tested (`shell.rs` tests). Real tray click on hardware: Not verified (PHASE-0). |
 | AC-61 | Closing the flyout (click outside, Esc, or the tray icon) keeps timers running. Quit is only in the tray conte… | 5 | Todo |  |  |
-| AC-62 | After a forced kill during an attempt, relaunch restores the attempt paused with at most 1 s lost. | 5 | Todo |  |  |
+| AC-62 | After a forced kill during an attempt, relaunch restores the attempt paused with at most 1 s lost. | 5 | In progress | `src-tauri/tests/kill_recover.rs`; `tools/e2e/skeleton-kill-recover.ps1` | P0 skeleton: real process kill → Paused, 488 ms lost (Rust test), full app PASS on Windows. Final check in P5 with the real card. |
 | AC-63 | The Windows MSIX installs, launches, survives an update and uninstalls cleanly, and the data folder follows th… | 10 | Todo |  |  |
 
 ## Design changes v2 (decision log §F)
@@ -214,9 +214,9 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | G-1 | Phase circles stay visible while paused, with phase time frozen; time is attributed only while running with a … | 3,4 | Todo |  |  |
 | G-2 | The filled ✓ badge and the flash Undo are one undo operation, which also cancels a pending auto-advance. Test … | 3,4 | Todo |  |  |
 | G-3 | Lessons are imported as ordered lesson groups, classified by row position and link label together (never by a … | 1,4 | Todo |  |  |
-| G-4 | Linux tray: try direct activation (e.g. linux-ksni); test activation and placement separately; fallback = "Ope… | 0,5 | Todo |  |  |
+| G-4 | Linux tray: try direct activation (e.g. linux-ksni); test activation and placement separately; fallback = "Ope… | 0,5 | In progress | — | P0: `PlatformInfo.trayClickSupported=false` on Linux → menu-first ('Open DSA Tracker' is the first item); positioning disabled on Wayland. Linux tray not verified (Q-2). linux-ksni direct activation to be tried in P5. |
 | G-5 | Linux targets: Ubuntu LTS (GNOME + AppIndicator) and KDE Plasma primary; verify Wayland and an X11 session; sh… | 0,10 | Todo |  |  |
-| G-6 | Launch at login: off by default, explicit opt-in through the platform adapter. | 5 | Todo |  |  |
+| G-6 | Launch at login: off by default, explicit opt-in through the platform adapter. | 5 | In progress | `packages/core/src/platform.test.ts` | P0: `autostart` in PlatformServices, off by default (fake). Real adapters in P5. |
 | G-7 | Keep all raw tags; use the normalised first tag as the topic family for counts; show the 261 unmatched rows un… | 1 | Todo |  |  |
 | G-8 | Keep all 1,158 ordered placements; one personal history per canonical code; a solve updates every placement; g… | 1,3 | Todo |  |  |
 | G-9 | Today's plan = the next unsolved problems in sheet order; daily target 3 unique solves drives the session ring… | 3 | Todo |  |  |
@@ -227,4 +227,4 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | G-14 | Assisted solves count fully (help flag kept; revision behaviour deferred). Deferred minutes count toward pract… | 3 | Todo |  |  |
 | G-15 | Ship structured practice first; Blind mode stays behind a seam until its entry point is approved; keep the "Ea… | 4 | Todo |  |  |
 | G-16 | Box clicks select only; challenges track progress without rewriting today's queue; a session-ended event is ex… | 3,6 | Todo |  |  |
-| G-17 | Theme: light on first launch, then persist the user's choice. Bundle ID: a development-only ID until the produ… | 0 | Todo |  |  |
+| G-17 | Theme: light on first launch, then persist the user's choice. Bundle ID: a development-only ID until the produ… | 0 | In progress | — | P0: development-only bundle ID `local.dsatracker.dev` (tauri.conf.json). Theme part (light on first launch, persisted) in P4/P7. |

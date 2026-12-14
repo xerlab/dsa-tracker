@@ -13,17 +13,19 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ## Phase 0: Repository, toolchain, CI, walking skeleton
 **Goal:** prove the risky platform parts in week one, before building on top of them.
 
-- [ ] P0.1 Create the monorepo:
+- [x] P0.1 Create the monorepo:
   - `apps/desktop` (Vite + React + TS UI entry, `src-tauri/`);
   - `packages/{core,design-system,ui,catalog}`;
   - `reference/prototype` (a copy of `/prototype`, unchanged and runnable);
   - keep `docs/`, `screenshots/`, `source-data/` and `tools/` from this package.
-- [ ] P0.2 Pin the toolchains: Node LTS, a Rust stable toolchain file, Tauri 2 CLI, npm workspaces, lockfiles. Strict TypeScript.
-- [ ] P0.3 Lint and format: ESLint, Prettier, `cargo fmt`, Clippy. Add an import-boundary rule: `core` and `ui` must not import `@tauri-apps/*` or OS modules (dependency-cruiser or an ESLint rule).
-- [ ] P0.4 Test harnesses: Vitest (TS) and `cargo test`. Add one sample test per package.
-- [ ] P0.5 Define the `PlatformServices` TS interface and the Rust trait (`docs/technical/architecture.md` §3). Add stubs for windows, linux and a test fake.
-- [ ] P0.6 CI workflow (GitHub Actions) for windows-latest and ubuntu-22.04/24.04: lint, typecheck, tests, `tauri build` (debug). **Ask the product owner once (QUESTIONS.md) to create the GitHub repository and allow pushing.** Until then, run the same jobs locally and record the results.
-- [ ] P0.7 **Walking skeleton** (unstyled):
+  - _Done 2026-12-14. `prototype/` kept in place as the reference instead of a copy (TD-1)._
+- [x] P0.2 Pin the toolchains: Node LTS, a Rust stable toolchain file, Tauri 2 CLI, npm workspaces, lockfiles. Strict TypeScript.
+- [x] P0.3 Lint and format: ESLint, Prettier, `cargo fmt`, Clippy. Add an import-boundary rule: `core` and `ui` must not import `@tauri-apps/*` or OS modules (dependency-cruiser or an ESLint rule).
+- [x] P0.4 Test harnesses: Vitest (TS) and `cargo test`. Add one sample test per package.
+- [x] P0.5 Define the `PlatformServices` TS interface and the Rust trait (`docs/technical/architecture.md` §3). Add stubs for windows, linux and a test fake.
+- [x] P0.6 CI workflow (GitHub Actions) for windows-latest and ubuntu-22.04/24.04: lint, typecheck, tests, `tauri build` (debug). **Ask the product owner once (QUESTIONS.md) to create the GitHub repository and allow pushing.** Until then, run the same jobs locally and record the results.
+  - _Done 2026-12-14: workflow written; Q-1 raised; same jobs green locally on Windows (PHASE-0.md). Hosted run pending Q-1._
+- [x] P0.7 **Walking skeleton** (unstyled):
   - a real tray icon that shows and hides the single flyout window;
   - one hard-coded problem with ▶/❚❚;
   - time persisted as events in SQLite with a heartbeat;
@@ -34,7 +36,8 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
   - hidden-window timing;
   - WebView rendering of `tokens.css` (incl. `color-mix`, the 3 px scrollbar, Manrope Variable).
   [W][U][H]
-- [ ] P0.9 Write `PHASE-0.md`.
+  - _Partial 2026-12-14: Windows rendering, hidden-window timing, single instance verified; tray click on hardware and all Ubuntu checks Not verified (Q-2). See PHASE-0.md._
+- [x] P0.9 Write `PHASE-0.md`.
 
 **Exit:**
 - CI (or the local equivalent) is green on both OSs.

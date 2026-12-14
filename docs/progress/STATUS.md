@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 0 · Repository, toolchain, CI, walking skeleton** (in progress) |
+| Current phase | **Phase 1 · Curriculum catalog** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | 0 of 11 phases done · tracker: 188 Todo (`python tools/check-tracker.py`) |
+| Overall | 0 of 11 phases done · Phase 0 **complete with exceptions** (`PHASE-0.md`: Ubuntu + hosted CI blocked by Q-1/Q-2; tray click needs a human) · tracker: In progress 9 · Todo 179 |
 | Blockers | none blocking. Q-1 (GitHub repo + CI) and Q-2 (Linux test machine) are open; work continues with local runs. |
 
 ## Understanding
@@ -34,16 +34,15 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 0)
-- [ ] P0.1 Monorepo: `apps/desktop` (Vite + React + TS, `src-tauri/`), `packages/{core,design-system,ui,catalog}`, `reference/prototype` (copy of `/prototype`)
-- [ ] P0.2 Toolchains pinned: `.nvmrc`/`engines`, `rust-toolchain.toml`, Tauri 2 CLI, npm workspaces, lockfiles, strict TS
-- [ ] P0.3 ESLint + Prettier + `cargo fmt` + Clippy; import-boundary rule (core/ui must not import `@tauri-apps/*` or Node/OS modules)
-- [ ] P0.4 Vitest + `cargo test`; one sample test per package
-- [ ] P0.5 `PlatformServices` TS interface + Rust trait; windows/linux stubs + test fake
-- [ ] P0.6 CI workflow (windows-latest, ubuntu-22.04); Q-1 raised; run the same jobs locally
-- [ ] P0.7 Walking skeleton: tray icon toggles the flyout; one hard-coded problem with ▶/❚❚; events + heartbeat in SQLite; kill → relaunch → Paused
-- [ ] P0.8 Run on Windows (record tray activation, placement, hidden-window timing, WebView rendering of tokens); Ubuntu → Not verified (Q-2)
-- [ ] P0.9 `PHASE-0.md`
+## Current phase plan (Phase 1)
+- [ ] P1.1 Build-time importer (Python + openpyxl) → deterministic `jts-7.0` catalog JSON: source row, level/global order, canonical code + placements, name (fallback code), URL, judge, difficulty, kind, video, resources, raw tags, family (aliases), subtopics (FR-66), ordered lesson groups (G-3)
+- [ ] P1.2 Independent `packages/catalog/expected-facts.json` (data-model §1.1 + Graph 84 subtopics + lesson count with source rows)
+- [ ] P1.3 Tests: determinism, facts (failures name bucket + rows), no bracketed/NA subtopics, no invented topics
+- [ ] P1.4 Optional Codeforces ratings cache with provenance; offline builds/tests
+- [ ] P1.5 Typed catalog loader in `core`
+- [ ] P1.6 `PHASE-1.md`
+
+Phase 0 (done with exceptions): P0.1–P0.7, P0.9 ✓ · P0.8 Windows ✓ / Ubuntu + tray click Not verified.
 
 ## Contradictions and notes
 | # | Where | Contradiction | Resolution |
