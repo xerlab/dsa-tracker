@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 6 · Upper area: Problems and History** (in progress) |
+| Current phase | **Phase 7 · Settings** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–5 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 107 · Todo 81 |
+| Overall | Phases 0–6 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 149 · Todo 39 |
 | Blockers | none blocking. Q-1 (GitHub repo + CI) and Q-2 (Linux test machine) are open; work continues with local runs. |
 
 ## Understanding
@@ -34,16 +34,16 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 6)
-- [ ] P6.1 Upper area expand/collapse (260 ms) and the stacked layout
-- [ ] P6.2 Problems header: icon switches (Learning/Practicing; By topic/By level) and the head stat with level-hover preview
-- [ ] P6.3 Practicing: sidebar (232 px, 30 px rows, rings, no scrollbar, fade); grid (14 px, 12 rows, column-wise, status colours, current ring); level picker; hover line; ⓘ popup + filter chip; challenge button
-- [ ] P6.4 Learning: topics with started/total subtopics; learning path (sheet order, SubRing, done/total, Next up); "+N smaller subtopics"; key; challenge button
-- [ ] P6.5 History (year only): half-year pages, Saturday-first grid with month labels, Solved/Time thresholds, 124 px day column, summary + legend
-- [ ] P6.6 Live updates: an accept updates every view immediately (BR-15)
-- [ ] P6.7 Tests: AC-30…43 + visual regression for shots 01, 30–38, 40–43, 45–48 (both themes); test mode for whole-screen comparison (also closes the Phase 4 screenshot gap)
-- [ ] P6.8 `PHASE-6.md`
+## Current phase plan (Phase 7)
+- [ ] P7.1 Settings view replaces the flyout content; ← back keeps the card state; four tabs with fade; the gear and the tray menu's `open-settings` open it
+- [ ] P7.2 Daily habit: switch, TimeSelect, length, Sa–Fr toggles, reminder, auto-start, summary line (persisted)
+- [ ] P7.3 Session: ends-by and length or count, when it ends; problem timer (default 30, adjust by difficulty, clock default) wired to new attempts
+- [ ] P7.4 Challenges: list + detail; new challenge (Select with "N left", disabled when empty, duration presets, pace preview); pre-fill from the Problems button; delete; progress per BR-11…13
+- [ ] P7.5 Appearance: theme and Problems colour swatches (History stays Sky)
+- [ ] P7.6 Tests: AC-50…56 + visual regression for shots 50–59 (test mode, TD-28)
+- [ ] P7.7 `PHASE-7.md`
 
+Phase 6 (done with exceptions): P6.1–P6.8 ✓ · AC-30…43 tests + axe · upper area 0 px vs the prototype for shots 30–38, 40–43, 45–48 and the real App in test mode 0 px for whole-flyout shots 01–04 (Chromium + WebKit, both themes) · fixes: Problems colour scoped to its block, watch-first on the whole lesson set · Ubuntu and small screens Not verified.
 Phase 5 (done with exceptions): P5.1–P5.6 ✓ · sleep → Paused at the last heartbeat · tray tooltip ticks while hidden · edge-keeping resize · autostart adapter (off by default) · Windows E2E PASS (Esc/hidden timing, kill/recover, accept) · Ubuntu, real tray click and real sleep Not verified.
 Phase 4 (done with exceptions): P4.1–P4.7 ✓ · 20 card component tests + axe · 16 card states 0 px vs the prototype (Chromium + WebKit, both themes) · real-app E2E start → kill → relaunch Paused PASS on Windows · whole-screen `/screenshots` comparison and hover shots wait for the P6 test mode · Ubuntu waits on Q-1/Q-2.
 Phase 3 (done with exceptions): P3.1–P3.10 ✓ · core branches 92 % · kill/recover < 1 s for domain attempts · suspend hook not wired to the OS yet (P5) · Ubuntu waits on Q-1/Q-2.

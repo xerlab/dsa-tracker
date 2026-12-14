@@ -157,30 +157,30 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 6: Upper area: Problems (Learning and Practicing) and History
-- [ ] P6.1 Upper area expand/collapse (260 ms) and the stacked layout.
-- [ ] P6.2 Problems header: icon switches (Learning/Practicing far right; By topic/By level under Practicing) and the head stat with level-hover preview.
-- [ ] P6.3 Practicing:
+- [x] P6.1 Upper area expand/collapse (260 ms) and the stacked layout.
+- [x] P6.2 Problems header: icon switches (Learning/Practicing far right; By topic/By level under Practicing) and the head stat with level-hover preview.
+- [x] P6.3 Practicing:
   - sidebar (232 px, 30 px rows, rings, no scrollbar, fade);
   - grid (14 px, 12 rows, column-wise; status colours; current-problem ring);
   - level picker in By topic;
   - hover line;
   - ⓘ popup and filter chip;
   - challenge button (hover fills).
-- [ ] P6.4 **Learning**:
+- [x] P6.4 **Learning**:
   - topics with started/total subtopics;
   - the learning path (full width, sheet order, first level, SubRing, done/total, Next up);
   - "+N smaller subtopics";
   - the key;
   - the challenge button for the topic.
-- [ ] P6.5 History (year view only):
+- [x] P6.5 History (year view only):
   - half-year pages;
   - Saturday-first grid with month labels;
   - Solved/Time thresholds;
   - day stat column (124 px);
   - summary and legend (legend typography).
-- [ ] P6.6 Live updates: an accept updates every view immediately (BR-15).
-- [ ] P6.7 Tests: AC-30…43 plus visual regression for shots 01, 30–38, 40–43 and 45–48 (both themes).
-- [ ] P6.8 `PHASE-6.md`.
+- [x] P6.6 Live updates: an accept updates every view immediately (BR-15).
+- [x] P6.7 Tests: AC-30…43 plus visual regression for shots 01, 30–38, 40–43 and 45–48 (both themes). *(Done: component and whole-flyout parity against the live prototype, 0 px in both engines (TD-28); Ubuntu waits on Q-1/Q-2. See PHASE-6.md.)*
+- [x] P6.8 `PHASE-6.md`.
 
 **Exit:** the ACs pass and the visuals match. **Covers:** FR-50…59a, FR-60…65, FR-66…69b, AC-30…43, EC-13, F-1…F-7, F-9.
 

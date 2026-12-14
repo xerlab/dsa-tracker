@@ -8,6 +8,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 | Q-1 · GitHub repository and CI | Open | P0.6 hosted CI (local runs continue) |
 | Q-2 · Linux test machine | Open | every [U] verification (Phases 0, 5, 8, 10) |
 | Q-3 · Sheet data vs documented facts | Open | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
+| Q-4 · A session left open on an earlier day | Open | nothing; G-12 is built as written |
 
 ---
 
@@ -52,6 +53,20 @@ The product owner answers inline under **Answer**. On the next session, apply th
   - **(c) Family `adhoc`: 157 documented, 158 in the sheet.** The documented family buckets add up to 1,157, but the documented row total is 1,158. The importer's per-row family is identical to the prototype extraction for all 1,158 rows, and only `adhoc` differs. This looks like a typo in the doc.
     - **Recommendation:** correct the doc to 158.
   - **Recorded, no decision needed (G-3 applied as written):** B:109 "OR in Matrix" has "Video Solution - Eng Mohamed Khaled" in its code cell (kept as a problem, judge Other). 16 rows without a code carry YouTube links that are not labelled "Watch" (B:5 "Study STL", B:18, B:56, B:57, C1:68, D1:92, D1:114, D1:134, D1:145, D2:3, D2:32, D2:113, D2:114, D2:131, D2:136, D3:3). They are not lesson videos under G-3's label rule and are listed in the catalog's `notes`. Lesson videos: 63 in 35 groups (the documented 35 headings).
+- **Answer:** _(product owner)_
+
+---
+
+## Q-4 · Should a session left open on an earlier day still count on today's card?
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 6
+- **Blocks:** nothing. G-12 is built as written.
+- **Context:** G-12 (provisional) says a session starts at the first action that records time or an acceptance, may cross midnight, and ends only by its configured condition, with no idle detection. So if yesterday's session stopped before its end condition (for example 61 of 90 minutes), it is still open the next day. The card's session time then shows 1:01:00 before anything is done today, and today's first problem joins that session. Phase 6's whole-flyout comparison hit this: the prototype always starts a day with 0:00:00, because its simulator has no past days.
+- **Options:**
+  1. Keep G-12 as written: a session ends only by its condition.
+  2. Also end an open session when the local day changes (or when the day's plan rolls over), and fire the session-ended event (G-16).
+  3. Also end it after a long gap with nothing running, for example 4 h. This is a form of idle detection, which G-12 rules out.
+- **Recommendation:** option 2. It matches "today's plan" and the daily habit, it involves no idle detection, and the session-ended event already exists. It is a one-rule change in `Tracker` (check at plan rollover).
 - **Answer:** _(product owner)_
 
 ---

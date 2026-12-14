@@ -47,3 +47,11 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P5.4 · Autostart adapter, off by default (G-6): HKCU Run, XDG autostart, MSIX StartupTask stub · 2bfaf30
 2026-12-14 · P5.5 · Windows E2E: Esc hides while timing and the tooltip continue (AC-61), kill/recover (AC-62), accept after recovery · c2e2576
 2026-12-14 · P5.6 · PHASE-5.md, tracker, roadmap, STATUS, TD-24…27 · (this commit)
+2026-12-14 · P6.1 · Upper area above the card: 260 ms expand/collapse, persisted with the Problems mode, level and History metric; Problems colour scoped to the Problems block (fix) · c30cd9d
+2026-12-14 · P6.2 · Problems header: Learning/Practicing and By topic/By level icon switches; head stat with level-hover preview · 4775a7b
+2026-12-14 · P6.3 · Practicing: 232 px sidebar (30 px rows, rings, hidden scrollbar, fade), 12-row grid with current ring, level picker, hover line, ⓘ popup + filter chip, challenge button · 4775a7b
+2026-12-14 · P6.4 · Learning: topics with started/total subtopics, path in sheet order with Next up, "+N smaller subtopics", key · 4775a7b
+2026-12-14 · P6.5 · History year view: half-year pages, Saturday-first grid, Solved/Time thresholds, 124 px day column, summary + legend · 4775a7b
+2026-12-14 · P6.6 · Live updates from one log (useUpperArea over Tracker); watch-first offered on the whole lesson set (fix) · 4775a7b, abc4c44
+2026-12-14 · P6.7 · AC-30…43 tests; upper-area parity (17 shots) and test-mode whole-flyout parity (shots 01–04), 0 px in Chromium + WebKit, both themes; Windows E2E PASS · 4775a7b, c30cd9d, 8ce0c76
+2026-12-14 · P6.8 · PHASE-6.md, tracker, roadmap, STATUS, TD-28…29 · (this commit)

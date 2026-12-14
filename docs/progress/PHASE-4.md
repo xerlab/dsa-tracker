@@ -70,7 +70,7 @@ None is Done: each needs an Ubuntu run (Q-1/Q-2). 45 rows moved to In progress w
 
 ## Not verified
 - **Ubuntu**: nothing in this phase ran on Linux (Q-1/Q-2).
-- **Whole screens against `/screenshots`:** shots 02–21 were not compared as images. This needs the P6 test mode (fixed 2026-12-07 19:42, sample plan, History fixtures) plus the chevron and gear.
+- **Whole screens against `/screenshots`:** shots 02–21 were not compared as images. This needs the P6 test mode (fixed 2026-12-07 19:42, sample plan, History fixtures) plus the chevron and gear. *Update (Phase 6): the test mode exists (TD-28). Whole-flyout shots 01–04 match the live prototype pixel for pixel; the comparison also found a watch-first bug, fixed in abc4c44. Shots 05–21 need the prototype simulator's timed steps (1.6 s opening, +10 min, Simulate WA), so they stay covered by the Phase 4 card cases.*
 - **Hover states 03, 08, 17 and 21** (watch circle, phase tooltip, reset hover, session ring tooltip) are not screenshot-tested. Their CSS and copy are ported, but no hover case is in the gallery.
 - **The chevron and the settings gear are not shown in the app.** The component supports them, and the parity cases render them. The app leaves them out until the upper area (P6) and Settings (P7) exist.
 - **The tray tooltip set from the WebView may be throttled while the flyout is hidden.** WebView2 slows timers in hidden windows, so the tooltip can lag; P5 will check it and may move the tooltip to the Rust heartbeat.
