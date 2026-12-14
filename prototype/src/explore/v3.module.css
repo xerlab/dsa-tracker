@@ -1,0 +1,237 @@
+/* ---------- v3 skeleton ----------
+ *  24:08 left                         (clock line, alone)
+ *  [ring] Title [tag] [video] …… [⋯]  (problem row)
+ *  ───────────────────────────────
+ *  status ……………… [‹ 2 of 3 ›] · session
+ */
+.card { display: flex; flex-direction: column; }
+.clockLine { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; margin-bottom: 14px; min-height: 62px; }
+.grow { flex: 1; }
+.cap { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.capSwitch { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; margin-inline-start: -6px; border: none; border-radius: 6px; background: transparent; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.capSwitch > span:last-child { opacity: .55; }
+.capSwitch:hover { background: var(--hover); }
+.capSwitch:hover > span:last-child { opacity: 1; }
+.miniSeg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--hover); align-self: center; }
+.miniSeg button { height: 22px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: var(--fg2); font-size: 11px; cursor: pointer; }
+.miniSeg button[aria-checked='true'] { background: var(--seg); color: var(--fg1); font-weight: 500; box-shadow: var(--seg-shadow); cursor: default; }
+.miniSeg button:disabled { opacity: .5; cursor: default; }
+.modeIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--fg3); cursor: pointer; align-self: center; }
+.modeIcon:hover:not(:disabled) { background: var(--hover); color: var(--fg1); }
+.modeIcon:disabled { opacity: .4; cursor: default; }
+.problemRow { display: flex; align-items: center; gap: 14px; padding: 0 0 16px; min-width: 0; }
+.titleWrap { flex: 1; min-width: 0; display: flex; }
+.trailing { display: flex; align-items: center; gap: 4px; flex: none; }
+
+.ringWrap { position: relative; flex: none; display: inline-flex; width: 40px; height: 40px; }
+.doneRing { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ok-fg); background: var(--ok-bg); }
+
+/* Inline icons beside the title name */
+.inlineIcon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.inlineIcon:hover { background: var(--hover); color: var(--fg1); }
+.inlineIcon[data-on='true'] { color: var(--acc); }
+.inlineIcon[data-ok='true'] { color: var(--ok-fg); }
+
+/* ---------- Accept: A · labelled button at the end of the problem row ---------- */
+.acceptLabel { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px; border: none; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--btn-border); color: var(--fg1); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast); }
+.acceptLabel:hover { background: var(--ok-bg); box-shadow: inset 0 0 0 1px var(--ok-fg); color: var(--ok-fg); }
+.acceptLabel[aria-pressed='true'] { background: var(--ok-bg); box-shadow: none; color: var(--ok-fg); font-weight: 600; }
+
+/* ---------- Accept: B · round partner next to the ring ---------- */
+.acceptCircle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 3px var(--ring-base); color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast); }
+.acceptCircle:hover { color: var(--ok-fg); background: var(--ok-bg); box-shadow: inset 0 0 0 3px var(--ok-fg); }
+.acceptCircle[aria-pressed='true'] { color: var(--ok-on); background: var(--ok-fg); box-shadow: none; }
+
+/* ---------- Accept: D · badge on the ring ---------- */
+.acceptBadge { position: absolute; inset-inline-end: -5px; inset-block-end: -5px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1.5px var(--btn-border); color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.acceptBadge:hover { background: var(--ok-bg); color: var(--ok-fg); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1.5px var(--ok-fg); }
+.acceptBadge[aria-pressed='true'] { background: var(--ok-fg); color: var(--ok-on); box-shadow: 0 0 0 2px var(--card); }
+
+/* ---------- Bottom bar ---------- */
+.bar { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; min-height: 39px; font-size: 12px; line-height: 16px; color: var(--fg3); }
+.dotSep { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); flex: none; }
+.count { display: inline-flex; align-items: center; gap: 6px; color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dots { display: inline-flex; gap: 3px; }
+.dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--track); }
+.dots span[data-on='true'] { background: var(--ok-fg); }
+.dots span[data-here='true'] { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--acc); }
+.dots span[data-on='true'][data-here='true'] { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--ok-fg); }
+
+/* Style 1 — segmented (Mawaqeet segmented-control shell) */
+.seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: var(--hover); flex: none; }
+.segBtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--fg2); cursor: pointer; }
+.segBtn:hover:not(:disabled) { background: var(--seg); color: var(--fg1); box-shadow: var(--seg-shadow); }
+.segBtn:disabled { color: var(--faint); opacity: .5; cursor: default; }
+.segBtn[data-next='true'] { background: var(--acc); color: var(--on-acc); }
+.segMid { padding: 0 8px; }
+
+/* Style 2 — outlined square buttons */
+.outline { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.outBtn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: none; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px var(--btn-border); color: var(--fg2); cursor: pointer; transition: background var(--dur-fast); }
+.outBtn:hover:not(:disabled) { background: var(--hover); color: var(--fg1); }
+.outBtn:disabled { color: var(--faint); box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
+.outBtn[data-next='true'] { box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc); }
+
+/* Style 3 — labelled text buttons */
+.text { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.txtBtn { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: var(--fg2); font-size: 12px; font-weight: 500; cursor: pointer; }
+.txtBtn:hover:not(:disabled) { background: var(--hover); color: var(--fg1); }
+.txtBtn:disabled { color: var(--faint); cursor: default; }
+.txtBtn[data-next='true'] { color: var(--acc); font-weight: 600; background: var(--acc-bg); }
+
+/* ---------- v4 navigation: plain filled / empty dots ---------- */
+.nav { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.navBtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--fg2); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.navBtn:hover:not(:disabled) { background: var(--hover); color: var(--fg1); }
+.navBtn:disabled { color: var(--faint); opacity: .5; cursor: default; }
+.navBtn[data-next='true'] { background: var(--acc); color: var(--on-acc); }
+.plainDots { display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; }
+.plainDots span { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); }
+.plainDots span[data-on='true'] { background: var(--ok-fg); box-shadow: none; }
+.sessionRing { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12px; }
+.miniRing { width: 16px; height: 16px; border-radius: 50%; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+
+/* ---------- v5: clock placements ---------- */
+.clockInline { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.clockStacked { display: inline-flex; flex-direction: column; align-items: flex-end; flex: none; }
+.clockStacked .capSwitch, .clockStacked .cap { margin-inline-start: 0; margin-inline-end: -6px; }
+.columns { display: flex; align-items: center; gap: 36px; padding: 16px 0; }
+.clockCol { flex: none; display: flex; }
+.clockCol .clockStacked { align-items: flex-start; }
+.clockCol .clockStacked .capSwitch, .clockCol .clockStacked .cap { margin-inline-start: -6px; margin-inline-end: 0; }
+.ringClock { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; }
+
+/* ---------- v5: navigation block (session ring inside) ---------- */
+.block { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 16px; background: var(--hover); flex: none; }
+.blockBare { display: inline-flex; align-items: center; gap: 6px; padding: 2px; border-radius: 18px; background: var(--hover); flex: none; }
+.blockSep { width: 1px; height: 14px; background: var(--line); margin: 0 6px; }
+.block .navBtn:hover:not(:disabled), .blockBare .navBtn:hover:not(:disabled) { background: var(--seg); box-shadow: var(--seg-shadow); }
+.ringBox { position: relative; display: inline-flex; flex: none; }
+.ringBox .miniRing { position: absolute; inset: 0; width: auto; height: auto; }
+.ringText { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 600; letter-spacing: -.03em; }
+.dotBtns { display: inline-flex; align-items: center; gap: 0; padding-inline-start: 4px; }
+.dotBtn { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 22px; padding: 0; border: none; border-radius: 6px; background: transparent; cursor: pointer; }
+.dotBtn > span { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); transition: transform var(--dur-fast); }
+.dotBtn[data-on='true'] > span { background: var(--ok-fg); box-shadow: none; }
+.dotBtn:hover > span { transform: scale(1.3); }
+.steps { display: inline-flex; align-items: center; gap: 4px; }
+.step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); color: var(--fg3); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; }
+.step:hover { box-shadow: inset 0 0 0 1.5px var(--fg2); color: var(--fg1); }
+.step[data-here='true'] { box-shadow: inset 0 0 0 2px var(--fg1); color: var(--fg1); font-weight: 700; }
+.step[data-on='true'] { background: var(--ok-fg); color: var(--ok-on); box-shadow: none; }
+.step[data-on='true'][data-here='true'] { box-shadow: 0 0 0 2px var(--hover), 0 0 0 3.5px var(--ok-fg); }
+
+/* ---------- v6: session ring, alone at the far right, info on hover ---------- */
+.ringTipWrap { position: relative; display: inline-flex; flex: none; padding: 3px; border-radius: 50%; cursor: default; }
+.ringTipWrap:hover { background: var(--hover); }
+.ringTip { position: absolute; inset-block-end: calc(100% + 8px); inset-inline-end: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; width: max-content; padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 12px; line-height: 16px; color: var(--fg3); opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
+.ringTip b { color: var(--fg1); font-weight: 600; }
+.ringTipWrap:hover .ringTip, .ringTipWrap:focus-visible .ringTip { opacity: 1; }
+.segMid { padding: 0 8px; }
+
+/* Book mark: problem practises sheet videos (replaces the "Knowledge" tag) */
+.bookMark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; border-radius: 6px; color: var(--fg3); cursor: help; }
+.bookMark:hover { background: var(--hover); color: var(--fg1); }
+
+/* ⋯ menu gets its own row above the title + clock block */
+.menuRow { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 2px; height: 36px; margin-top: 2px; margin-bottom: 8px; margin-inline-end: -6px; }
+
+/* ---------- Sub-second part ---------- */
+.clockDigits { position: relative; display: inline-flex; align-items: baseline; }
+.subInline { display: inline-block; margin-inline-start: 2px; min-width: 1.15em; font-family: var(--font-digits); font-weight: var(--weight-light); font-variant-numeric: tabular-nums; letter-spacing: 0; line-height: 1; }
+.subRaised { display: inline-block; align-self: flex-start; margin-top: .55em; margin-inline-start: 4px; min-width: 1.2em; font-family: var(--font-digits); font-weight: var(--weight-light); font-variant-numeric: tabular-nums; line-height: 1; }
+.sweep { position: absolute; inset-inline: 2px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--line2); overflow: hidden; }
+.sweep > span { display: block; height: 100%; transform-origin: left; border-radius: 1px; }
+
+/* Countdown ⇄ stopwatch toggle, beside the ⋯ menu */
+.modeToggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.modeToggle:hover:not(:disabled) { background: var(--hover); color: var(--fg1); }
+.modeToggle:disabled { opacity: .4; cursor: default; }
+.modeGlyph { display: inline-flex; animation: modeIn .22s cubic-bezier(.2,.8,.2,1); }
+@keyframes modeIn { from { transform: rotate(-90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .modeGlyph { animation: none; } }
+
+/* Knowledge marker in the subtitle (options) */
+.kInline { display: inline-flex; align-items: center; gap: 4px; color: var(--fg3); }
+.kOutline { display: inline-flex; align-items: center; gap: 4px; height: 16px; padding: 0 7px 0 5px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg3); font-size: 11px; line-height: 16px; }
+.kTint { display: inline-flex; align-items: center; gap: 4px; height: 16px; padding: 0 7px 0 5px; border-radius: 8px; background: var(--acc-bg); color: var(--acc); font-size: 11px; line-height: 16px; font-weight: 500; }
+.kIcon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg3); }
+
+/* ---------- Problem change transition ----------
+ * Sequential, never overlapping: the old problem slides out (160 ms),
+ * then the new one slides in from the other side (240 ms).
+ */
+.swap { position: relative; overflow: hidden; }
+.swapOut { position: absolute; inset: 0; pointer-events: none; animation: swapOutNext .16s cubic-bezier(.4,0,1,1) forwards; }
+.swapOut[data-dir='-1'] { animation-name: swapOutPrev; }
+.swapIn { animation: swapInNext .24s cubic-bezier(0,0,.2,1) .15s both; }
+.swapIn[data-dir='-1'] { animation-name: swapInPrev; }
+@keyframes swapOutNext { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-20px); } }
+@keyframes swapOutPrev { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(20px); } }
+@keyframes swapInNext { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes swapInPrev { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .swapOut { display: none; } .swapIn { animation: none; } }
+
+/* Expand chevron: centred in the top row (Mawaqeet's 40×20 chevron) */
+.expandBtn { position: absolute; inset-inline-start: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 22px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.expandBtn:hover { background: var(--hover); color: var(--fg1); }
+
+/* Upper part placeholder (Activity & history — next stage) */
+.upper { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.2,.8,.2,1); }
+.upper[data-open='true'] { grid-template-rows: 1fr; }
+.upper > div { overflow: hidden; }
+.upperInner { margin: 4px 0 4px; height: 220px; border-radius: 10px; border: 1.5px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--fg3); font-size: 12px; }
+.upperInner b { font-size: 13px; font-weight: 600; color: var(--fg2); }
+.upperSep { height: 1px; background: var(--line); margin: 10px -28px 0; }
+@media (prefers-reduced-motion: reduce) { .upper { transition: none; } }
+
+/* Reset timer — left of the clock; space is kept so the clock never jumps */
+.resetBtn { margin-inline-end: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), opacity var(--dur-base); }
+.resetBtn:hover { background: var(--hover); color: var(--fg1); }
+.resetBtn:hover > span { animation: resetSpin .4s cubic-bezier(.2,.8,.2,1); }
+.resetBtn[data-hidden='true'] { visibility: hidden; opacity: 0; }
+@keyframes resetSpin { from { transform: rotate(0); } to { transform: rotate(-300deg); } }
+@media (prefers-reduced-motion: reduce) { .resetBtn:hover > span { animation: none; } }
+
+/* ---------- Solving-phase recorder ---------- */
+.phases { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.phaseBtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--faint); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.phaseBtn:hover { background: var(--hover); color: var(--fg2); }
+.phaseBtn[aria-checked='true'] { background: var(--acc-bg); color: var(--acc); }
+.statusWithPhase { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.statusWithPhase > span:first-child { flex: 0 1 auto; }
+.topPhases { position: absolute; inset-inline-start: 0; top: 50%; translate: 0 -50%; }
+.phaseCycle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-inline-end: 2px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--fg3); cursor: pointer; }
+.phaseCycle:hover { background: var(--hover); color: var(--acc); }
+.phaseMenuWrap { position: relative; display: inline-flex; }
+.phaseChip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px 0 6px; border: none; border-radius: 11px; background: transparent; color: var(--fg2); font-size: 12px; cursor: pointer; }
+.phaseChip:hover { background: var(--hover); }
+.phasePop { position: absolute; bottom: calc(100% + 6px); inset-inline-start: 0; display: inline-flex; gap: 2px; padding: 4px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); z-index: 20; }
+.phasePop .phaseBtn { width: 26px; height: 26px; }
+
+/* ---------- Bottom bar as three zones: status | phases (centred) | nav + session ---------- */
+.bar[data-grid='true'] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.barLeft { display: flex; align-items: center; min-width: 0; }
+.barLeft > span { min-width: 0; }
+.barRight { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.bar:not([data-grid]) .barLeft { flex: 1; }
+.barCenter { display: none; justify-content: center; }
+.barCenter[data-show='true'] { display: flex; animation: phasesIn .2s ease both; }
+@keyframes phasesIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Phase circles: same size as the camera circle (24 px, 12 px icon), one colour each */
+.phases { gap: 6px; }
+.phaseCircle { --pc: var(--fg3); display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; cursor: pointer;
+  /* At rest: neutral grey. Colour only on hover or when selected. */
+  background: transparent; color: var(--fg3); box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast); }
+.phaseCircle[data-ph='read'] { --pc: var(--phase-read); }
+.phaseCircle[data-ph='think'] { --pc: var(--phase-think); }
+.phaseCircle[data-ph='code'] { --pc: var(--phase-code); }
+.phaseCircle[data-ph='debug'] { --pc: var(--phase-debug); }
+.phaseCircle:hover { color: var(--pc); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 60%, transparent); }
+.phaseCircle[aria-checked='true'] { color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--pc); }
+.phaseCircle:active { transform: scale(.94); }
+.bar[data-grid='true'] > .barLeft { grid-column: 1; }
+.bar[data-grid='true'] > .barCenter { grid-column: 2; }
+.bar[data-grid='true'] > .barRight { grid-column: 3; }

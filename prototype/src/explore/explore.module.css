@@ -1,0 +1,102 @@
+/* ---------- Card skeleton (shared by all options) ---------- */
+.card { display: flex; flex-direction: column; }
+.clockRow { display: flex; align-items: center; gap: 14px; padding-top: 14px; }
+.clock { flex: 1; min-width: 0; display: flex; }
+.titleRow { display: flex; padding: 4px 0 14px; min-width: 0; }
+.titleBlock { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lessonTitle { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.assistMark { position: absolute; inset-inline-end: 0; top: 2px; }
+.cluster { display: flex; align-items: center; gap: 2px; flex: none; }
+.vdiv { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+.primarySlot { display: inline-flex; margin-inline-start: 6px; min-width: 104px; justify-content: flex-end; }
+
+.statusRow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; min-height: 37px; font-size: 12px; line-height: 16px; color: var(--fg3); }
+.status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.statusText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statusText { color: var(--fg2); }
+/* Status words stay plain — the coloured dot alone says what's happening */
+.statusText b, .statusText b.acc, .statusText b.ok, .statusText b.att { font-weight: 400; color: inherit; }
+.undo { flex: none; border: none; background: transparent; padding: 2px 6px; margin-inline-start: 2px; border-radius: 6px; color: var(--acc); font-size: 12px; font-weight: 600; cursor: pointer; }
+.undo:hover { background: var(--hover); }
+.dotSep { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); flex: none; }
+
+/* ---------- Pager ---------- */
+.pager { display: inline-flex; align-items: center; gap: 0; flex: none; margin-block: -4px; }
+.pagerText { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; color: var(--fg2); font-variant-numeric: tabular-nums; min-width: 72px; justify-content: center; }
+.pagerDots { display: inline-flex; gap: 3px; }
+.pagerDots span { width: 6px; height: 6px; border-radius: 50%; background: var(--track); }
+.pagerDots span[data-on='true'] { background: var(--ok-fg); }
+.pagerDots span[data-here='true'] { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--acc); }
+
+/* ---------- Accept pill (option C) ---------- */
+.acceptPill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 12px; border-radius: 8px; border: none; background: var(--ok-bg); color: var(--ok-fg); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: filter var(--dur-fast); }
+.acceptPill:hover { filter: brightness(0.97); box-shadow: inset 0 0 0 1px var(--ok-fg); }
+
+/* ---------- Menu ---------- */
+.menuWrap { position: relative; display: inline-flex; }
+.menu { position: absolute; inset-inline-end: -8px; inset-block-start: calc(100% + 6px); z-index: 20; width: 264px; padding: 6px; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.menuItem { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; border: none; border-radius: 8px; background: transparent; text-align: start; font-size: 13px; line-height: 18px; color: var(--fg1); cursor: pointer; }
+.menuItem > span:first-child { margin-top: 2px; color: var(--fg3); }
+.menuItem span { display: flex; flex-direction: column; }
+.menuItem em { font-style: normal; font-size: 11px; line-height: 16px; color: var(--fg3); }
+.menuItem:hover { background: var(--hover); }
+.menuItem[data-danger='true'] { color: var(--rose); }
+.menuItem[data-danger='true'] > span:first-child { color: var(--rose); }
+.watchText { display: flex; align-items: baseline; gap: 4px; min-width: 0; margin-inline-start: 4px; }
+.watchLead { flex: none; white-space: nowrap; }
+.watchLead b { font-weight: 500; }
+.watchLead b.acc { color: var(--acc); }
+.videoLink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: none; background: none; padding: 0; font: inherit; color: var(--fg1); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.videoLink:hover { color: var(--acc); text-decoration-color: currentColor; }
+
+/* ---------- Watch-first line variants ---------- */
+.watchCount { flex: none; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.tickBtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; padding: 0; border: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--btn-border); color: var(--fg3); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.tickBtn:hover { background: var(--ok-bg); color: var(--ok-fg); box-shadow: inset 0 0 0 1.5px var(--ok-fg); }
+.watchChip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; flex: none; border: none; border-radius: 12px; background: var(--acc-bg); color: var(--acc); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; }
+.watchChip:hover { filter: brightness(0.97); box-shadow: inset 0 0 0 1px var(--acc); }
+.vidIcons { display: inline-flex; align-items: center; gap: 4px; }
+.vidIcon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; padding-inline-start: 1px; border: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--btn-border); color: var(--fg3); cursor: pointer; }
+.vidIcon[data-next='true'] { box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc); }
+.vidIcon[data-done='true'] { background: var(--ok-fg); color: var(--ok-on); box-shadow: none; padding: 0; }
+.vidIcon:hover { background: var(--acc-bg); }
+.vidIcon[data-done='true']:hover { background: var(--ok-fg); filter: brightness(1.08); }
+
+/* ---------- Watched circle: camera → check on hover, fill on click ---------- */
+.watchCircle { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc); cursor: pointer; overflow: hidden;
+  transition: box-shadow .18s ease, background-color .18s ease, transform .18s ease; }
+.wcCam { display: inline-flex; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .16s ease; }
+.wcCheck { position: absolute; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 14; stroke-dashoffset: 14; opacity: 0; transition: stroke-dashoffset .26s cubic-bezier(.2,.8,.2,1) .06s, opacity .1s ease .06s; }
+/* Rest tones (options) */
+.watchCircle[data-tone='grey'] { box-shadow: inset 0 0 0 1.5px var(--btn-border); color: var(--fg3); }
+.watchCircle[data-tone='soft'] { box-shadow: inset 0 0 0 1.5px var(--ramp-1); color: var(--ramp-3); }
+.watchCircle[data-tone='tint'] { box-shadow: none; background: var(--acc-bg); color: var(--acc); }
+.watchCircle[data-tone='bare'] { box-shadow: none; color: var(--fg3); }
+.watchCircle:hover, .watchCircle:focus-visible, .watchCircle[data-tone]:hover, .watchCircle[data-tone]:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ok-fg); color: var(--ok-fg); background: var(--ok-bg); }
+.watchCircle:hover .wcCam, .watchCircle:focus-visible .wcCam { transform: translateY(-14px); opacity: 0; }
+.watchCircle:hover .wcCheck, .watchCircle:focus-visible .wcCheck { stroke-dashoffset: 0; opacity: 1; }
+.watchCircle[data-done='true'], .watchCircle[data-tone][data-done='true'] { background: var(--ok-fg); color: var(--ok-on); box-shadow: none; animation: wcPop .42s cubic-bezier(.2,.8,.2,1); }
+.watchCircle[data-done='true'] .wcCam { transform: translateY(-14px); opacity: 0; }
+.watchCircle[data-done='true'] .wcCheck { stroke-dashoffset: 0; opacity: 1; }
+@keyframes wcPop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .watchCircle, .wcCam, .wcCheck { transition: none; }
+  .watchCircle[data-done='true'] { animation: none; }
+}
+
+/* Light rest tone + segmented progress ring (one segment per video) */
+.watchCircle[data-tone='light'] { box-shadow: none; color: var(--faint); }
+.wcRing { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wcRing circle { stroke: var(--line); transition: stroke .18s ease; }
+.wcRing circle[data-on='true'] { stroke: var(--ramp-2); }
+.watchCircle[data-tone='light']:not([data-done]) .wcRing ~ .wcCam { color: var(--fg3); }
+.watchCircle:hover .wcRing circle, .watchCircle:focus-visible .wcRing circle { stroke: transparent; }
+.watchCircle[data-done='true'] .wcRing { display: none; }
+.watchCircle[data-tone='light']:not(:has(.wcRing)) { box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* Status text eases in when it changes (e.g. "… accepted · Undo") */
+.status { animation: statusIn .28s ease both; }
+@keyframes statusIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .status { animation: none; } }

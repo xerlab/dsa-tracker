@@ -1,0 +1,83 @@
+/* ============ Flyout card [M] ============ */
+.flyout {
+  width: var(--flyout-width);
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--space-6) var(--space-28) var(--space-14);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============ Popover [M] ============ */
+.popover {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+  box-shadow: var(--shadow);
+  padding: var(--space-16) var(--space-18, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+/* ============ Inset panel [M] (audio card: bg sub, radius 10) ============ */
+.inset { background: var(--sub); border-radius: var(--radius-inner-card); padding: var(--space-8) var(--space-10); }
+
+/* ============ Divider [M] ============ */
+.divider { height: 1px; background: var(--line); border: none; margin: 0; flex: none; }
+.divider[data-weak='true'] { background: var(--line2); }
+.divider[data-bleed='true'] { margin-inline: calc(var(--space-28) * -1); }
+
+/* ============ Section caption [M] settings captions 12 fg3 ============ */
+.caption { font-size: var(--text-small); line-height: var(--lh-small); color: var(--fg3); padding: var(--space-12) 0 var(--space-4); }
+
+/* ============ ListRow [M] prayer row: 36h, radius 8, bleed −10 ============ */
+.row {
+  display: flex; align-items: center; gap: var(--space-8);
+  height: var(--row-height); padding: 0 var(--space-10); margin: 1px calc(var(--space-10) * -1);
+  border: none; border-radius: var(--radius-row); background: transparent; width: calc(100% + 20px);
+  font-size: var(--text-body); color: var(--fg2); text-align: start; cursor: default;
+  transition: background var(--dur-fast), opacity var(--dur-base);
+}
+button.row { cursor: pointer; }
+.row:hover { background: var(--hover); }
+.row[data-state='past'] { color: var(--fg3); }
+.row[data-state='current'] { background: var(--acc-bg); color: var(--fg1); font-weight: var(--weight-semibold); }
+.row[data-state='current'] .rowTrailing { color: var(--acc); }
+.row[data-state='done'] { color: var(--fg3); }
+.row[data-dense='true'] { height: var(--row-height-sub); font-size: var(--text-body-s); }
+.rowLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowTrailing { font-variant-numeric: tabular-nums; flex: none; }
+
+/* ============ Settings row [M] 40h + line2 divider ============ */
+.settingRow { display: flex; align-items: center; gap: var(--space-8); min-height: var(--row-height-settings); border-bottom: 1px solid var(--line2); }
+.settingRow:last-child { border-bottom: none; }
+.settingLabel { flex: 1; display: flex; flex-direction: column; }
+.settingHint { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--fg3); }
+
+/* ============ Tooltip [MF] ============ */
+.tipWrap { position: relative; display: inline-flex; }
+.tip {
+  position: absolute; inset-block-end: calc(100% + 6px); inset-inline-start: 50%; translate: -50% 0;
+  background: var(--card); color: var(--fg1); border: 1px solid var(--line); box-shadow: var(--shadow);
+  border-radius: var(--radius-icon-btn); padding: var(--space-4) var(--space-8); font-size: var(--text-small); line-height: var(--lh-small);
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur-base); z-index: 10;
+}
+.tipWrap:hover .tip, .tipWrap:focus-within .tip, .tip[data-open='true'] { opacity: 1; }
+
+/* ============ RingButton [M] Manhaj ring 32×32 ============ */
+.ringBtn { position: relative; width: 32px; height: 32px; padding: 0; border: none; background: transparent; cursor: pointer; flex: none; border-radius: 50%; }
+.ringBtn .ring { position: absolute; inset: 2px; border-radius: 50%; transition: background var(--dur-fill);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.ringBtn .core { position: absolute; inset: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: var(--weight-semibold); color: var(--fg2); transition: background var(--dur-base), transform 0.2s; }
+.ringBtn:hover .core { background: var(--hover); }
+
+/* ============ Taskbar mock [M] ============ */
+.taskbar { width: var(--flyout-width); max-width: 100%; height: 48px; background: var(--tb); border-radius: 8px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-12); padding: 0 var(--space-12); font-size: 12px; line-height: 16px; color: var(--tb-fg); }
+.tbPill { display: inline-flex; align-items: center; gap: var(--space-6); height: 28px; padding: 0 var(--space-10); border-radius: 6px; background: var(--tb-pill); font-variant-numeric: tabular-nums; }
+.tbClock { display: flex; flex-direction: column; align-items: flex-end; }
+.tbClock span:last-child { color: var(--tb-sub); }

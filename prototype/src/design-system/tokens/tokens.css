@@ -1,0 +1,198 @@
+/*
+ * DSA Tracker design tokens
+ * ------------------------------------------------------------------
+ * Source of truth: Mawaqeet (Islamic Desktop Companion) final prototype
+ *   prototype/Prototype.dc.html  → THEMES, RAMP, RING, OK constants
+ *   DESIGN_SPEC.md               → type, radii, spacing, motion
+ *   Fluent Foundation.dc.html    → focus ring, target sizes, a11y rules
+ *
+ * Provenance tags used below:
+ *   [M]  copied verbatim from Mawaqeet final tokens
+ *   [MF] from Mawaqeet's Fluent Foundation stage (rules the final spec relies on but doesn't restate)
+ *   [D]  derived from existing Mawaqeet tokens for a state Mawaqeet never needed — needs review
+ *   [N]  new semantic alias for DSA Tracker, value points at an existing Mawaqeet token
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---- Surfaces & text [M] ---- */
+  --canvas: #d9dee6;
+  --card: #ffffff;
+  --line: #e1e1ec;
+  --line2: #eef0f5;
+  --fg1: #1a1b28;
+  --fg2: #54566c;
+  --fg3: #6c6e85;
+  --faint: #9aa0b4;
+  --hover: #f3f3fa;
+  --sub: #f6f7fa;
+  --seg: #ffffff;
+  --track: #e6e9ef;
+  --btn-border: #c9ccda;
+  --shadow: 0 16px 48px rgba(20, 30, 50, 0.16);
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  /* ---- Accent: "Sky" [M] — always means "now / active" ---- */
+  --acc: #1f5fa8;
+  --acc-bg: #e5f0fc;
+  --on-acc: #ffffff;
+
+  /* ---- Status families [M] ---- */
+  --ok-fg: #107c41;
+  --ok-bg: #e3f3ea;
+  --ok-on: #ffffff;
+  --rose: #b4466e;
+  --rose-bg: #fbeaf1;
+  --live: #d0505e;
+
+  /* ---- Recording ramp, best → none [M] ---- */
+  --ramp-4: #1f5fa8;
+  --ramp-3: #4d8bcf;
+  --ramp-2: #8db9e8;
+  --ramp-1: #c9def5;
+  --ramp-0: #e6e9ef;
+
+  /* ---- Ring [M] ---- */
+  --ring-base: #e6e9ef;
+  --ring-pass: #1a4a80;
+  --ring-hover: #143a66;
+
+  /* ---- Taskbar mock [M] ---- */
+  --tb: #f3f3f3;
+  --tb-fg: #1a1a1a;
+  --tb-sub: #5f5f5f;
+  --tb-pill: rgba(0, 0, 0, 0.06);
+
+  /* ---- Solving-phase colours [N-new] — first hues outside Mawaqeet; review ---- */
+  --phase-read: #1f5fa8;   /* = acc */
+  --phase-think: #b7791f;  /* amber */
+  --phase-code: #107c41;   /* = ok-fg */
+  --phase-debug: #b4466e;  /* = rose */
+
+  /* ---- Interaction states ---- */
+  --pressed: var(--line2); /* [D] one step past hover in both themes */
+  --focus: var(--fg1); /* [MF] 2px outer ring … */
+  --focus-inner: var(--card); /* [MF] … with 1px inner contrast ring */
+  --disabled-fg: var(--faint); /* [D] */
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: #0a0d12;
+  --card: #171c25;
+  --line: #29303c;
+  --line2: #232a36;
+  --fg1: #eceff4;
+  --fg2: #a3abb8;
+  --fg3: #858e9c;
+  --faint: #5b6474;
+  --hover: #1f2530;
+  --sub: #1c222d;
+  --seg: #2a3241;
+  --track: #262e3b;
+  --btn-border: #3a4352;
+  --shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --acc: #8cc4ff;
+  --acc-bg: #16304d;
+  --on-acc: #0c1a2b;
+
+  --ok-fg: #6ccb8f;
+  --ok-bg: #163626;
+  --ok-on: #0b1f14;
+  --rose: #f2a7c3;
+  --rose-bg: #3a1f2c;
+  --live: #f2919b;
+
+  --ramp-4: #8cc4ff;
+  --ramp-3: #5e9bd8;
+  --ramp-2: #3c6fa3;
+  --ramp-1: #24476e;
+  --ramp-0: #262e3b;
+
+  --ring-base: #262e3b;
+  --ring-pass: #1b3d63;
+  --ring-hover: #24507f;
+
+  --phase-read: #8cc4ff;
+  --phase-think: #f0c060;
+  --phase-code: #6ccb8f;
+  --phase-debug: #f2a7c3;
+
+  --tb: #1c1c1c;
+  --tb-fg: #ffffff;
+  --tb-sub: #bdbdbd;
+  --tb-pill: rgba(255, 255, 255, 0.08);
+}
+
+:root {
+  /* ---- DSA semantic aliases [N] ---- */
+  --state-active: var(--acc); /* timer running, current problem */
+  --state-recording: var(--live); /* small "tracking is on" dot (Mawaqeet: radio live dot) */
+  --state-accepted-fg: var(--ok-fg);
+  --state-accepted-bg: var(--ok-bg);
+  --state-attention: var(--rose); /* overtime, unaccepted verdict — never alarm-red */
+  --state-attention-bg: var(--rose-bg);
+  --state-idle: var(--fg3);
+
+  /* ---- Typography [M] ---- */
+  --font-ui: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-digits: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --text-caption: 11px; --lh-caption: 16px;
+  --text-small: 12px; --lh-small: 16px;
+  --text-body-s: 13px; --lh-body-s: 20px;
+  --text-body: 14px; --lh-body: 22px;
+  --text-title: 16px; --lh-title: 22px; /* view titles, weight 600 */
+  --text-display: 56px; --lh-display: 72px; /* Mawaqeet countdown, weight 300 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-light: 300;
+
+  /* ---- Radius [M] ---- */
+  --radius-card: 12px;
+  --radius-popover: 12px;
+  --radius-inner-card: 10px;
+  --radius-row: 8px;
+  --radius-icon-btn: 6px;
+  --radius-cell: 3px;
+  --radius-pill: 16px;
+  --radius-round: 50%;
+
+  /* ---- Spacing steps [M] ---- */
+  --space-2: 2px; --space-4: 4px; --space-6: 6px; --space-8: 8px;
+  --space-10: 10px; --space-12: 12px; --space-14: 14px; --space-16: 16px;
+  --space-20: 20px; --space-28: 28px; --space-32: 32px;
+
+  /* ---- Sizes ---- */
+  --flyout-width: 640px; /* [M] */
+  --target-min: 24px; /* [MF] WCAG 2.5.8 */
+  --target-default: 32px; /* [MF] */
+  --row-height: 36px; /* [M] prayer row */
+  --row-height-settings: 40px; /* [M] */
+  --row-height-sub: 30px; /* [M] */
+  --cell-size: 13px; /* [M] progress grid cell */
+
+  /* ---- Motion [M]/[MF] ---- */
+  --dur-fast: 0.1s; /* hover/press colour only */
+  --dur-base: 0.15s; /* opacity, stroke-width, chip padding */
+  --dur-fill: 0.3s; /* ring fill */
+  --dur-expand: 0.2s; /* band expand */
+  --dur-flash: 0.9s; /* check flash */
+  --ease-out: cubic-bezier(0.1, 0.9, 0.2, 1); /* Fluent decelerateMid */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 0.1s;
+    --dur-fill: 0.1s;
+    --dur-expand: 0.1s;
+    --dur-flash: 0.1s;
+  }
+}
