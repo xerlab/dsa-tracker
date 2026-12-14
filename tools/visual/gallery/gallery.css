@@ -1,0 +1,56 @@
+/* Gallery layout only (not part of the design system). */
+html,
+body {
+  margin: 0;
+  background: var(--canvas);
+}
+.gallery {
+  padding: 24px;
+}
+.gallery h1 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.gallery h1 a {
+  font-size: 12px;
+  margin-inline-start: 12px;
+  color: var(--acc);
+}
+.gallery h2 {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--fg3);
+  margin: 0 0 6px;
+}
+.gallery section {
+  margin-bottom: 18px;
+}
+.gallery section[data-open='true'] {
+  margin-bottom: 18px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+  min-height: 64px;
+  background: var(--card);
+  border-radius: 8px;
+}
+section[data-open='true'] .cell {
+  min-height: 280px;
+  align-items: flex-start;
+} /* Popups that open sideways stay inside their own cell. */
+section[data-case='tooltip'] .cell,
+section[data-case='time-select-open'] .cell {
+  justify-content: center;
+}

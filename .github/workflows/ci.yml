@@ -53,6 +53,10 @@ jobs:
       - run: npm test
       - name: Regenerate the catalog and check it against the committed one
         run: npm run test:catalog
+      - name: Install Playwright browsers (Chromium = WebView2 engine, WebKit = WebKitGTK engine)
+        run: npx playwright install --with-deps chromium webkit
+      - name: Visual parity with the prototype and reduced motion
+        run: npm run test:visual
       - run: npm run lint:rust
       - run: npm run test:rust
       - name: Tauri build (debug, no bundle)
