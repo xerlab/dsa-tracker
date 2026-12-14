@@ -1,12 +1,13 @@
 ﻿<#
 .SYNOPSIS
   E2E on Windows: drives the real app (the Actions Card since Phase 4) through UI Automation.
-  launch -> second launch shows the flyout (EC-19) -> start (AC-1) -> hard kill -> relaunch ->
-  restored Paused with at most 1 s lost (AC-62, EC-3).
+  launch -> second launch shows the flyout (EC-19) -> start (AC-1) -> Esc hides it while timing and
+  the tray tooltip keep going (AC-61, FR-82, EC-2) -> hard kill -> relaunch -> restored Paused with
+  at most 1 s lost (AC-62, EC-3) -> accept (AC-3) -> tooltip "1/3 today".
 
 .NOTES
-  Needs a debug build (`npm run build:debug`): the opener stub and data-dir override exist only in
-  debug builds, so this never opens a browser or touches the real profile.
+  Needs a debug build (`npm run build:debug`): the opener stub, tray-tooltip log and data-dir override
+  exist only in debug builds, so this never opens a browser or touches the real profile.
   Usage: powershell -ExecutionPolicy Bypass -File tools/e2e/kill-recover.ps1 [-Evidence <dir>]
 #>
 param(
@@ -14,7 +15,7 @@ param(
   [string]$Evidence = ""
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 $UIA = [System.Windows.Automation.AutomationElement]
 $Scope = [System.Windows.Automation.TreeScope]
 
@@ -22,6 +23,8 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ("dsa-e2e-" + [guid]::NewGuid())
 New-Item -ItemType Directory $work | Out-Null
 $env:DSA_DATA_DIR = $work
 $env:DSA_STUB_OPENER = Join-Path $work 'opened.txt'
+$env:DSA_TRAY_LOG = Join-Path $work 'tray.txt'
+function Get-Tooltips { if (Test-Path $env:DSA_TRAY_LOG) { @(Get-Content $env:DSA_TRAY_LOG -Encoding UTF8) } else { @() } }
 $results = [ordered]@{}
 
 function Wait-Until([scriptblock]$cond, [int]$timeoutMs = 10000) {
@@ -36,6 +39,31 @@ function Get-Flyout([int]$procId) {
 function Find-ByName($root, [string]$pattern) {
   $all = $root.FindAll($Scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
   $all | Where-Object { $_.Current.Name -match $pattern } | Select-Object -First 1
+}
+function Find-Button($root, [string]$pattern) {
+  $c = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+  $root.FindAll($Scope::Descendants, $c) | Where-Object { $_.Current.Name -match $pattern } | Select-Object -First 1
+}
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class E2EMouse {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+  public static void Click(int x, int y) { SetCursorPos(x, y); mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
+}
+'@
+function Click-Element($el) {
+  # A real click. UI Automation's Toggle/Invoke can move focus out of the flyout, which then hides
+  # on blur (a harness artifact); a user's click does not.
+  $r = $el.Current.BoundingRectangle
+  [E2EMouse]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+}
+function Invoke-Element($el) {
+  # Plain buttons expose Invoke; pressed/unpressed buttons (aria-pressed) expose Toggle.
+  $p = $null
+  if ($el.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); return }
+  if ($el.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); return }
+  throw "no Invoke or Toggle pattern on '$($el.Current.Name)'"
 }
 function Save-Shot($el, [string]$name) {
   if (-not $Evidence) { return }
@@ -80,6 +108,20 @@ try {
   Start-Sleep -Milliseconds 1500
   Save-Shot $fly 'solving.png'
 
+  # 3b. Esc hides the flyout; timing and the tray tooltip keep going (AC-61, FR-82, EC-2).
+  $clockBefore = (Find-ByName $fly '^\d+:\d\d$').Current.Name
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  $results.escHides = [bool](Wait-Until { -not (Get-Flyout $app.Id) } 3000)
+  $tipsBefore = (Get-Tooltips).Count
+  Start-Sleep -Seconds 3
+  $hiddenTips = @(Get-Tooltips | Select-Object -Skip $tipsBefore)
+  $results.tooltipTicksHidden = ($hiddenTips.Count -ge 2) -and (@($hiddenTips | Where-Object { $_ -notmatch '^\d+:\d\d \u00B7 ' }).Count -eq 0)
+  $results.lastTooltip = if ($hiddenTips.Count) { $hiddenTips[-1] } else { '' }
+  Show-Flyout
+  $fly = Wait-Until { Get-Flyout $app.Id }
+  $clockAfter = if ($fly) { (Wait-Until { Find-ByName $fly '^\d+:\d\d$' }).Current.Name } else { '' }
+  $results.timingContinued = [bool]($clockAfter -and $clockAfter -ne $clockBefore)
+
   # 4. Hard kill (TerminateProcess) while running.
   Stop-Process -Id $app.Id -Force
   $ranMs = $t0.ElapsedMilliseconds
@@ -108,14 +150,32 @@ try {
     $results.withinBudget = ($ranMs - $recordedMs) -le 2000 -and $recordedMs -le $ranMs + 1000
   }
   Save-Shot $fly 'recovered.png'
+
+  # 6. Accept (AC-3): the flash names the problem; the tooltip falls back to today's count.
+  # Another window taking focus hides the flyout (hide on blur, by design): bring it back first.
+  if (-not (Get-Flyout $app.Id)) { Show-Flyout }
+  $fly = Wait-Until { Get-Flyout $app.Id }
+  $accept = Wait-Until { Find-Button $fly '^Mark accepted$' } 3000
+  $results.acceptFound = [bool]$accept
+  if ($accept) { Click-Element $accept }
+  # Re-read the window: the card resizes as it advances.
+  $results.acceptedFlash = [bool](Wait-Until { $f = Get-Flyout $app.Id; $f -and (Find-ByName $f ' accepted \u00B7 ') } 3000)
+  $results.flyoutVisibleAfterAccept = [bool](Get-Flyout $app.Id)
+  $results.tooltipToday = [bool](Wait-Until { (Get-Tooltips | Select-Object -Last 1) -eq '1/3 today' } 3000)
+  if (-not $results.acceptedFlash) {
+    $results.debugNames = (@($fly.FindAll($Scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) | Select-Object -First 25) -join ' | '
+    $results.debugTips = (Get-Tooltips | Select-Object -Last 4) -join ' | '
+  }
 }
 finally {
   Get-Process -Id $app.Id -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  Remove-Item Env:DSA_DATA_DIR, Env:DSA_STUB_OPENER -ErrorAction SilentlyContinue
+  Remove-Item Env:DSA_DATA_DIR, Env:DSA_STUB_OPENER, Env:DSA_TRAY_LOG -ErrorAction SilentlyContinue
 }
 
 $results | Format-Table -AutoSize | Out-String | Write-Output
-$pass = $results.hiddenAtLaunch -and $results.secondLaunchShowsFlyout -and $results.solving -and $results.urlOpened -and $results.restoredPaused -and $results.resumeButton -and $results.withinBudget
+$pass = $results.hiddenAtLaunch -and $results.secondLaunchShowsFlyout -and $results.solving -and $results.urlOpened -and
+  $results.escHides -and $results.tooltipTicksHidden -and $results.timingContinued -and
+  $results.restoredPaused -and $results.resumeButton -and $results.withinBudget -and $results.acceptedFlash -and $results.tooltipToday
 Write-Output ("RESULT: " + $(if ($pass) { 'PASS' } else { 'FAIL' }))
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if (-not $pass) { exit 1 }
