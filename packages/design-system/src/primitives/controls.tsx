@@ -371,7 +371,7 @@ export function Select<T extends string>({
         className={s.selectTrigger}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label}
+        aria-label={`${label}: ${cur?.label ?? '—'}`}
         aria-activedescendant={open ? `${label}-opt-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openAt())}
         onKeyDown={onKey}

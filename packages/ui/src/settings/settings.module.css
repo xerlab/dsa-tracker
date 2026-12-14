@@ -17,12 +17,6 @@
     transform: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .view,
-  .body {
-    animation: none;
-  }
-}
 .head {
   display: flex;
   align-items: center;
@@ -486,4 +480,12 @@
 .newPane .preview,
 .newPane .actions {
   margin-top: 0;
+}
+
+/* Last, so it wins over each rule's own animation (same specificity). */
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .body {
+    animation: none;
+  }
 }

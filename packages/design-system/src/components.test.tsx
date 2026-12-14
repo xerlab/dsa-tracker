@@ -214,7 +214,7 @@ function SelectHarness() {
 describe('Select', () => {
   it('opens a listbox with the selected option checked and meta on the right', async () => {
     render(<SelectHarness />);
-    const trigger = screen.getByRole('button', { name: 'Level' });
+    const trigger = screen.getByRole('button', { name: /^Level:/ });
     expect(trigger).toHaveTextContent('Any level');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(trigger);
@@ -228,7 +228,7 @@ describe('Select', () => {
 
   it('moves with the arrow keys, skips disabled options and picks with Enter', () => {
     render(<SelectHarness />);
-    const trigger = screen.getByRole('button', { name: 'Level' });
+    const trigger = screen.getByRole('button', { name: /^Level:/ });
     fireEvent.keyDown(trigger, { key: 'ArrowDown' }); // opens on the selected option
     fireEvent.keyDown(trigger, { key: 'ArrowDown' }); // A
     fireEvent.keyDown(trigger, { key: 'ArrowDown' }); // skips B → C1
@@ -240,7 +240,7 @@ describe('Select', () => {
 
   it('closes on Escape and on an outside click without changing the value', async () => {
     render(<SelectHarness />);
-    const trigger = screen.getByRole('button', { name: 'Level' });
+    const trigger = screen.getByRole('button', { name: /^Level:/ });
     await userEvent.click(trigger);
     fireEvent.keyDown(trigger, { key: 'Escape' });
     expect(screen.queryByRole('listbox')).toBeNull();

@@ -108,7 +108,10 @@ const SEQUENCES: [string, Step[]][][] = [
       '56-settings-new-challenge',
       [(r) => r.locator('[class*="listItem"]:has-text("New challenge")').click(), park, wait(250)],
     ],
-    ['57-settings-select-dropdown-open', [(r) => r.locator('button[aria-label="Topic"]').click(), wait(300)]],
+    [
+      '57-settings-select-dropdown-open',
+      [(r) => r.locator('button[aria-haspopup="listbox"][aria-label^="Topic"]').click(), wait(300)],
+    ],
     [
       '58-settings-appearance',
       [

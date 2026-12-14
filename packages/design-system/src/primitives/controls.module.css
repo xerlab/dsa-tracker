@@ -194,6 +194,14 @@
   box-shadow: var(--seg-shadow);
   color: var(--fg1);
 }
+/* The checked item's elevation must not hide the keyboard ring ([MF], NFR-7): keep both. */
+.segItem[aria-checked='true']:focus-visible,
+.iconSwitch button[aria-checked='true']:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--focus-inner),
+    0 0 0 3px var(--focus),
+    var(--seg-shadow);
+}
 
 /* ============ Switch [M] 36×20 ============ */
 .switch {
@@ -415,6 +423,9 @@
 @media (prefers-reduced-motion: reduce) {
   .selectMenu {
     animation: none;
+  }
+  .selectTrigger > span:last-child {
+    transition: none;
   }
 }
 

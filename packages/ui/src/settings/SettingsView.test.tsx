@@ -230,7 +230,7 @@ describe('New challenge (FR-75, AC-54, EC-14)', () => {
     await setup();
     await tab('Challenges');
     expect(screen.getByRole('group', { name: 'Finish within' }).textContent).toContain('Due Mon 4 Jan');
-    await click(screen.getByRole('button', { name: 'Topic' }));
+    await click(screen.getByRole('button', { name: /^Topic:/ }));
     const opts = within(screen.getByRole('listbox', { name: 'Topic' })).getAllByRole('option');
     const dpLeft = new Set(
       catalog.placements
@@ -256,7 +256,7 @@ describe('New challenge (FR-75, AC-54, EC-14)', () => {
     const { store } = await setup();
     await tab('Challenges');
     await click(screen.getByRole('radio', { name: 'A level' }));
-    expect(screen.queryByRole('button', { name: 'Topic' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Topic:/ })).toBeNull();
     await click(screen.getByRole('radio', { name: '3 months' }));
     await click(screen.getByRole('button', { name: 'Start challenge' }));
     expect(store.challenges).toEqual([
@@ -314,8 +314,8 @@ describe('New challenge (FR-75, AC-54, EC-14)', () => {
   it('AC-55: opened with a scope, it pre-fills the form, or opens that challenge if it exists', async () => {
     await setup(undefined, { id: '', kind: 'topicLevel', level: 'B', topic: 'math', start: '', due: '' });
     expect(screen.getByRole('radio', { name: 'Challenges' }).getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Level' }).textContent).toContain('Level B');
-    expect(screen.getByRole('button', { name: 'Topic' }).textContent).toContain('Math');
+    expect(screen.getByRole('button', { name: /^Level:/ }).textContent).toContain('Level B');
+    expect(screen.getByRole('button', { name: /^Topic:/ }).textContent).toContain('Math');
     cleanup();
     await setup(async (t) => t.saveChallenge(dpC1), { ...dpC1, id: '' });
     expect(screen.getByRole('article', { name: 'DP in C1' })).toBeTruthy();

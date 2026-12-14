@@ -799,7 +799,8 @@
   }
   .watchCircle,
   .wcCam,
-  .wcCheck {
+  .wcCheck,
+  .phaseCircle {
     transition: none;
   }
   .watchCircle[data-done='true'] {

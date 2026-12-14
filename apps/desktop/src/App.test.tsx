@@ -137,7 +137,7 @@ describe('Settings in the flyout (P7.1, P7.6)', () => {
     await click(
       problems.getByRole('button', { name: /^Start challenge · Graph in A|^Start challenge · Finish level/ }),
     );
-    const scope = screen.getByRole('button', { name: 'Level' }).textContent;
+    const scope = screen.getByRole('button', { name: /^Level:/ }).textContent;
     expect(screen.getByRole('radio', { name: 'Challenges' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('radio', { name: 'A level' }).getAttribute('aria-checked')).toBe('true');
     expect(scope).toContain('Level C1');
