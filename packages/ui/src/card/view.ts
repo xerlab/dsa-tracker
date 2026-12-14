@@ -89,11 +89,17 @@ export function problemOf(catalog: Catalog, placement: Placement): CardProblem {
   };
 }
 
-/** Videos of the lesson group placed right before this placement (G-3). */
+/**
+ * The lesson videos of this placement's problem set: the group the sheet puts before the set the
+ * placement belongs to (FR-5, FR-40, G-3; data-model.md "watch-first videos preceding the problem's set").
+ * Every problem of the set offers them until they are watched, as the prototype's UVA 10168 does.
+ */
 export function watchFirstOf(catalog: Catalog, placement: Placement): readonly LessonVideo[] {
   if (!placement.lessonGroupId) return [];
   const g = catalog.lessonGroup(placement.lessonGroupId);
-  return g && g.beforeSeq === placement.seq && g.level === placement.level ? g.videos : [];
+  return g && g.level === placement.level && g.beforeSeq !== null && g.beforeSeq <= placement.seq
+    ? g.videos
+    : [];
 }
 
 export function buildCardView(

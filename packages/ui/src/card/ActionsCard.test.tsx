@@ -370,3 +370,18 @@ describe('Actions Card', () => {
     expect(await run()).toEqual([]);
   });
 });
+
+describe('watch-first videos belong to the whole problem set (FR-5, FR-40)', () => {
+  const at = (code: string) => catalog.placements.find((p) => catalog.problem(p.problemId).code === code)!;
+  it('offers C1’s first lesson group on every problem of its set, and nothing before it', () => {
+    const titles = (code: string) => watchFirstOf(catalog, at(code)).map((v) => v.title);
+    const c1 = [
+      'Watch - Thinking - Concretely - Symbolically - Pictorially',
+      'Watch - Thinking - Problem Constraints',
+      'Watch - Number Theory - Primes',
+    ];
+    expect(titles('CF371-D2-B')).toEqual(c1); // first problem after the group
+    expect(titles('UVA 10168')).toEqual(c1); // later in the same set (the prototype's example)
+    expect(titles('CF515-D2-C')).toEqual([]); // C1 starts before its first lesson group
+  });
+});
