@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 9 · Hardening** (in progress) |
+| Current phase | **Phase 10 · Packaging and release candidates** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–8 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 170 · Todo 17 · Blocked 1 (EC-22 → Q-6) |
-| Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4, Q-5 (launch-at-login entry point), Q-6 (habit start time, OQ-25) and Q-7 (notifications and copy, OQ-26) are open; work continues with local runs. |
+| Overall | Phases 0–9 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 172 · Todo 15 · Blocked 1 (EC-22 → Q-6) |
+| Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4, Q-5 (launch-at-login entry point), Q-6 (habit start time, OQ-25) Q-7 (notifications and copy, OQ-26), Q-8 (design-caused a11y findings), Q-9 (restored-database notice) and Q-10 (release identity, signing, Store, icons, install test machine) are open; work continues with local runs. |
 
 ## Understanding
 1. DSA Tracker is a calm, local-first **tray-only** desktop utility (Windows 10/11 + Linux, macOS later) for practising Mostafa Saad's Junior Training Sheet V7.0 (1,158 placements, 1,146 unique problems, levels A–D3).
@@ -31,26 +31,16 @@
 | Git / gh | 2.56.0 / 2.103.3 (no remote configured) |
 | Tauri CLI | to be installed as an npm dev dependency (Phase 0) |
 | Playwright | not installed yet (Phase 2 visual regression) |
-| winapp CLI | **missing** (Phase 10, MSIX) |
+| winapp CLI | missing; not needed: `makeappx` and the App Certification Kit come with Windows SDK 10.0.26100 (`tools/release/pack-msix.ps1`) |
+| Admin / Developer Mode | **neither** → MSIX install tests and WACK cannot run here (Q-10) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 9)
-- [ ] P9.1 Accessibility: axe pass, keyboard-only walkthrough, focus order, names, contrast in both themes, reduced motion (NFR-7)
-- [ ] P9.2 Performance: idle CPU, memory, flyout open < 150 ms warm (NFR-4); 8-hour soak, drift < 1 s/h (NFR-5)
-- [ ] P9.3 Resilience: corrupt DB, backup rotation, disk full, clock change, DST, midnight (EC-5, EC-6)
-- [ ] P9.4 Strings externalised (NFR-12); no mock data or harness in release builds
-- [ ] P9.5 Visual regression in both WebView engines; document tolerances
-- [ ] P9.6 `PHASE-9.md`
-
-Phase 8 (done with exceptions): P8.1–P8.4 ✓ · silent notifications (Windows toast seen on screen; Linux libnotify not built here) · habit reminder in the Rust scheduler, once per habit day, skipped when missed · Windows E2E: Settings → one reminder in the real app · OQ-25 → Q-6, OQ-26 → Q-7 (placeholder copy) · Ubuntu Not verified.
-Phase 7 (done with exceptions): P7.1–P7.7 ✓ · AC-50…56 tests + axe on all four tabs · shots 50–59 0 px vs the prototype in the real App's test mode (Chromium + WebKit, both themes; WebKit 57 scrollbar thumb allowed: 20 sheet topics vs 15) · challenge totals count each code once (G-8; the prototype counts rows) · Windows E2E opens Settings and sees the new default length · Q-5 raised (launch-at-login entry point) · Ubuntu Not verified.
-Phase 6 (done with exceptions): P6.1–P6.8 ✓ · AC-30…43 tests + axe · upper area 0 px vs the prototype for shots 30–38, 40–43, 45–48 and the real App in test mode 0 px for whole-flyout shots 01–04 (Chromium + WebKit, both themes) · fixes: Problems colour scoped to its block, watch-first on the whole lesson set · Ubuntu and small screens Not verified.
-Phase 5 (done with exceptions): P5.1–P5.6 ✓ · sleep → Paused at the last heartbeat · tray tooltip ticks while hidden · edge-keeping resize · autostart adapter (off by default) · Windows E2E PASS (Esc/hidden timing, kill/recover, accept) · Ubuntu, real tray click and real sleep Not verified.
-Phase 4 (done with exceptions): P4.1–P4.7 ✓ · 20 card component tests + axe · 16 card states 0 px vs the prototype (Chromium + WebKit, both themes) · real-app E2E start → kill → relaunch Paused PASS on Windows · whole-screen `/screenshots` comparison and hover shots wait for the P6 test mode · Ubuntu waits on Q-1/Q-2.
-Phase 3 (done with exceptions): P3.1–P3.10 ✓ · core branches 92 % · kill/recover < 1 s for domain attempts · suspend hook not wired to the OS yet (P5) · Ubuntu waits on Q-1/Q-2.
-Phase 2 (done with exceptions): P2.1–P2.6 ✓ · gallery pixel-identical to the prototype components · PO review of visuals and Ubuntu run open.
-Phase 1 (done with exceptions): P1.1–P1.6 ✓ · three sheet-vs-doc differences escalated as Q-3 · Ubuntu run waits on Q-1.
-Phase 0 (done with exceptions): P0.1–P0.7, P0.9 ✓ · P0.8 Windows ✓ / Ubuntu + tray click Not verified.
+## Current phase plan (Phase 10)
+- [ ] P10.1 MSIX (x64) from the release binary with makeappx; dev identity (G-17); StartupTask; WACK (needs admin: Q-10)
+- [ ] P10.2 Linux: AppImage/deb/rpm config, .desktop, AppStream metadata (build and smoke test need Linux: Q-2)
+- [ ] P10.3 Install / upgrade / uninstall tests (need admin or Developer Mode: Q-10; Linux: Q-2)
+- [ ] P10.4 Escalate release identity, certificate, Partner Center, icons (Q-10)
+- [ ] P10.5 Final acceptance run; PHASE-10.md and FINAL_REPORT.md
 
 ## Contradictions and notes
 | # | Where | Contradiction | Resolution |

@@ -215,12 +215,12 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 9: Hardening
-- [ ] P9.1 Accessibility: an axe pass, keyboard-only walkthrough, focus order, names, contrast in both themes, reduced motion (NFR-7).
-- [ ] P9.2 Performance: idle CPU, memory under the target, flyout open under 150 ms warm (NFR-4). An 8-hour soak: drift under 1 s/h (NFR-5).
-- [ ] P9.3 Resilience: corrupt-DB handling, backup rotation, disk full, clock change, DST, midnight (EC-5, EC-6).
-- [ ] P9.4 Strings externalised (NFR-12); no mock data or test harness in release builds (`prototype-gaps.md`).
-- [ ] P9.5 Full visual regression in both WebView engines (WebView2 and WebKitGTK); document the tolerances.
-- [ ] P9.6 `PHASE-9.md`.
+- [x] P9.1 Accessibility: an axe pass, keyboard-only walkthrough, focus order, names, contrast in both themes, reduced motion (NFR-7).
+- [x] P9.2 Performance: idle CPU, memory under the target, flyout open under 150 ms warm (NFR-4). An 8-hour soak: drift under 1 s/h (NFR-5).
+- [x] P9.3 Resilience: corrupt-DB handling, backup rotation, disk full, clock change, DST, midnight (EC-5, EC-6).
+- [x] P9.4 Strings externalised (NFR-12); no mock data or test harness in release builds (`prototype-gaps.md`).
+- [x] P9.5 Full visual regression in both WebView engines (WebView2 and WebKitGTK); document the tolerances.
+- [x] P9.6 `PHASE-9.md`.
 
 **Exit:** all of the above pass with evidence. **Covers:** NFR-4…8, NFR-12, EC-5, EC-6.
 

@@ -66,3 +66,9 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P8.2 · Habit reminder scheduler in Rust (heartbeat, local time, once per habit day, skipped when missed); the card sends the habit; OQ-25 escalated as Q-6, OQ-26 as Q-7 · c46b948, b276f3e
 2026-12-14 · P8.3 · Session-ended event confirmed on Tracker.onSessionEnded (since P3); no summary screen (OQ-27) · —
 2026-12-14 · P8.4 · PHASE-8.md, tracker, roadmap, STATUS, TD-31, Q-6, Q-7 · (this commit)
+2026-12-14 · P9.1 · Accessibility: axe with contrast over 9 states in 3 engines × 2 themes, Tab walk with focus rings, targets, reduced motion; fixed focus ring on checked segments, Select names, three moving transitions, a HYPERLINK() problem name; Q-8 · ad0f5f1, 5cc5c73, ada7d8c
+2026-12-14 · P9.2 · WebView rests while hidden; perf.ps1 (CPU 0.22 %, open 58 ms, 204 MB private) and the 8 h soak tool · 87808f0
+2026-12-14 · P9.3 · Damaged-DB recovery from the newest good backup, backups safe on a full disk, DST tests; Q-9 · 554fdf1, df338f8
+2026-12-14 · P9.4 · Strings in S/M/R catalogs with a guard test; web-preview fallback out of release builds; check:bundle in CI · e354cce, 4d29964
+2026-12-14 · P9.5 · Visual suite also in Edge (WebView2's engine); tolerances documented · 6659d75
+2026-12-14 · P9.6 · PHASE-9.md, tracker, roadmap, STATUS, TD-32…36 · (this commit)
