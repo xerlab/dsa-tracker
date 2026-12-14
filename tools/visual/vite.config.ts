@@ -6,6 +6,15 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: fileURLToPath(new URL('./gallery', import.meta.url)),
   plugins: [react()],
+  // The prototype's explore components read the fixture history through this alias (see fixtureHistory.ts).
+  resolve: {
+    alias: [
+      {
+        find: /^\.\.\/data\/history$/,
+        replacement: fileURLToPath(new URL('./gallery/fixtureHistory.ts', import.meta.url)),
+      },
+    ],
+  },
   server: { port: 1430, strictPort: true, fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
   clearScreen: false,
 });
