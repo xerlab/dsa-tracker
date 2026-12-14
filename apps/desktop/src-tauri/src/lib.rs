@@ -312,7 +312,13 @@ pub fn run() {
         .setup(|app| {
             let dir = data_dir(app)?;
             std::fs::create_dir_all(&dir)?;
-            let store = store::Store::open(&dir.join("dsa-tracker.sqlite3"))?;
+            // NFR-10: a damaged database is kept aside and the newest good backup restored.
+            // OPEN: Q-9 whether and how to tell the user; for now it is logged only.
+            let (store, recovery) =
+                store::Store::open_or_recover(&dir.join("dsa-tracker.sqlite3"))?;
+            if recovery != store::Recovery::None {
+                eprintln!("database recovery: {recovery:?}");
+            }
             let clock = Arc::new(SystemClock::new(platform::current()));
             let core: Core = Arc::new(Mutex::new(Skeleton::new(store, clock)?));
             app.manage(core.clone());

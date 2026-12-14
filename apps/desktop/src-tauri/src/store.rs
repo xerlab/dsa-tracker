@@ -17,6 +17,18 @@ pub struct Store {
 /// Backups kept in `<data dir>/backups` (data-model.md P4).
 pub const BACKUPS_KEPT: usize = 7;
 
+/// What [`Store::open_or_recover`] had to do to give the app a usable database (NFR-10).
+/// The damaged file is always kept beside the database, never deleted.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Recovery {
+    /// The database was healthy (or new).
+    None,
+    /// The database was damaged; the newest backup that passes its check was restored.
+    Restored { from: PathBuf, kept: PathBuf },
+    /// The database was damaged and no usable backup exists: a new, empty one was started.
+    Fresh { kept: PathBuf },
+}
+
 pub(crate) const MIGRATIONS: &[(i64, &str)] = &[
     (
         1,
@@ -93,6 +105,8 @@ impl Store {
     /// `<dir>/backups` before any migration and once per day (data-model.md P4).
     pub fn open(path: &Path) -> Result<Self> {
         let conn = Connection::open(path)?;
+        // Check first: a damaged file must not be backed up (that would rotate good backups out).
+        check(&conn)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         // NORMAL in WAL mode survives a process kill (the WAL is on disk); only an OS crash or
         // power loss can drop the last transaction, which the heartbeat bounds to ≤1 s anyway.
@@ -108,13 +122,36 @@ impl Store {
                 )?;
             }
             let daily = dir.join(format!("dsa-tracker-{today}.sqlite3"));
-            if !daily.exists() {
-                store.backup_to(&daily)?;
+            // The daily copy is a convenience: a full disk must not stop the app from opening.
+            if let Err(e) = store.backup_to(&daily) {
+                eprintln!("daily backup failed: {e}");
             }
             prune_backups(&dir, BACKUPS_KEPT);
         }
         store.migrate()?;
         Ok(store)
+    }
+
+    /// Opens the database; if it is damaged (not a database, or failing `quick_check`), moves it
+    /// aside as `<name>.corrupt-<time>.sqlite3` and restores the newest backup that passes the
+    /// same check, or starts a new database when none does. Other errors are returned as they are.
+    pub fn open_or_recover(path: &Path) -> Result<(Self, Recovery)> {
+        match Self::open(path) {
+            Ok(s) => return Ok((s, Recovery::None)),
+            Err(e) if is_damage(&e) => eprintln!("database damaged ({e}); recovering"),
+            Err(e) => return Err(e),
+        }
+        let kept = set_aside(path).map_err(io_err)?;
+        let from = newest_good_backup(&backup_dir(path));
+        if let Some(b) = &from {
+            std::fs::copy(b, path).map_err(io_err)?;
+        }
+        let store = Self::open(path)?;
+        let recovery = match from {
+            Some(from) => Recovery::Restored { from, kept },
+            None => Recovery::Fresh { kept },
+        };
+        Ok((store, recovery))
     }
 
     pub fn open_in_memory() -> Result<Self> {
@@ -175,8 +212,15 @@ impl Store {
         if file.exists() {
             return Ok(());
         }
-        let target = file.to_string_lossy().replace('\'', "''");
-        self.conn.execute_batch(&format!("VACUUM INTO '{target}'"))
+        // Write beside it and rename, so a backup cut short (disk full, crash) never counts as one.
+        let part = file.with_extension("sqlite3.part");
+        let _ = std::fs::remove_file(&part);
+        let target = part.to_string_lossy().replace('\'', "''");
+        if let Err(e) = self.conn.execute_batch(&format!("VACUUM INTO '{target}'")) {
+            let _ = std::fs::remove_file(&part);
+            return Err(e);
+        }
+        std::fs::rename(&part, file).map_err(io_err)
     }
 
     /// The latest attempt for a problem, if any.
@@ -389,6 +433,62 @@ impl Store {
     }
 }
 
+fn io_err(e: std::io::Error) -> rusqlite::Error {
+    rusqlite::Error::ToSqlConversionFailure(Box::new(e))
+}
+
+/// `PRAGMA quick_check` must say "ok"; anything else is reported as corruption.
+fn check(conn: &Connection) -> Result<()> {
+    let verdict: String = conn.query_row("PRAGMA quick_check", [], |r| r.get(0))?;
+    if verdict == "ok" {
+        Ok(())
+    } else {
+        Err(rusqlite::Error::SqliteFailure(
+            rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CORRUPT),
+            Some(verdict),
+        ))
+    }
+}
+
+fn is_damage(e: &rusqlite::Error) -> bool {
+    matches!(
+        e.sqlite_error_code(),
+        Some(rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase)
+    )
+}
+
+/// Renames the damaged database (and its WAL and shared-memory files) aside; returns the new name.
+fn set_aside(db: &Path) -> std::io::Result<PathBuf> {
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let stem = db
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("dsa-tracker");
+    let kept = db.with_file_name(format!("{stem}.corrupt-{stamp}.sqlite3"));
+    std::fs::rename(db, &kept)?;
+    for ext in ["-wal", "-shm"] {
+        let side = PathBuf::from(format!("{}{ext}", db.display()));
+        if side.exists() {
+            std::fs::rename(&side, PathBuf::from(format!("{}{ext}", kept.display())))?;
+        }
+    }
+    Ok(kept)
+}
+
+/// The newest backup that opens and passes `quick_check` (names sort by date).
+fn newest_good_backup(dir: &Path) -> Option<PathBuf> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "sqlite3"))
+        .collect();
+    files.sort();
+    files.into_iter().rev().find(|f| {
+        Connection::open_with_flags(f, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .is_ok_and(|c| check(&c).is_ok())
+    })
+}
+
 fn backup_dir(db: &Path) -> PathBuf {
     db.parent().unwrap_or(Path::new(".")).join("backups")
 }
@@ -425,6 +525,148 @@ mod tests {
             mono_ms: mono,
             boot_id: boot.into(),
         }
+    }
+
+    fn with_rows(path: &Path, n: i64) {
+        let s = Store::open(path).unwrap();
+        let a = s.ensure_attempt("UVA 10168", &st(0, "b1")).unwrap();
+        for i in 0..n {
+            s.append(&a, EventKind::Start, &st(i, "b1"), Some("{\"pad\":\"................................................................\"}"))
+                .unwrap();
+        }
+    }
+
+    fn event_count(s: &Store) -> i64 {
+        s.conn
+            .query_row("SELECT count(*) FROM attempt_event", [], |r| r.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn a_file_that_is_not_a_database_is_kept_aside_and_a_new_one_started() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dsa-tracker.sqlite3");
+        std::fs::write(
+            &path,
+            b"this is not a database, it is a text file of about sixty bytes",
+        )
+        .unwrap();
+        let (s, r) = Store::open_or_recover(&path).unwrap();
+        let Recovery::Fresh { kept } = r else {
+            panic!("{r:?}")
+        };
+        assert_eq!(std::fs::read(&kept).unwrap()[..12], *b"this is not ");
+        assert_eq!(s.schema_version().unwrap(), LATEST_VERSION);
+        assert_eq!(event_count(&s), 0);
+    }
+
+    #[test]
+    fn a_damaged_database_is_restored_from_the_newest_good_backup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dsa-tracker.sqlite3");
+        with_rows(&path, 400);
+        let b = dir.path().join("backups");
+        {
+            let s = Store::open(&path).unwrap(); // takes today's daily backup (400 events)
+            s.conn
+                .execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")
+                .unwrap();
+        }
+        // An older backup with fewer rows, and a newer one that is itself damaged.
+        std::fs::write(b.join("dsa-tracker-2001-01-01.sqlite3"), b"old").unwrap();
+        std::fs::write(b.join("dsa-tracker-9999-12-31.sqlite3"), b"damaged newest").unwrap();
+        // Damage the database's pages (keep the header so it still looks like SQLite).
+        let mut bytes = std::fs::read(&path).unwrap();
+        assert!(bytes.len() > 16_384, "several pages: {}", bytes.len());
+        for x in &mut bytes[4096..16_384] {
+            *x = 0x5A;
+        }
+        std::fs::write(&path, &bytes).unwrap();
+
+        let (s, r) = Store::open_or_recover(&path).unwrap();
+        let Recovery::Restored { from, kept } = r else {
+            panic!("{r:?}")
+        };
+        assert!(from
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("dsa-tracker-20"));
+        assert_ne!(from.file_name().unwrap(), "dsa-tracker-2001-01-01.sqlite3");
+        assert_eq!(
+            std::fs::read(&kept).unwrap(),
+            bytes,
+            "the damaged file is kept as it was"
+        );
+        assert_eq!(event_count(&s), 400);
+    }
+
+    #[test]
+    fn a_healthy_database_needs_no_recovery() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dsa-tracker.sqlite3");
+        with_rows(&path, 3);
+        let (s, r) = Store::open_or_recover(&path).unwrap();
+        assert_eq!(r, Recovery::None);
+        assert_eq!(event_count(&s), 3);
+    }
+
+    #[test]
+    fn a_full_disk_fails_the_write_cleanly_and_writing_resumes_when_space_returns() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dsa-tracker.sqlite3");
+        let s = Store::open(&path).unwrap();
+        let a = s.ensure_attempt("p", &st(0, "b1")).unwrap();
+        let pages: i64 = s
+            .conn
+            .query_row("PRAGMA page_count", [], |r| r.get(0))
+            .unwrap();
+        s.conn
+            .pragma_update(None, "max_page_count", pages + 2)
+            .unwrap(); // a nearly full disk
+        let mut written = 0;
+        let err = loop {
+            match s.append(
+                &a,
+                EventKind::Start,
+                &st(written, "b1"),
+                Some(&"x".repeat(500)),
+            ) {
+                Ok(_) => written += 1,
+                Err(e) => break e,
+            }
+            assert!(written < 10_000, "never filled");
+        };
+        assert_eq!(err.sqlite_error_code(), Some(rusqlite::ErrorCode::DiskFull));
+        assert_eq!(
+            event_count(&s),
+            written,
+            "every acknowledged write is still there, nothing half-written"
+        );
+        s.conn
+            .pragma_update(None, "max_page_count", 1_073_741_823)
+            .unwrap(); // space is back
+        s.append(&a, EventKind::Pause, &st(written, "b1"), None)
+            .unwrap();
+        assert_eq!(event_count(&s), written + 1);
+        drop(s);
+        assert_eq!(Store::open_or_recover(&path).unwrap().1, Recovery::None);
+    }
+
+    #[test]
+    fn a_backup_cut_short_is_never_taken_for_a_backup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dsa-tracker.sqlite3");
+        let s = Store::open(&path).unwrap();
+        let file = dir
+            .path()
+            .join("backups")
+            .join("dsa-tracker-2026-12-14.sqlite3");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::create_dir(file.with_extension("sqlite3.part")).unwrap(); // VACUUM INTO cannot write it
+        assert!(s.backup_to(&file).is_err());
+        assert!(!file.exists());
     }
 
     #[test]
