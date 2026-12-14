@@ -140,17 +140,17 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 5: Tray shell and platform integration
-- [ ] P5.1 Tray icon with state (idle, running, paused, overtime) and a tooltip mirroring the prototype pill. The context menu has Open, Start/Pause, Settings and Quit. Use placeholder icons (`// OPEN: icons`).
-- [ ] P5.2 Flyout window:
+- [x] P5.1 Tray icon with state (idle, running, paused, overtime) and a tooltip mirroring the prototype pill. The context menu has Open, Start/Pause, Settings and Quit. Use placeholder icons (`// OPEN: icons`).
+- [x] P5.2 Flyout window:
   - anchored at the tray, growing away from the tray edge, keeping that edge fixed while it resizes;
   - hides on blur and on Esc;
   - single instance;
   - DPI and multi-monitor aware.
   Do it on Windows first, then Linux (G-4 fallbacks).
-- [ ] P5.3 Power events → pause (G-12). Opening URLs, with the failure path (EC-1).
-- [ ] P5.4 Autostart through the adapter, off by default (G-6): MSIX StartupTask stub and XDG autostart.
-- [ ] P5.5 E2E with `tauri-driver` on Windows and Linux (Xvfb): tray → flyout, start, accept, kill and recover.
-- [ ] P5.6 `PHASE-5.md`, with a per-platform matrix of what was verified [W][U][H].
+- [x] P5.3 Power events → pause (G-12). Opening URLs, with the failure path (EC-1).
+- [x] P5.4 Autostart through the adapter, off by default (G-6): MSIX StartupTask stub and XDG autostart.
+- [x] P5.5 E2E with `tauri-driver` on Windows and Linux (Xvfb): tray → flyout, start, accept, kill and recover. *(Done with exceptions: Windows E2E through UI Automation (TD-26); Linux waits on Q-1/Q-2; a real tray click is not automatable. See PHASE-5.md.)*
+- [x] P5.6 `PHASE-5.md`, with a per-platform matrix of what was verified [W][U][H].
 
 **Exit:** AC-60…62 pass on Windows and on Ubuntu GNOME (or are documented as limitations, with a QUESTIONS.md entry if they deviate from G-4). **Covers:** FR-82, AC-60…62, EC-2, EC-19, NFR-1.
 

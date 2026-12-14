@@ -41,3 +41,9 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P4.5 · Problem-actions menu (FR-20, items only when they apply); blind mode seam (OQ-7, G-15) · 6822d92, a664fea
 2026-12-14 · P4.6 · 20 card component tests incl. axe; 16 card parity cases (0 px, Chromium + WebKit, both themes); Windows E2E on the real card (start → kill → relaunch Paused) · 6822d92, ed06753, d470b28, e77deff, 02cdaf4
 2026-12-14 · P4.7 · PHASE-4.md, tracker, roadmap, STATUS, TD-20…23 · (this commit)
+2026-12-14 · P5.1 · Tray tooltip ticks in Rust from the card's clock base (FR-82, EC-2); menu Open · Start/Pause · Settings · Quit; per-state icon seam (`// OPEN: icons`) · 2bfaf30
+2026-12-14 · P5.2 · Flyout resize keeps the tray-side edge; cursor placement without a tray rect (G-4) · 2bfaf30
+2026-12-14 · P5.3 · Sleep detected by the heartbeat → Paused at the last heartbeat (G-12, EC-4); card reload; Copy link via the WebView clipboard (EC-1) · 2bfaf30
+2026-12-14 · P5.4 · Autostart adapter, off by default (G-6): HKCU Run, XDG autostart, MSIX StartupTask stub · 2bfaf30
+2026-12-14 · P5.5 · Windows E2E: Esc hides while timing and the tooltip continue (AC-61), kill/recover (AC-62), accept after recovery · c2e2576
+2026-12-14 · P5.6 · PHASE-5.md, tracker, roadmap, STATUS, TD-24…27 · (this commit)

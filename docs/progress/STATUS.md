@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 5 · Tray shell and platform integration** (in progress) |
+| Current phase | **Phase 6 · Upper area: Problems and History** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–4 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 104 · Todo 84 |
+| Overall | Phases 0–5 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 107 · Todo 81 |
 | Blockers | none blocking. Q-1 (GitHub repo + CI) and Q-2 (Linux test machine) are open; work continues with local runs. |
 
 ## Understanding
@@ -34,14 +34,17 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 5)
-- [ ] P5.1 Tray icon with state (idle, running, paused, overtime) + tooltip mirroring the prototype pill; context menu Open, Start/Pause, Settings, Quit; placeholder icons (`// OPEN: icons`)
-- [ ] P5.2 Flyout anchored at the tray, growing away from the tray edge; hides on blur and Esc; single instance; DPI/multi-monitor aware (Windows first, then Linux with G-4 fallbacks)
-- [ ] P5.3 Power events → pause (G-12); opening URLs with the failure path (EC-1)
-- [ ] P5.4 Autostart through the adapter, off by default (G-6): MSIX StartupTask stub, XDG autostart
-- [ ] P5.5 E2E on Windows and Linux: tray → flyout, start, accept, kill and recover
-- [ ] P5.6 `PHASE-5.md` with a per-platform matrix [W][U][H]
+## Current phase plan (Phase 6)
+- [ ] P6.1 Upper area expand/collapse (260 ms) and the stacked layout
+- [ ] P6.2 Problems header: icon switches (Learning/Practicing; By topic/By level) and the head stat with level-hover preview
+- [ ] P6.3 Practicing: sidebar (232 px, 30 px rows, rings, no scrollbar, fade); grid (14 px, 12 rows, column-wise, status colours, current ring); level picker; hover line; ⓘ popup + filter chip; challenge button
+- [ ] P6.4 Learning: topics with started/total subtopics; learning path (sheet order, SubRing, done/total, Next up); "+N smaller subtopics"; key; challenge button
+- [ ] P6.5 History (year only): half-year pages, Saturday-first grid with month labels, Solved/Time thresholds, 124 px day column, summary + legend
+- [ ] P6.6 Live updates: an accept updates every view immediately (BR-15)
+- [ ] P6.7 Tests: AC-30…43 + visual regression for shots 01, 30–38, 40–43, 45–48 (both themes); test mode for whole-screen comparison (also closes the Phase 4 screenshot gap)
+- [ ] P6.8 `PHASE-6.md`
 
+Phase 5 (done with exceptions): P5.1–P5.6 ✓ · sleep → Paused at the last heartbeat · tray tooltip ticks while hidden · edge-keeping resize · autostart adapter (off by default) · Windows E2E PASS (Esc/hidden timing, kill/recover, accept) · Ubuntu, real tray click and real sleep Not verified.
 Phase 4 (done with exceptions): P4.1–P4.7 ✓ · 20 card component tests + axe · 16 card states 0 px vs the prototype (Chromium + WebKit, both themes) · real-app E2E start → kill → relaunch Paused PASS on Windows · whole-screen `/screenshots` comparison and hover shots wait for the P6 test mode · Ubuntu waits on Q-1/Q-2.
 Phase 3 (done with exceptions): P3.1–P3.10 ✓ · core branches 92 % · kill/recover < 1 s for domain attempts · suspend hook not wired to the OS yet (P5) · Ubuntu waits on Q-1/Q-2.
 Phase 2 (done with exceptions): P2.1–P2.6 ✓ · gallery pixel-identical to the prototype components · PO review of visuals and Ubuntu run open.
