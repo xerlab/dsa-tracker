@@ -1,0 +1,17 @@
+{
+  "name": "@dsa/design-system",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tokens, base CSS and primitives ported from prototype/src/design-system (Mawaqeet Sky). Phase 2.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./base.css": "./src/tokens/base.css",
+    "./tokens.css": "./src/tokens/tokens.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1"
+  }
+}

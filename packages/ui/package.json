@@ -1,0 +1,14 @@
+{
+  "name": "@dsa/ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Product components and screens (approved variants only), ported from prototype/src/explore. Phases 4, 6, 7.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@dsa/core": "*",
+    "@dsa/design-system": "*"
+  }
+}

@@ -1,0 +1,64 @@
+/* Fonts are bundled locally (Mawaqeet rule: no CDN at runtime). */
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans/300.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.ds-root {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--fg1);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.ds-root) button {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* [N-new] Scrollbars: 3 px, no track, thumb in the section's identity colour (--acc:
+   Sky in History, the Problems colour inside Problems). Darkens while the list is hovered.
+   WebKit/Blink use ::-webkit-scrollbar (thinner than `scrollbar-width: thin` allows);
+   Firefox falls back to thin + scrollbar-color. */
+.ds-root ::-webkit-scrollbar { width: 3px; height: 3px; }
+.ds-root ::-webkit-scrollbar-track { background: transparent; }
+.ds-root ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 1.5px; }
+.ds-root *:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--acc) 60%, transparent); }
+.ds-root ::-webkit-scrollbar-thumb:hover { background: var(--acc); }
+@supports not selector(::-webkit-scrollbar) {
+  .ds-root, .ds-root * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--acc) 45%, transparent) transparent; }
+}
+
+/* [MF] Focus: 2px outer ring with 1px inner contrast ring, keyboard only. */
+.ds-root :focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--focus-inner), 0 0 0 3px var(--focus);
+}
+
+.ds-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Digits never mirror (Mawaqeet RTL rule) */
+.ds-ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.ds-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

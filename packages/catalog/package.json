@@ -1,0 +1,10 @@
+{
+  "name": "@dsa/catalog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Build-time importer for Junior_Training_Sheet_V7.0.xlsx and the generated jts-7.0 catalog. Phase 1.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
