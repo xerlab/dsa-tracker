@@ -97,7 +97,7 @@ export function formatWall(utcMs: number, offsetMin: number): string {
 }
 
 /** In-memory DomainStore with the same semantics as the SQLite one. */
-export class MemoryDomainStore implements DomainStore {
+export class MemoryDomainStore<C extends { now(): Stamp } = ManualClock> implements DomainStore {
   attempts: Attempt[] = [];
   events: DomainEvent[] = [];
   sessions: Session[] = [];
@@ -107,7 +107,7 @@ export class MemoryDomainStore implements DomainStore {
   challenges: Challenge[] = [];
   private seq = 0;
   private ids = 0;
-  constructor(public clock = new ManualClock()) {}
+  constructor(public clock: C = new ManualClock() as unknown as C) {}
 
   async load(): Promise<DomainSnapshot> {
     return structuredClone({

@@ -1,0 +1,808 @@
+/* Actions Card: ported from prototype/src/explore/v3.module.css and explore.module.css.
+ * Approved variants only (Explore.tsx): clock right, outlined nav, hundredths, phase bar 28/16,
+ * inline knowledge marker, short watch line. Values are unchanged. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.problemRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 12px;
+  min-width: 0;
+}
+.titleWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.ringWrap {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+}
+.doneRing {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--ok-fg);
+  background: var(--ok-bg);
+}
+
+.inlineIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.inlineIcon:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.inlineIcon[data-on='true'] {
+  color: var(--acc);
+}
+
+.acceptBadge {
+  position: absolute;
+  inset-inline-end: -5px;
+  inset-block-end: -5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 2px var(--card),
+    inset 0 0 0 1.5px var(--btn-border);
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.acceptBadge:hover {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  box-shadow:
+    0 0 0 2px var(--card),
+    inset 0 0 0 1.5px var(--ok-fg);
+}
+.acceptBadge[aria-pressed='true'] {
+  background: var(--ok-fg);
+  color: var(--ok-on);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+/* Bottom bar: status | phases (centred) | nav + session */
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  min-height: 39px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg3);
+}
+.barLeft {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.barLeft > span {
+  min-width: 0;
+}
+.barCenter {
+  grid-column: 2;
+  display: none;
+  justify-content: center;
+}
+.barCenter[data-show='true'] {
+  display: flex;
+  animation: phasesIn 0.2s ease both;
+}
+@keyframes phasesIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.barRight {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.dotSep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex: none;
+}
+
+/* Outlined square switcher buttons */
+.outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.outBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+  color: var(--fg2);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.outBtn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.outBtn:disabled {
+  color: var(--faint);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: default;
+}
+.outBtn[data-next='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+  color: var(--acc);
+}
+
+/* Session ring with its tooltip */
+.miniRing {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.ringBox {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.ringBox .miniRing {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+.ringTipWrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  cursor: default;
+}
+.ringTipWrap:hover {
+  background: var(--hover);
+}
+.ringTip {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base);
+}
+.ringTip b {
+  color: var(--fg1);
+  font-weight: 600;
+}
+.ringTipWrap:hover .ringTip,
+.ringTipWrap:focus-visible .ringTip {
+  opacity: 1;
+}
+
+/* Top row: menu, mode, theme, settings; centred chevron */
+.menuRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 36px;
+  margin-top: 2px;
+  margin-bottom: 8px;
+  margin-inline-end: -6px;
+}
+.modeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.modeToggle:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.modeToggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.modeGlyph {
+  display: inline-flex;
+  animation: modeIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes modeIn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.expandBtn {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.expandBtn:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+
+/* Clock, stacked at the right of the problem row; ↺ before it keeps its space */
+.clockStacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+.clockDigits {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+.resetBtn {
+  margin-inline-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    opacity var(--dur-base);
+}
+.resetBtn:hover {
+  background: var(--hover);
+  color: var(--fg1);
+}
+.resetBtn:hover > span {
+  animation: resetSpin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.resetBtn[data-hidden='true'] {
+  visibility: hidden;
+  opacity: 0;
+}
+@keyframes resetSpin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-300deg);
+  }
+}
+
+/* Knowledge marker, inline in the subtitle */
+.kInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg3);
+}
+
+/* Problem change: sequential slide, the old one out (160 ms) then the new one in (240 ms) */
+.swap {
+  position: relative;
+  overflow: hidden;
+}
+.swapOut {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: swapOutNext 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.swapOut[data-dir='-1'] {
+  animation-name: swapOutPrev;
+}
+.swapIn {
+  animation: swapInNext 0.24s cubic-bezier(0, 0, 0.2, 1) 0.15s both;
+}
+.swapIn[data-dir='-1'] {
+  animation-name: swapInPrev;
+}
+@keyframes swapOutNext {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+@keyframes swapOutPrev {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+@keyframes swapInNext {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes swapInPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Upper area (Problems + History arrive in Phase 6) */
+.upper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.upper[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.upper > div {
+  overflow: hidden;
+}
+.upperInner {
+  margin: 4px 0 4px;
+  height: 220px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--fg3);
+  font-size: 12px;
+}
+.upperInner b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg2);
+}
+.upperSep {
+  height: 1px;
+  background: var(--line);
+  margin: 10px -28px 0;
+}
+
+/* Solving-phase circles 28 px with 16 px icons: grey at rest, colour on hover or when selected */
+.phases {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.phaseCircle {
+  --pc: var(--fg3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: transparent;
+  color: var(--fg3);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast),
+    transform var(--dur-fast);
+}
+.phaseCircle[data-ph='read'] {
+  --pc: var(--phase-read);
+}
+.phaseCircle[data-ph='think'] {
+  --pc: var(--phase-think);
+}
+.phaseCircle[data-ph='code'] {
+  --pc: var(--phase-code);
+}
+.phaseCircle[data-ph='debug'] {
+  --pc: var(--phase-debug);
+}
+.phaseCircle:hover {
+  color: var(--pc);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 60%, transparent);
+}
+.phaseCircle[aria-checked='true'] {
+  color: var(--pc);
+  background: color-mix(in srgb, var(--pc) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+}
+.phaseCircle:active {
+  transform: scale(0.94);
+}
+
+/* Status line */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  animation: statusIn 0.28s ease both;
+}
+@keyframes statusIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.statusText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg2);
+}
+.statusText b {
+  font-weight: 400;
+  color: inherit;
+}
+.undo {
+  flex: none;
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  margin-inline-start: 2px;
+  border-radius: 6px;
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.undo:hover {
+  background: var(--hover);
+}
+
+/* Watch-first line (short style) */
+.watchText {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  margin-inline-start: 4px;
+}
+.videoLink {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--fg1);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.videoLink:hover {
+  color: var(--acc);
+  text-decoration-color: currentColor;
+}
+.watchCircle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+  color: var(--acc);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+/* The approved 'light' tone, applied directly */
+.watchCircle {
+  box-shadow: none;
+  color: var(--faint);
+}
+.watchCircle:not(:has(.wcRing)) {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.wcCam {
+  display: inline-flex;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.16s ease;
+}
+.watchCircle:not([data-done]) .wcRing ~ .wcCam {
+  color: var(--fg3);
+}
+.wcCheck {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s,
+    opacity 0.1s ease 0.06s;
+}
+.wcRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wcRing circle {
+  stroke: var(--line);
+  transition: stroke 0.18s ease;
+}
+.wcRing circle[data-on='true'] {
+  stroke: var(--ramp-2);
+}
+.watchCircle:hover,
+.watchCircle:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--ok-fg);
+  color: var(--ok-fg);
+  background: var(--ok-bg);
+}
+.watchCircle:hover .wcCam,
+.watchCircle:focus-visible .wcCam {
+  transform: translateY(-14px);
+  opacity: 0;
+}
+.watchCircle:hover .wcCheck,
+.watchCircle:focus-visible .wcCheck {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.watchCircle:hover .wcRing circle,
+.watchCircle:focus-visible .wcRing circle {
+  stroke: transparent;
+}
+.watchCircle[data-done='true'] {
+  background: var(--ok-fg);
+  color: var(--ok-on);
+  box-shadow: none;
+  animation: wcPop 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.watchCircle[data-done='true'] .wcCam {
+  transform: translateY(-14px);
+  opacity: 0;
+}
+.watchCircle[data-done='true'] .wcCheck {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.watchCircle[data-done='true'] .wcRing {
+  display: none;
+}
+@keyframes wcPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Problem-actions menu */
+.menuWrap {
+  position: relative;
+  display: inline-flex;
+}
+.menu {
+  position: absolute;
+  inset-inline-end: -8px;
+  inset-block-start: calc(100% + 6px);
+  z-index: 20;
+  width: 264px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.menuItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fg1);
+  cursor: pointer;
+}
+.menuItem > span:first-child {
+  margin-top: 2px;
+  color: var(--fg3);
+}
+.menuItem span {
+  display: flex;
+  flex-direction: column;
+}
+.menuItem em {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--fg3);
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--hover);
+}
+.menuItem[data-danger='true'] {
+  color: var(--rose);
+}
+.menuItem[data-danger='true'] > span:first-child {
+  color: var(--rose);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeGlyph,
+  .status,
+  .swapIn {
+    animation: none;
+  }
+  .swapOut {
+    display: none;
+  }
+  .resetBtn:hover > span {
+    animation: none;
+  }
+  .upper {
+    transition: none;
+  }
+  .watchCircle,
+  .wcCam,
+  .wcCheck {
+    transition: none;
+  }
+  .watchCircle[data-done='true'] {
+    animation: none;
+  }
+}

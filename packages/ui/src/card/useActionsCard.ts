@@ -1,0 +1,362 @@
+/**
+ * The Actions Card controller: wires the card to the Tracker (core) and PlatformServices.
+ * Behaviour follows the prototype's interaction rules (prototype/src/explore/useAttemptSim.ts and
+ * Explore.tsx), with real events instead of the simulator:
+ *  - ▶ starts (opens the problem from Ready or Deferred), ❚❚ pauses, ▶ resumes (FR-11, FR-12, FR-16)
+ *  - ✓ accepts → 650 ms beat → next problem in Ready, not started (FR-13); Undo goes back (FR-14, EC-8)
+ *  - ‹ › defer an attempt with time, skip an untouched one (FR-15); ↺ resets (FR-17)
+ *  - the video icon opens the video and marks help (FR-19); one 6 s flash with Undo (G-11)
+ */
+import {
+  UNDO_WINDOW_MS,
+  initialIndex,
+  localDate,
+  spokenDuration,
+  type Catalog,
+  type LessonVideo,
+  type PlatformServices,
+  type SolvePhase,
+  type Stamp,
+  type Tracker,
+} from '@dsa/core';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { CardHandlers, Flash } from './ActionsCard';
+import { buildCardView, inAttempt, type CardView, type MenuKey } from './view';
+
+/** Accept beat before the card moves on (AC-3); 0 with reduced motion. */
+export const ACCEPT_BEAT_MS = 650;
+
+export interface CardClock {
+  /** The best estimate of the backend clock now (Rust owns time; the UI only extrapolates). */
+  now(): Stamp;
+}
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const removedText = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return s < 60 ? `${s} s` : spokenDuration(s);
+};
+
+export interface ActionsCardController {
+  view: CardView | null;
+  flash: Flash | null;
+  handlers: CardHandlers;
+}
+
+export function useActionsCard(opts: {
+  tracker: Tracker;
+  catalog: Catalog;
+  platform: PlatformServices;
+  clock: CardClock;
+}): ActionsCardController {
+  const { tracker, catalog, platform, clock } = opts;
+
+  // Re-render on every tracker change (BR-15).
+  const version = useSyncExternalStore(
+    useCallback((fn: () => void) => tracker.subscribe(fn), [tracker]),
+    () => tracker.version,
+  );
+
+  const today = localDate(clock.now().wall);
+  const [index, setIndex] = useState(() => initialIndex(tracker.plan(today), tracker.status));
+  const [flash, setFlash] = useState<Flash | null>(null);
+  const flashId = useRef(0);
+  const flashTimer = useRef<number | undefined>(undefined);
+  const advanceTimer = useRef<number | undefined>(undefined);
+  const [frame, setFrame] = useState(0);
+
+  const now = clock.now();
+  // `version` and `frame` only drive re-rendering; the view is rebuilt from the tracker each time.
+  void version;
+  void frame;
+  const view = buildCardView(tracker, catalog, now, index);
+  const running = view ? view.phase === 'solving' || view.phase === 'opening' : false;
+
+  // Animation frames while running (the hundredths); one tick a second otherwise for session time.
+  useEffect(() => {
+    if (running && !reducedMotion()) {
+      let raf = 0;
+      const loop = () => {
+        setFrame((f) => f + 1);
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+      return () => cancelAnimationFrame(raf);
+    }
+    const t = window.setInterval(() => setFrame((f) => f + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [running]);
+
+  // Session end checks and the like (G-12): once a second.
+  useEffect(() => {
+    const t = window.setInterval(() => void tracker.tick(), 1000);
+    return () => window.clearInterval(t);
+  }, [tracker]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(flashTimer.current);
+      window.clearTimeout(advanceTimer.current);
+    },
+    [],
+  );
+
+  const showFlash = useCallback((f: Omit<Flash, 'id'>) => {
+    window.clearTimeout(flashTimer.current);
+    const id = ++flashId.current;
+    setFlash({ ...f, id });
+    flashTimer.current = window.setTimeout(() => setFlash((x) => (x?.id === id ? null : x)), UNDO_WINDOW_MS);
+  }, []);
+  const clearFlash = useCallback(() => {
+    window.clearTimeout(flashTimer.current);
+    setFlash(null);
+  }, []);
+
+  const handlers = useMemo<CardHandlers>(() => {
+    const cur = () => buildCardView(tracker, catalog, clock.now(), index);
+    const plan = () => tracker.plan(localDate(clock.now().wall));
+
+    const open = async (url: string | null, judge: string) => {
+      if (!url) return;
+      const r = await platform.openUrl(url);
+      if (!r.ok) {
+        // EC-1: tracking stays started; a quiet error with "Copy link", no retry loop.
+        // OPEN: EC-1 wording is [RECOMMENDED]; this copy is a neutral placeholder.
+        showFlash({
+          text: `Couldn’t open ${judge}`,
+          tone: 'attention',
+          icon: 'warning',
+          action: { label: 'Copy link', run: () => void platform.copyText(url) },
+        });
+      }
+    };
+
+    const leaveWithFlash = async (v: CardView, from: number) => {
+      const e = await tracker.leave(v.problem.problemId);
+      showFlash({
+        text: `${v.problem.name} deferred · ${spokenDuration(Math.floor(v.elapsedMs / 1000))} kept`,
+        tone: 'neutral',
+        icon: 'defer',
+        action: {
+          label: 'Undo',
+          run: () => {
+            void tracker.undo(e.seq);
+            setIndex(from);
+            clearFlash();
+          },
+        },
+      });
+    };
+
+    const move = async (to: number) => {
+      const v = cur();
+      if (!v || to < 0 || to >= plan().length || to === v.index) return;
+      const from = v.index;
+      if (v.phase === 'opening' || v.phase === 'solving' || v.phase === 'paused') {
+        await leaveWithFlash(v, from);
+      } else if (v.phase === 'untouched' && to > from) {
+        showFlash({
+          text: `Skipped ${v.problem.name}`,
+          tone: 'neutral',
+          icon: 'forward',
+          action: {
+            label: 'Undo',
+            run: () => {
+              setIndex(from);
+              clearFlash();
+            },
+          },
+        });
+      } else {
+        clearFlash();
+      }
+      window.clearTimeout(advanceTimer.current);
+      setIndex(to);
+    };
+
+    const reset = async () => {
+      const v = cur();
+      if (!v || v.phase === 'untouched' || v.phase === 'accepted') return;
+      const from = v.index;
+      const e = await tracker.reset(v.problem.problemId);
+      showFlash({
+        text: `Timer reset · ${removedText(v.elapsedMs)} removed`,
+        tone: 'neutral',
+        icon: 'undo',
+        action: {
+          label: 'Undo',
+          run: () => {
+            void tracker.undo(e.seq);
+            setIndex(from);
+            clearFlash();
+          },
+        },
+      });
+    };
+
+    return {
+      onTimer: () => {
+        void (async () => {
+          const v = cur();
+          if (!v) return;
+          clearFlash();
+          const opening = v.phase === 'untouched' || v.phase === 'deferred';
+          await tracker.toggle(v.problem.problemId);
+          if (opening) await open(v.problem.url, v.problem.judge);
+        })();
+      },
+      onAccept: () => {
+        void (async () => {
+          const v = cur();
+          if (!v) return;
+          if (v.phase === 'accepted') {
+            // ✓ again: the same undo inside the window, else "not accepted" (G-2, FR-14) → Paused.
+            window.clearTimeout(advanceTimer.current);
+            await tracker.accept(v.problem.problemId);
+            clearFlash();
+            return;
+          }
+          const from = v.index;
+          const hasNext = from < plan().length - 1;
+          const e = await tracker.accept(v.problem.problemId);
+          const time = spokenDuration(Math.floor(v.elapsedMs / 1000));
+          showFlash({
+            text: hasNext
+              ? `${v.problem.name} accepted · ${time}`
+              : `Accepted · ${time} · last problem today`,
+            tone: 'ok',
+            icon: 'check',
+            action: {
+              label: 'Undo',
+              run: () => {
+                window.clearTimeout(advanceTimer.current);
+                void tracker.undo(e.seq);
+                setIndex(from);
+                clearFlash();
+              },
+            },
+          });
+          // Auto-advance after the beat: the next problem in Ready, its timer NOT started (BR-6).
+          if (hasNext) {
+            window.clearTimeout(advanceTimer.current);
+            advanceTimer.current = window.setTimeout(
+              () => setIndex((i) => (i === from ? from + 1 : i)),
+              reducedMotion() ? 0 : ACCEPT_BEAT_MS,
+            );
+          }
+        })();
+      },
+      onVideo: () => {
+        void (async () => {
+          const v = cur();
+          if (!v?.problem.videoUrl) return;
+          await open(v.problem.videoUrl, 'the video');
+          if (v.assisted) return;
+          const e = await tracker.markHelp(v.problem.problemId);
+          showFlash({
+            text: 'Video opened · counted as help',
+            tone: 'acc',
+            icon: 'video',
+            action: {
+              label: 'Undo',
+              run: () => {
+                void tracker.undo(e.seq);
+                clearFlash();
+              },
+            },
+          });
+        })();
+      },
+      onOpenTitle: () => {
+        const v = cur();
+        if (v) void open(v.problem.url, v.problem.judge); // never changes timing (FR-18)
+      },
+      onPrev: () => void move((cur()?.index ?? 0) - 1),
+      onNext: () => void move((cur()?.index ?? 0) + 1),
+      onReset: () => void reset(),
+      onPhase: (p: SolvePhase) => {
+        const v = cur();
+        if (!v || !inAttempt(v) || v.solvePhase === p) return;
+        void tracker.setPhase(v.problem.problemId, p);
+      },
+      onMenu: (k: MenuKey) => {
+        void (async () => {
+          const v = cur();
+          if (!v) return;
+          const id = v.problem.problemId;
+          switch (k) {
+            case 'defer': {
+              await leaveWithFlash(v, v.index);
+              if (v.index < plan().length - 1) setIndex(v.index + 1);
+              break;
+            }
+            case 'assist':
+              if (v.assisted) await tracker.markIndependent(id);
+              else await tracker.markHelp(id);
+              break;
+            case 'resources':
+              // OPEN: how the sheet row's solution/editorial links are presented is not designed;
+              // neutral placeholder: open the first one.
+              if (v.problem.resources[0]) await open(v.problem.resources[0].url, 'the link');
+              break;
+            case 'copy':
+              if (v.problem.url) await platform.copyText(v.problem.url);
+              break;
+            case 'unaccept':
+              window.clearTimeout(advanceTimer.current);
+              await tracker.unaccept(id);
+              clearFlash();
+              break;
+            case 'reset':
+              await reset();
+              break;
+            case 'remove': {
+              // OPEN: OQ-8 ("Remove from today" semantics); G-10: removes the plan item only.
+              await tracker.removeFromToday(localDate(clock.now().wall), id);
+              setIndex((i) => Math.max(0, Math.min(i, plan().length - 1)));
+              break;
+            }
+          }
+        })();
+      },
+      onToggleMode: () => {
+        const v = cur();
+        if (!v || v.phase === 'accepted') return; // EC-17
+        const s = tracker.settings.session;
+        // Display only: recorded time never changes (BR-9).
+        void tracker.updateSettings('session', {
+          ...s,
+          clock: s.clock === 'countdown' ? 'stopwatch' : 'countdown',
+        });
+      },
+      onOpenVideo: (vd: LessonVideo) => void open(vd.url, 'the video'),
+      onMarkWatched: (vd: LessonVideo) => void tracker.setWatched(vd.id, true),
+    };
+  }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);
+
+  // Keys 1–4 pick the solving phase; ignored outside an attempt and in text fields / Selects (EC-20).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (
+        t instanceof HTMLElement &&
+        (t instanceof HTMLInputElement ||
+          t instanceof HTMLTextAreaElement ||
+          t.isContentEditable ||
+          t.closest('[role="listbox"],[role="combobox"]'))
+      )
+        return;
+      const ph = ({ '1': 'read', '2': 'think', '3': 'code', '4': 'debug' } as const)[
+        e.key as '1' | '2' | '3' | '4'
+      ];
+      if (ph) handlers.onPhase(ph);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handlers]);
+
+  return { view, flash, handlers };
+}

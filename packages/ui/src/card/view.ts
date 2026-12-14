@@ -1,0 +1,337 @@
+/**
+ * The Actions Card view model: everything the card renders for one moment, derived from the
+ * tracker state and the catalog (pure, no React). Mirrors the prototype's CardModel and
+ * clockInfo / timerStateOf (prototype/src/explore/parts.tsx), fed by real data.
+ */
+import {
+  DAILY_TARGET,
+  formatDuration,
+  SOLVE_PHASES,
+  isStarting,
+  localDate,
+  phaseMs,
+  runningMs,
+  sessionProgress,
+  targetFor,
+  type Catalog,
+  type LessonVideo,
+  type Placement,
+  type Problem,
+  type SolvePhase,
+  type Stamp,
+  type Tracker,
+} from '@dsa/core';
+
+export type CardPhase = 'untouched' | 'opening' | 'solving' | 'paused' | 'deferred' | 'accepted';
+export type TimerState = 'ready' | 'starting' | 'running' | 'paused' | 'overtime' | 'accepted';
+export type Tone = 'default' | 'muted' | 'attention' | 'ok';
+
+export interface CardProblem {
+  problemId: string;
+  name: string;
+  url: string | null;
+  judge: string;
+  level: string;
+  /** Family id as the sheet writes it ("math"); null for untagged ("no category"). */
+  topic: string | null;
+  cfRating: number | null;
+  difficulty: number | null;
+  kind: Placement['kind'];
+  videoUrl: string | null;
+  resources: Placement['resources'];
+}
+
+export interface CardView {
+  index: number;
+  problem: CardProblem;
+  phase: CardPhase;
+  /** Recorded running time of the current attempt. */
+  elapsedMs: number;
+  /** Countdown target in seconds; undefined in stopwatch mode (prototype `target`). */
+  target: number | undefined;
+  /** The target the attempt has (or would get at its start), for the Ready status line. */
+  targetSec: number | null;
+  targetFromSheet: boolean;
+  countdown: boolean;
+  assisted: boolean;
+  verdict: string | null;
+  /** Started attempts on this problem (the status says "attempt N" from the second one). */
+  attempts: number;
+  solvePhase: SolvePhase;
+  phaseSec: Record<SolvePhase, number>;
+  sessionMs: number;
+  sessionRunning: boolean;
+  position: { n: number; of: number };
+  canPrev: boolean;
+  canNext: boolean;
+  acceptedToday: number;
+  dailyTarget: number;
+  /** All "Watch –" videos the sheet puts right before this problem, and those still unwatched. */
+  watchFirst: readonly LessonVideo[];
+  pendingVideos: readonly LessonVideo[];
+}
+
+export function problemOf(catalog: Catalog, placement: Placement): CardProblem {
+  const p: Problem = catalog.problem(placement.problemId);
+  return {
+    problemId: p.id,
+    name: placement.name,
+    url: placement.url,
+    judge: p.judge,
+    level: placement.level,
+    topic: p.family === 'untagged' ? null : p.family,
+    cfRating: p.cfRating,
+    difficulty: p.difficulty,
+    kind: placement.kind,
+    videoUrl: placement.videoUrl,
+    resources: placement.resources,
+  };
+}
+
+/** Videos of the lesson group placed right before this placement (G-3). */
+export function watchFirstOf(catalog: Catalog, placement: Placement): readonly LessonVideo[] {
+  if (!placement.lessonGroupId) return [];
+  const g = catalog.lessonGroup(placement.lessonGroupId);
+  return g && g.beforeSeq === placement.seq && g.level === placement.level ? g.videos : [];
+}
+
+export function buildCardView(
+  tracker: Tracker,
+  catalog: Catalog,
+  now: Stamp,
+  index: number,
+): CardView | null {
+  const today = localDate(now.wall);
+  const plan = tracker.plan(today);
+  if (plan.length === 0) return null;
+  const i = Math.min(Math.max(0, index), plan.length - 1);
+  const item = plan[i]!;
+  const placement =
+    catalog.placements.find((p) => p.globalSeq === item.globalSeq) ??
+    catalog.problem(item.problemId).placements[0]!;
+  const problem = problemOf(catalog, placement);
+  const settings = tracker.settings;
+  const cur = tracker.attemptOf(item.problemId);
+  const state = cur?.state;
+  const countdown = settings.session.clock === 'countdown';
+
+  let phase: CardPhase = 'untouched';
+  if (state) {
+    switch (state.phase) {
+      case 'running':
+        phase = isStarting(state, now) ? 'opening' : 'solving';
+        break;
+      case 'paused':
+        phase = 'paused';
+        break;
+      case 'deferred':
+        phase = 'deferred';
+        break;
+      case 'accepted':
+        phase = 'accepted';
+        break;
+      default:
+        phase = 'untouched';
+    }
+  }
+  const prospective = targetFor(settings.session, catalog.pacing, problem.difficulty);
+  // BR-10: once started, the attempt's own frozen target; before that, what a start would freeze.
+  const frozen = cur && state && state.started ? cur.attempt : null;
+  const targetSec = frozen ? frozen.targetSec : prospective.targetSec;
+  const targetFromSheet = frozen ? frozen.targetSource === 'sheet' : prospective.source === 'sheet';
+  const elapsedMs = state ? runningMs(state, now) : 0;
+  const pms = state ? phaseMs(state, now) : null;
+  const phaseSec = Object.fromEntries(
+    SOLVE_PHASES.map((ph) => [ph, pms ? Math.floor(pms[ph] / 1000) : 0]),
+  ) as Record<SolvePhase, number>;
+  const rec = tracker.ledger.byProblem.get(item.problemId);
+  const attempts = rec ? rec.attempts.filter((a) => a.state.started).length : 0;
+  const watchFirst = watchFirstOf(catalog, placement);
+  const sp = sessionProgress(tracker.status, catalog.problems.keys(), today, 0, DAILY_TARGET);
+
+  return {
+    index: i,
+    problem,
+    phase,
+    elapsedMs,
+    target: countdown && targetSec != null ? targetSec : undefined,
+    targetSec,
+    targetFromSheet,
+    countdown,
+    assisted: state?.assisted ?? false,
+    verdict: phase === 'accepted' ? null : (state?.verdict ?? null),
+    attempts,
+    solvePhase: state?.solvePhase ?? 'read',
+    phaseSec,
+    sessionMs: tracker.sessionRunningMs(now),
+    sessionRunning: !!tracker.running(),
+    position: { n: i + 1, of: plan.length },
+    canPrev: i > 0,
+    canNext: i < plan.length - 1,
+    acceptedToday: sp.accepted,
+    dailyTarget: sp.target,
+    watchFirst,
+    pendingVideos: watchFirst.filter((v) => !tracker.watched(v.id)),
+  };
+}
+
+/** Ring state (prototype timerStateOf). */
+export function timerStateOf(v: CardView): TimerState {
+  const sec = Math.floor(v.elapsedMs / 1000);
+  switch (v.phase) {
+    case 'untouched':
+      return 'ready';
+    case 'opening':
+      return 'starting';
+    case 'solving':
+      return v.target && sec > v.target ? 'overtime' : 'running';
+    case 'paused':
+    case 'deferred':
+      return v.elapsedMs > 0 ? 'paused' : 'ready';
+    case 'accepted':
+      return 'accepted';
+  }
+}
+
+/**
+ * The big clock (prototype clockInfo): countdown shows time left, then the time past the target
+ * (no "+", FR-32); stopwatch and accepted show elapsed. `hundredths` count down inside the second
+ * while a countdown is still before its target, and up otherwise.
+ */
+export function clockInfo(v: CardView) {
+  const cd = v.target != null;
+  const targetMs = (v.target ?? 0) * 1000;
+  const over = cd && v.elapsedMs > targetMs;
+  const shownMs =
+    cd && v.phase !== 'accepted' ? (over ? v.elapsedMs - targetMs : targetMs - v.elapsedMs) : v.elapsedMs;
+  let tone: Tone = 'default';
+  let caption = cd ? 'left' : 'elapsed';
+  switch (v.phase) {
+    case 'untouched':
+      tone = 'muted';
+      caption = cd ? 'target' : 'stopwatch';
+      break;
+    case 'opening':
+      caption = 'starting…';
+      break;
+    case 'solving':
+      if (over) {
+        tone = 'attention';
+        caption = 'over target';
+      }
+      break;
+    case 'paused':
+      tone = over ? 'attention' : 'muted';
+      caption = 'paused';
+      break;
+    case 'deferred':
+      tone = 'muted';
+      caption = 'deferred';
+      break;
+    case 'accepted':
+      tone = 'ok';
+      caption = 'accepted';
+      break;
+  }
+  const ms = Math.max(0, shownMs);
+  return {
+    seconds: Math.floor(ms / 1000),
+    hundredths: Math.floor((ms % 1000) / 10),
+    tone,
+    caption,
+    countdown: cd,
+    over,
+  };
+}
+
+/** The phase circles show while an attempt is under way, also while paused (G-1, AC-12). */
+export const inAttempt = (v: CardView) =>
+  v.phase === 'opening' || v.phase === 'solving' || v.phase === 'paused';
+
+/** "Watch - Thinking - Concretely - Symbolically" → "Concretely, Symbolically" (prototype). */
+export function shortVideoTitle(t: string) {
+  const parts = t
+    .replace(/^Watch\s*-\s*/i, '')
+    .split(/\s*-\s*/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return (parts.length > 1 ? parts.slice(1) : parts).join(', ');
+}
+
+export function fullVideoTitle(t: string) {
+  return t
+    .replace(/^Watch\s*-\s*/i, '')
+    .replace(/\s*-\s*/g, ' – ')
+    .trim();
+}
+
+/**
+ * The tray tooltip, as the prototype's taskbar pill reads (Explore.tsx): "29:58 · Summation of Four",
+ * "1:05 over · …" past the target, "Paused · …", otherwise "N/3 today".
+ */
+export function trayTooltip(v: CardView | null): {
+  state: 'idle' | 'running' | 'paused' | 'overtime';
+  tooltip: string;
+} {
+  if (!v) return { state: 'idle', tooltip: 'DSA Tracker' };
+  const running = v.phase === 'solving' || v.phase === 'opening';
+  const sec = Math.floor(v.elapsedMs / 1000);
+  const over = v.target != null && sec > v.target;
+  if (running) {
+    const clock =
+      v.target != null
+        ? formatDuration(over ? sec - v.target : v.target - sec) + (over ? ' over' : '')
+        : formatDuration(sec);
+    return { state: over ? 'overtime' : 'running', tooltip: `${clock} · ${v.problem.name}` };
+  }
+  if (v.phase === 'paused') return { state: 'paused', tooltip: `Paused · ${v.problem.name}` };
+  return { state: 'idle', tooltip: `${v.acceptedToday}/${v.dailyTarget} today` };
+}
+
+export type MenuKey = 'defer' | 'assist' | 'resources' | 'copy' | 'unaccept' | 'reset' | 'remove';
+
+/** Problem-actions menu items that apply (FR-20, prototype MoreMenu). */
+export function menuItems(v: CardView) {
+  const active = v.phase !== 'untouched' && v.phase !== 'accepted';
+  const items: { k: MenuKey; icon: string; label: string; hint?: string; show: boolean; danger?: boolean }[] =
+    [
+      {
+        k: 'defer',
+        icon: 'defer',
+        label: 'Defer for later',
+        hint: 'Same as › on an open attempt',
+        show: active && v.phase !== 'deferred',
+      },
+      {
+        k: 'assist',
+        icon: 'hint',
+        label: v.assisted ? 'Mark as solved independently' : 'Mark as solved with help',
+        hint: 'Editorial, hint, friend…',
+        show: v.phase !== 'untouched',
+      },
+      {
+        k: 'resources',
+        icon: 'open',
+        label: 'Solutions & editorial links',
+        hint: 'From the sheet row',
+        show: v.problem.resources.length > 0,
+      },
+      { k: 'copy', icon: 'open', label: 'Copy problem link', show: !!v.problem.url },
+      {
+        k: 'unaccept',
+        icon: 'undo',
+        label: 'Mark as not accepted',
+        hint: 'Reopens the attempt, paused',
+        show: v.phase === 'accepted',
+      },
+      {
+        k: 'reset',
+        icon: 'reset',
+        label: 'Reset this attempt’s time',
+        show: v.elapsedMs > 0 && v.phase !== 'accepted',
+        danger: true,
+      },
+      { k: 'remove', icon: 'dismiss', label: 'Remove from today', hint: 'Stays in the sheet', show: true },
+    ];
+  return items.filter((i) => i.show);
+}

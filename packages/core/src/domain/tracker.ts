@@ -354,7 +354,14 @@ export class Tracker {
     this.changed();
   }
 
+  private changeCount = 0;
+  /** Increases on every change; a cheap snapshot key for UI subscriptions. */
+  get version(): number {
+    return this.changeCount;
+  }
+
   private changed() {
+    this.changeCount++;
     for (const fn of this.listeners) fn();
   }
 }
