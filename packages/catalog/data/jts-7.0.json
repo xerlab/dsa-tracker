@@ -20563,7 +20563,7 @@
    "difficulty": 0.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     0
    ]
@@ -20579,7 +20579,7 @@
    "difficulty": 0.6,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     1
    ]
@@ -20595,7 +20595,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     2
    ]
@@ -20611,7 +20611,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     3
    ]
@@ -20627,7 +20627,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     4
    ]
@@ -20643,7 +20643,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     5
    ]
@@ -20659,7 +20659,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     6
    ]
@@ -20675,7 +20675,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     7
    ]
@@ -20691,7 +20691,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     8
    ]
@@ -20707,7 +20707,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     9
    ]
@@ -20723,7 +20723,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     10
    ]
@@ -20739,7 +20739,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     11
    ]
@@ -20755,7 +20755,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     12
    ]
@@ -20771,7 +20771,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     13
    ]
@@ -20787,7 +20787,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     14
    ]
@@ -20803,7 +20803,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     15
    ]
@@ -20819,7 +20819,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     16
    ]
@@ -20835,7 +20835,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     17
    ]
@@ -20851,7 +20851,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     18
    ]
@@ -20867,7 +20867,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     19
    ]
@@ -20883,7 +20883,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     20
    ]
@@ -20899,7 +20899,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     21
    ]
@@ -20915,7 +20915,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     22
    ]
@@ -20931,7 +20931,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     23
    ]
@@ -20947,7 +20947,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     24
    ]
@@ -20963,7 +20963,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     25
    ]
@@ -20979,7 +20979,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     26
    ]
@@ -20995,7 +20995,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     27
    ]
@@ -21011,7 +21011,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     28
    ]
@@ -21134,7 +21134,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     35
    ]
@@ -21150,7 +21150,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     36
    ]
@@ -21166,7 +21166,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     37
    ]
@@ -21182,7 +21182,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     38
    ]
@@ -21198,7 +21198,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     39
    ]
@@ -21214,7 +21214,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     40
    ]
@@ -21230,7 +21230,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     41
    ]
@@ -21246,7 +21246,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     42
    ]
@@ -21318,7 +21318,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     46
    ]
@@ -21372,7 +21372,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     49
    ]
@@ -21388,7 +21388,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     50
    ]
@@ -21404,7 +21404,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     51
    ]
@@ -21420,7 +21420,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     52
    ]
@@ -21436,7 +21436,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     53
    ]
@@ -21452,7 +21452,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     54
    ]
@@ -21468,7 +21468,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     55
    ]
@@ -21487,7 +21487,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     56
    ]
@@ -21503,7 +21503,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     57
    ]
@@ -21519,7 +21519,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     58
    ]
@@ -21535,7 +21535,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     59
    ]
@@ -21551,7 +21551,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     60
    ]
@@ -21567,7 +21567,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     61
    ]
@@ -21583,7 +21583,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     62
    ]
@@ -21599,7 +21599,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     63
    ]
@@ -21647,7 +21647,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     66
    ]
@@ -21665,7 +21665,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     67
    ]
@@ -21699,7 +21699,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     69
    ]
@@ -21715,7 +21715,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     70
    ]
@@ -21731,7 +21731,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     71
    ]
@@ -21747,7 +21747,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     72
    ]
@@ -21763,7 +21763,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     73
    ]
@@ -21779,7 +21779,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     74
    ]
@@ -21795,7 +21795,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     75
    ]
@@ -21811,7 +21811,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     76
    ]
@@ -21827,7 +21827,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     77
    ]
@@ -21843,7 +21843,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     78
    ]
@@ -21859,7 +21859,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     79
    ]
@@ -21875,7 +21875,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     80
    ]
@@ -21891,7 +21891,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     81
    ]
@@ -21911,7 +21911,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     82
    ]
@@ -21929,7 +21929,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     83
    ]
@@ -21961,7 +21961,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     85
    ]
@@ -21977,7 +21977,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     86
    ]
@@ -22009,7 +22009,7 @@
    "difficulty": 1,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     88
    ]
@@ -22025,7 +22025,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     89
    ]
@@ -22041,7 +22041,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     90
    ]
@@ -22057,7 +22057,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     91
    ]
@@ -22073,7 +22073,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     92
    ]
@@ -22089,7 +22089,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     93
    ]
@@ -22105,7 +22105,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     94
    ]
@@ -22121,7 +22121,7 @@
    "difficulty": 1.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     95
    ]
@@ -22137,7 +22137,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     96
    ]
@@ -22153,7 +22153,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     97
    ]
@@ -22169,7 +22169,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     98
    ]
@@ -22185,7 +22185,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     99
    ]
@@ -22201,7 +22201,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     100
    ]
@@ -22217,7 +22217,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     101
    ]
@@ -22233,7 +22233,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     102
    ]
@@ -22249,7 +22249,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     103
    ]
@@ -22265,7 +22265,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     104
    ]
@@ -22281,7 +22281,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     105
    ]
@@ -22297,7 +22297,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     106
    ]
@@ -22313,7 +22313,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     107
    ]
@@ -22329,7 +22329,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     108
    ]
@@ -22345,7 +22345,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     109
    ]
@@ -22361,7 +22361,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     110
    ]
@@ -22377,7 +22377,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     111
    ]
@@ -22393,7 +22393,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     112
    ]
@@ -22409,7 +22409,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     113
    ]
@@ -22425,7 +22425,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     114
    ]
@@ -22441,7 +22441,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     115
    ]
@@ -22457,7 +22457,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     116
    ]
@@ -22473,7 +22473,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     117
    ]
@@ -22489,7 +22489,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     118
    ]
@@ -22505,7 +22505,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     119
    ]
@@ -22521,7 +22521,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     120
    ]
@@ -22537,7 +22537,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     121
    ]
@@ -22553,7 +22553,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     122
    ]
@@ -22569,7 +22569,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     123
    ]
@@ -22585,7 +22585,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     124
    ]
@@ -22601,7 +22601,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     125
    ]
@@ -22617,7 +22617,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     126
    ]
@@ -22633,7 +22633,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     127
    ]
@@ -22649,7 +22649,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     128
    ]
@@ -22665,7 +22665,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     129
    ]
@@ -22681,7 +22681,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     130
    ]
@@ -22697,7 +22697,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     131
    ]
@@ -22713,7 +22713,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     132
    ]
@@ -22729,7 +22729,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     133
    ]
@@ -22745,7 +22745,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     134
    ]
@@ -22761,7 +22761,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     135
    ]
@@ -22777,7 +22777,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     136
    ]
@@ -22793,7 +22793,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     137
    ]
@@ -22809,7 +22809,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     138
    ]
@@ -22825,7 +22825,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     139
    ]
@@ -22841,7 +22841,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     140
    ]
@@ -22857,7 +22857,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     141
    ]
@@ -22873,7 +22873,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     142
    ]
@@ -22889,7 +22889,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     143
    ]
@@ -22905,7 +22905,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     144
    ]
@@ -22921,7 +22921,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     145
    ]
@@ -22937,7 +22937,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     146
    ]
@@ -22953,7 +22953,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     147
    ]
@@ -22969,7 +22969,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     148
    ]
@@ -22985,7 +22985,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     149
    ]
@@ -23001,7 +23001,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     150
    ]
@@ -23017,7 +23017,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     151
    ]
@@ -23033,7 +23033,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     152
    ]
@@ -23049,7 +23049,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     153
    ]
@@ -23065,7 +23065,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     154
    ]
@@ -23081,7 +23081,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     155
    ]
@@ -23097,7 +23097,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     156
    ]
@@ -23113,7 +23113,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     157
    ]
@@ -23129,7 +23129,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     158
    ]
@@ -23145,7 +23145,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     159
    ]
@@ -23161,7 +23161,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     160
    ]
@@ -23177,7 +23177,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     161
    ]
@@ -23193,7 +23193,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     162
    ]
@@ -23209,7 +23209,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     163
    ]
@@ -23225,7 +23225,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     164
    ]
@@ -23241,7 +23241,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     165
    ]
@@ -23257,7 +23257,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     166
    ]
@@ -23273,7 +23273,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     167
    ]
@@ -23289,7 +23289,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     168
    ]
@@ -23305,7 +23305,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     169
    ]
@@ -23321,7 +23321,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     170
    ]
@@ -23337,7 +23337,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     171
    ]
@@ -23353,7 +23353,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     172
    ]
@@ -23369,7 +23369,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     173
    ]
@@ -23385,7 +23385,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     174
    ]
@@ -23401,7 +23401,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     175
    ]
@@ -23417,7 +23417,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     176
    ]
@@ -23433,7 +23433,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 800,
    "placements": [
     177
    ]
@@ -23449,7 +23449,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     178
    ]
@@ -23465,7 +23465,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     179
    ]
@@ -23481,7 +23481,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     180
    ]
@@ -23497,7 +23497,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     181
    ]
@@ -23513,7 +23513,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     182
    ]
@@ -23529,7 +23529,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     183
    ]
@@ -23545,7 +23545,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     184
    ]
@@ -23561,7 +23561,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     185
    ]
@@ -23577,7 +23577,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     186
    ]
@@ -23593,7 +23593,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     187
    ]
@@ -23609,7 +23609,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     188
    ]
@@ -23625,7 +23625,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     189
    ]
@@ -23641,7 +23641,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     190
    ]
@@ -23657,7 +23657,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     191
    ]
@@ -23673,7 +23673,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     192
    ]
@@ -23689,7 +23689,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     193
    ]
@@ -23705,7 +23705,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     194
    ]
@@ -23721,7 +23721,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     195
    ]
@@ -23737,7 +23737,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     196
    ]
@@ -23753,7 +23753,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     197
    ]
@@ -23769,7 +23769,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     198
    ]
@@ -23785,7 +23785,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     199
    ]
@@ -23801,7 +23801,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     200
    ]
@@ -23817,7 +23817,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     201
    ]
@@ -23833,7 +23833,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     202
    ]
@@ -23849,7 +23849,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     203
    ]
@@ -23865,7 +23865,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     204
    ]
@@ -23881,7 +23881,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     205
    ]
@@ -23897,7 +23897,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     206
    ]
@@ -23913,7 +23913,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     207
    ]
@@ -23931,7 +23931,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     208
    ]
@@ -23947,7 +23947,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     209
    ]
@@ -23963,7 +23963,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     210
    ]
@@ -23979,7 +23979,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     211
    ]
@@ -23995,7 +23995,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     212
    ]
@@ -24011,7 +24011,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 900,
    "placements": [
     213
    ]
@@ -24136,7 +24136,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     220
    ]
@@ -24154,7 +24154,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     221
    ]
@@ -24172,7 +24172,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     222
    ]
@@ -24190,7 +24190,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     223
    ]
@@ -24206,7 +24206,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     224
    ]
@@ -24224,7 +24224,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     225
    ]
@@ -24240,7 +24240,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     226
    ]
@@ -24258,7 +24258,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     227
    ]
@@ -24274,7 +24274,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     228
    ]
@@ -24290,7 +24290,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     229
    ]
@@ -24363,7 +24363,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     233
    ]
@@ -24433,7 +24433,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     237
    ]
@@ -24452,7 +24452,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     238
    ]
@@ -24468,7 +24468,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     239
    ]
@@ -24484,7 +24484,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     240
    ]
@@ -24500,7 +24500,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     241
    ]
@@ -24516,7 +24516,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     242
    ]
@@ -24532,7 +24532,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     243
    ]
@@ -24548,7 +24548,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     244
    ]
@@ -24564,7 +24564,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     245
    ]
@@ -24598,7 +24598,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     247
    ]
@@ -24614,7 +24614,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     248
    ]
@@ -24684,7 +24684,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     252
    ]
@@ -24700,7 +24700,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     253
    ]
@@ -24716,7 +24716,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     254
    ]
@@ -24732,7 +24732,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     255
    ]
@@ -24748,7 +24748,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     256
    ]
@@ -24766,7 +24766,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     257
    ]
@@ -24784,7 +24784,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 95.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     258
    ]
@@ -24800,7 +24800,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     259
    ]
@@ -24816,7 +24816,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     260
    ]
@@ -24832,7 +24832,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     261
    ]
@@ -24884,7 +24884,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     264
    ]
@@ -24900,7 +24900,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     265
    ]
@@ -24916,7 +24916,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     266
    ]
@@ -24932,7 +24932,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     267
    ]
@@ -24948,7 +24948,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     268
    ]
@@ -24964,7 +24964,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     269
    ]
@@ -24980,7 +24980,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     270
    ]
@@ -24996,7 +24996,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     271
    ]
@@ -25028,7 +25028,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     273
    ]
@@ -25172,7 +25172,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     281
    ]
@@ -25188,7 +25188,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     282
    ]
@@ -25204,7 +25204,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     283
    ]
@@ -25236,7 +25236,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     285
    ]
@@ -25252,7 +25252,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     286
    ]
@@ -25268,7 +25268,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     287
    ]
@@ -25284,7 +25284,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     288
    ]
@@ -25300,7 +25300,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     289
    ]
@@ -25316,7 +25316,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     290
    ]
@@ -25332,7 +25332,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     291
    ]
@@ -25348,7 +25348,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     292
    ]
@@ -25366,7 +25366,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     293
    ]
@@ -25382,7 +25382,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     294
    ]
@@ -25400,7 +25400,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     295
    ]
@@ -25416,7 +25416,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     296
    ]
@@ -25432,7 +25432,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     297
    ]
@@ -25448,7 +25448,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     298
    ]
@@ -25464,7 +25464,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     299
    ]
@@ -25482,7 +25482,7 @@
    "difficulty": 3.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     300
    ]
@@ -25500,7 +25500,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     301
    ]
@@ -25587,7 +25587,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     306
    ]
@@ -25603,7 +25603,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     307
    ]
@@ -25619,7 +25619,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     308
    ]
@@ -25635,7 +25635,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     309
    ]
@@ -25651,7 +25651,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     310
    ]
@@ -25667,7 +25667,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     311
    ]
@@ -25683,7 +25683,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     312
    ]
@@ -25699,7 +25699,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     313
    ]
@@ -25715,7 +25715,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     314
    ]
@@ -25731,7 +25731,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     315
    ]
@@ -25747,7 +25747,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     316
    ]
@@ -25763,7 +25763,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     317
    ]
@@ -25779,7 +25779,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     318
    ]
@@ -25795,7 +25795,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     319
    ]
@@ -25811,7 +25811,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     320
    ]
@@ -25827,7 +25827,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     321
    ]
@@ -25843,7 +25843,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     322
    ]
@@ -25859,7 +25859,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     323
    ]
@@ -25875,7 +25875,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     324
    ]
@@ -25891,7 +25891,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     325
    ]
@@ -25907,7 +25907,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     326
    ]
@@ -25923,7 +25923,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     327
    ]
@@ -25939,7 +25939,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     328
    ]
@@ -25955,7 +25955,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     329
    ]
@@ -25971,7 +25971,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     330
    ]
@@ -25987,7 +25987,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     331
    ]
@@ -26003,7 +26003,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     332
    ]
@@ -26019,7 +26019,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     333
    ]
@@ -26035,7 +26035,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     334
    ]
@@ -26051,7 +26051,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     335
    ]
@@ -26067,7 +26067,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     336
    ]
@@ -26083,7 +26083,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     337
    ]
@@ -26099,7 +26099,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     338
    ]
@@ -26115,7 +26115,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     339
    ]
@@ -26131,7 +26131,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     340
    ]
@@ -26147,7 +26147,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     341
    ]
@@ -26163,7 +26163,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     342
    ]
@@ -26179,7 +26179,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     343
    ]
@@ -26195,7 +26195,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     344
    ]
@@ -26211,7 +26211,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1000,
    "placements": [
     345
    ]
@@ -26227,7 +26227,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     346
    ]
@@ -26243,7 +26243,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     347
    ]
@@ -26259,7 +26259,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     348
    ]
@@ -26275,7 +26275,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     349
    ]
@@ -26291,7 +26291,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     350
    ]
@@ -26307,7 +26307,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     351
    ]
@@ -26323,7 +26323,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     352
    ]
@@ -26339,7 +26339,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     353
    ]
@@ -26355,7 +26355,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     354
    ]
@@ -26371,7 +26371,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     355
    ]
@@ -26387,7 +26387,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     356
    ]
@@ -26419,7 +26419,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     358
    ]
@@ -26435,7 +26435,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     359
    ]
@@ -26451,7 +26451,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     360
    ]
@@ -26467,7 +26467,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     361
    ]
@@ -26483,7 +26483,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     362
    ]
@@ -26499,7 +26499,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     363
    ]
@@ -26515,7 +26515,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     364
    ]
@@ -26531,7 +26531,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1100,
    "placements": [
     365
    ]
@@ -26547,7 +26547,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     366
    ]
@@ -26563,7 +26563,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     367
    ]
@@ -26579,7 +26579,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     368
    ]
@@ -26595,7 +26595,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     369
    ]
@@ -26611,7 +26611,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     370
    ]
@@ -26627,7 +26627,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     371
    ]
@@ -26643,7 +26643,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     372
    ]
@@ -26659,7 +26659,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     373
    ]
@@ -26675,7 +26675,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     374
    ]
@@ -26691,7 +26691,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     375
    ]
@@ -26707,7 +26707,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     376
    ]
@@ -26723,7 +26723,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     377
    ]
@@ -26739,7 +26739,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     378
    ]
@@ -26755,7 +26755,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     379
    ]
@@ -26771,7 +26771,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     380
    ]
@@ -26787,7 +26787,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     381
    ]
@@ -26805,7 +26805,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     382
    ]
@@ -26841,7 +26841,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     384
    ]
@@ -26877,7 +26877,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 94.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     386
    ]
@@ -26893,7 +26893,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     387
    ]
@@ -26968,7 +26968,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 101.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     391,
     553
@@ -27065,7 +27065,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     396
    ]
@@ -27081,7 +27081,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     397
    ]
@@ -27117,7 +27117,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     399
    ]
@@ -27151,7 +27151,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     401
    ]
@@ -27167,7 +27167,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     402
    ]
@@ -27347,7 +27347,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     412
    ]
@@ -27399,7 +27399,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     415
    ]
@@ -27417,7 +27417,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     416
    ]
@@ -27451,7 +27451,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     418
    ]
@@ -27555,7 +27555,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     424
    ]
@@ -27574,7 +27574,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     425
    ]
@@ -27626,7 +27626,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     428
    ]
@@ -27645,7 +27645,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 105.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     429
    ]
@@ -27661,7 +27661,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     430
    ]
@@ -27677,7 +27677,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     431
    ]
@@ -27857,7 +27857,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     441
    ]
@@ -27873,7 +27873,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     442
    ]
@@ -27891,7 +27891,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 41.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     443
    ]
@@ -27909,7 +27909,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     444
    ]
@@ -28099,7 +28099,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     455
    ]
@@ -28117,7 +28117,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     456
    ]
@@ -28135,7 +28135,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     457
    ]
@@ -28151,7 +28151,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     458
    ]
@@ -28189,7 +28189,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     460
    ]
@@ -28207,7 +28207,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     461
    ]
@@ -28223,7 +28223,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     462
    ]
@@ -28370,7 +28370,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     470
    ]
@@ -28404,7 +28404,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     472
    ]
@@ -28422,7 +28422,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     473
    ]
@@ -28441,7 +28441,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 47.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     474
    ]
@@ -28459,7 +28459,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     475
    ]
@@ -28477,7 +28477,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     476
    ]
@@ -28493,7 +28493,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     477
    ]
@@ -28511,7 +28511,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     478
    ]
@@ -28527,7 +28527,7 @@
    "difficulty": 3.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     479
    ]
@@ -28601,7 +28601,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     483
    ]
@@ -28805,7 +28805,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     495
    ]
@@ -28839,7 +28839,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     497
    ]
@@ -28919,7 +28919,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     502
    ]
@@ -28983,7 +28983,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     506
    ]
@@ -28999,7 +28999,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     507
    ]
@@ -29053,7 +29053,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     510
    ]
@@ -29069,7 +29069,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     511
    ]
@@ -29085,7 +29085,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     512
    ]
@@ -29133,7 +29133,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     515
    ]
@@ -29165,7 +29165,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     517
    ]
@@ -29181,7 +29181,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     518
    ]
@@ -29233,7 +29233,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     521
    ]
@@ -29299,7 +29299,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     525
    ]
@@ -29331,7 +29331,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     527
    ]
@@ -29347,7 +29347,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     528
    ]
@@ -29395,7 +29395,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     531
    ]
@@ -29411,7 +29411,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     532
    ]
@@ -29427,7 +29427,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     533
    ]
@@ -29443,7 +29443,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     534
    ]
@@ -29480,7 +29480,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 9.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     536
    ]
@@ -29499,7 +29499,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 9.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     537
    ]
@@ -29533,7 +29533,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     539
    ]
@@ -29565,7 +29565,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     541
    ]
@@ -29581,7 +29581,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     542
    ]
@@ -29597,7 +29597,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     543
    ]
@@ -29746,7 +29746,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     551
    ]
@@ -29783,7 +29783,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 114.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     554
    ]
@@ -29802,7 +29802,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     555
    ]
@@ -29820,7 +29820,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     556
    ]
@@ -29857,7 +29857,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     558
    ]
@@ -29893,7 +29893,7 @@
    "difficulty": 3.5,
    "quality": null,
    "catCode": 41.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     560
    ]
@@ -29909,7 +29909,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     561
    ]
@@ -29927,7 +29927,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     562
    ]
@@ -29945,7 +29945,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     563
    ]
@@ -29963,7 +29963,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     564
    ]
@@ -29981,7 +29981,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     565
    ]
@@ -30125,7 +30125,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     573
    ]
@@ -30161,7 +30161,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     575
    ]
@@ -30179,7 +30179,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     576
    ]
@@ -30232,7 +30232,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     579
    ]
@@ -30269,7 +30269,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     581
    ]
@@ -30285,7 +30285,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     582
    ]
@@ -30301,7 +30301,7 @@
    "difficulty": 2.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     583
    ]
@@ -30461,7 +30461,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     592
    ]
@@ -30516,7 +30516,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     595
    ]
@@ -30584,7 +30584,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     599
    ]
@@ -30600,7 +30600,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     600
    ]
@@ -30618,7 +30618,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 118.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     601
    ]
@@ -30636,7 +30636,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     602
    ]
@@ -30673,7 +30673,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     604
    ]
@@ -30689,7 +30689,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     605
    ]
@@ -30798,7 +30798,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 47.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     611
    ]
@@ -30836,7 +30836,7 @@
    "difficulty": 3.5,
    "quality": null,
    "catCode": 18.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     613
    ]
@@ -30854,7 +30854,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 18.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     614
    ]
@@ -30980,7 +30980,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 138.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     621
    ]
@@ -30996,7 +30996,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     622
    ]
@@ -31014,7 +31014,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     623
    ]
@@ -31052,7 +31052,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 22.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     625
    ]
@@ -31068,7 +31068,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     626
    ]
@@ -31084,7 +31084,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     627
    ]
@@ -31282,7 +31282,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     638
    ]
@@ -31298,7 +31298,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     639
    ]
@@ -31316,7 +31316,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     640
    ]
@@ -31336,7 +31336,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 109.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     641
    ]
@@ -31352,7 +31352,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     642
    ]
@@ -31368,7 +31368,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     643
    ]
@@ -31384,7 +31384,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     644
    ]
@@ -31458,7 +31458,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     648
    ]
@@ -31476,7 +31476,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     649
    ]
@@ -31496,7 +31496,7 @@
    "difficulty": 3.5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     650
    ]
@@ -31515,7 +31515,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 99.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     651
    ]
@@ -31531,7 +31531,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     652
    ]
@@ -31547,7 +31547,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     653
    ]
@@ -31563,7 +31563,7 @@
    "difficulty": 2,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1200,
    "placements": [
     654
    ]
@@ -31676,7 +31676,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 2500,
    "placements": [
     660
    ]
@@ -31694,7 +31694,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     661
    ]
@@ -31751,7 +31751,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 114.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     664
    ]
@@ -31849,7 +31849,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 49.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     669
    ]
@@ -31865,7 +31865,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     670
    ]
@@ -31929,7 +31929,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     674
    ]
@@ -31977,7 +31977,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     677
    ]
@@ -32009,7 +32009,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     679
    ]
@@ -32127,7 +32127,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     686
    ]
@@ -32159,7 +32159,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     688
    ]
@@ -32175,7 +32175,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     689
    ]
@@ -32191,7 +32191,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     690
    ]
@@ -32207,7 +32207,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     691
    ]
@@ -32255,7 +32255,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     694
    ]
@@ -32287,7 +32287,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     696
    ]
@@ -32319,7 +32319,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     698
    ]
@@ -32351,7 +32351,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     701
    ]
@@ -32383,7 +32383,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1300,
    "placements": [
     703
    ]
@@ -32399,7 +32399,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     704
    ]
@@ -32415,7 +32415,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     705
    ]
@@ -32447,7 +32447,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     707
    ]
@@ -32463,7 +32463,7 @@
    "difficulty": null,
    "quality": null,
    "catCode": null,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     708
    ]
@@ -32482,7 +32482,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     709,
     932
@@ -32499,7 +32499,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     710
    ]
@@ -32515,7 +32515,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     711
    ]
@@ -32533,7 +32533,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 18.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     712
    ]
@@ -32552,7 +32552,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 68.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     713
    ]
@@ -32570,7 +32570,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     714
    ]
@@ -32588,7 +32588,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 23.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     715
    ]
@@ -32607,7 +32607,7 @@
    "difficulty": 4.25,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     716
    ]
@@ -32625,7 +32625,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     717
    ]
@@ -32643,7 +32643,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 9.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     718
    ]
@@ -32659,7 +32659,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     719
    ]
@@ -32678,7 +32678,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     720
    ]
@@ -32715,7 +32715,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     722
    ]
@@ -32734,7 +32734,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     723
    ]
@@ -32753,7 +32753,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     724
    ]
@@ -32787,7 +32787,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     726
    ]
@@ -32805,7 +32805,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     727
    ]
@@ -32841,7 +32841,7 @@
    "difficulty": 5.75,
    "quality": null,
    "catCode": 101.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     729
    ]
@@ -32962,7 +32962,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 125.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     736
    ]
@@ -33014,7 +33014,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 122.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     739
    ]
@@ -33067,7 +33067,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 125.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     742
    ]
@@ -33161,7 +33161,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 118.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     749
    ]
@@ -33177,7 +33177,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 125.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     750
    ]
@@ -33195,7 +33195,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 38.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     751
    ]
@@ -33213,7 +33213,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 125.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     752
    ]
@@ -33268,7 +33268,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     755
    ]
@@ -33286,7 +33286,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     756
    ]
@@ -33304,7 +33304,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     757
    ]
@@ -33427,7 +33427,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     764
    ]
@@ -33445,7 +33445,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     765
    ]
@@ -33477,7 +33477,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 138.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     767
    ]
@@ -33509,7 +33509,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 138.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     769
    ]
@@ -33651,7 +33651,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 76.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     777
    ]
@@ -33763,7 +33763,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 65.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     783
    ]
@@ -33782,7 +33782,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 38.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     784
    ]
@@ -33801,7 +33801,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 48.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     785
    ]
@@ -33837,7 +33837,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     787
    ]
@@ -33857,7 +33857,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     788
    ]
@@ -33908,7 +33908,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     791
    ]
@@ -34178,7 +34178,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 2400,
    "placements": [
     806
    ]
@@ -34269,7 +34269,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     811
    ]
@@ -34322,7 +34322,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     814
    ]
@@ -34376,7 +34376,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 13.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     817
    ]
@@ -34432,7 +34432,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 29.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     820
    ]
@@ -34490,7 +34490,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 63.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     823,
     931
@@ -34549,7 +34549,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     826
    ]
@@ -34567,7 +34567,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     827
    ]
@@ -34585,7 +34585,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     828
    ]
@@ -34622,7 +34622,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 38.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     830
    ]
@@ -34640,7 +34640,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     831
    ]
@@ -34658,7 +34658,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     832
    ]
@@ -34770,7 +34770,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 135.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     838
    ]
@@ -34826,7 +34826,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 2.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     841
    ]
@@ -34956,7 +34956,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     848
    ]
@@ -34976,7 +34976,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     849
    ]
@@ -35012,7 +35012,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     851
    ]
@@ -35067,7 +35067,7 @@
    "difficulty": 5.75,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2300,
    "placements": [
     854
    ]
@@ -35104,7 +35104,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     856
    ]
@@ -35122,7 +35122,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     857
    ]
@@ -35213,7 +35213,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 130.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     862
    ]
@@ -35231,7 +35231,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 130.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     863
    ]
@@ -35285,7 +35285,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 29.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     866
    ]
@@ -35305,7 +35305,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 114.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     867
    ]
@@ -35383,7 +35383,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 135.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     871
    ]
@@ -35513,7 +35513,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     878
    ]
@@ -35550,7 +35550,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     880
    ]
@@ -35569,7 +35569,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     881
    ]
@@ -35588,7 +35588,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     882
    ]
@@ -35625,7 +35625,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     884
    ]
@@ -35719,7 +35719,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 23.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     889
    ]
@@ -35737,7 +35737,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 130.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     890
    ]
@@ -35846,7 +35846,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 114.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     896
    ]
@@ -35882,7 +35882,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 22.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     898
    ]
@@ -35917,7 +35917,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 36.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     900
    ]
@@ -35954,7 +35954,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     902
    ]
@@ -35972,7 +35972,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     903
    ]
@@ -36010,7 +36010,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     905
    ]
@@ -36045,7 +36045,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 138.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     907
    ]
@@ -36063,7 +36063,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     908
    ]
@@ -36082,7 +36082,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     909
    ]
@@ -36207,7 +36207,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 122.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     916
    ]
@@ -36302,7 +36302,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 113.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     921
    ]
@@ -36395,7 +36395,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 13.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     926,
     1095
@@ -36451,7 +36451,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 45.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     929
    ]
@@ -36504,7 +36504,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     934
    ]
@@ -36522,7 +36522,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 89.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     935
    ]
@@ -36556,7 +36556,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     937
    ]
@@ -36645,7 +36645,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 29.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     942
    ]
@@ -36700,7 +36700,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 38.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     945
    ]
@@ -36737,7 +36737,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 135.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     947
    ]
@@ -36757,7 +36757,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 46.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     948
    ]
@@ -36791,7 +36791,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1700,
    "placements": [
     950
    ]
@@ -36810,7 +36810,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     951
    ]
@@ -36828,7 +36828,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     952
    ]
@@ -36919,7 +36919,7 @@
    "difficulty": 3,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1400,
    "placements": [
     957
    ]
@@ -37259,7 +37259,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 29.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     975
    ]
@@ -37825,7 +37825,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 77.0,
-   "cfRating": null,
+   "cfRating": 2400,
    "placements": [
     1005
    ]
@@ -37844,7 +37844,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1006
    ]
@@ -37940,7 +37940,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1012
    ]
@@ -37962,7 +37962,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 113.0,
-   "cfRating": null,
+   "cfRating": 2400,
    "placements": [
     1013
    ]
@@ -37980,7 +37980,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 65.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1014
    ]
@@ -38000,7 +38000,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 99.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1015
    ]
@@ -38019,7 +38019,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1016
    ]
@@ -38058,7 +38058,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 2400,
    "placements": [
     1018
    ]
@@ -38116,7 +38116,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 63.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1021
    ]
@@ -38168,7 +38168,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1024
    ]
@@ -38187,7 +38187,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 22.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1025
    ]
@@ -38206,7 +38206,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     1026
    ]
@@ -38224,7 +38224,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1027
    ]
@@ -38243,7 +38243,7 @@
    "difficulty": 5.25,
    "quality": null,
    "catCode": 47.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     1028
    ]
@@ -38259,7 +38259,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     1029
    ]
@@ -38277,7 +38277,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 1.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     1030
    ]
@@ -38587,7 +38587,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 57.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1048
    ]
@@ -38665,7 +38665,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 37.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1052
    ]
@@ -38684,7 +38684,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1053
    ]
@@ -38721,7 +38721,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1055
    ]
@@ -38742,7 +38742,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1500,
    "placements": [
     1056
    ]
@@ -38758,7 +38758,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1057
    ]
@@ -38795,7 +38795,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 5.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1059
    ]
@@ -38811,7 +38811,7 @@
    "difficulty": 4,
    "quality": null,
    "catCode": 86.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1060
    ]
@@ -39013,7 +39013,7 @@
    "difficulty": 5.75,
    "quality": null,
    "catCode": 65.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1071
    ]
@@ -39067,7 +39067,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 65.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1074
    ]
@@ -39123,7 +39123,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 138.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1077
    ]
@@ -39197,7 +39197,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1081
    ]
@@ -39306,7 +39306,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1087
    ]
@@ -39322,7 +39322,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 6.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1088
    ]
@@ -39357,7 +39357,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 60.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1090
    ]
@@ -39411,7 +39411,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1093
    ]
@@ -39694,7 +39694,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 122.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1109
    ]
@@ -39770,7 +39770,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     1114
    ]
@@ -39916,7 +39916,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 118.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1122
    ]
@@ -39932,7 +39932,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 87.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1123
    ]
@@ -39951,7 +39951,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1124
    ]
@@ -39987,7 +39987,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 55.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1126
    ]
@@ -40021,7 +40021,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 1600,
    "placements": [
     1128
    ]
@@ -40040,7 +40040,7 @@
    "difficulty": 4.5,
    "quality": null,
    "catCode": 123.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1129
    ]
@@ -40262,7 +40262,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 130.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1141
    ]
@@ -40320,7 +40320,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 114.0,
-   "cfRating": null,
+   "cfRating": 2200,
    "placements": [
     1144
    ]
@@ -40357,7 +40357,7 @@
    "difficulty": 6.25,
    "quality": null,
    "catCode": 113.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1146
    ]
@@ -40375,7 +40375,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 135.0,
-   "cfRating": null,
+   "cfRating": 1900,
    "placements": [
     1147
    ]
@@ -40428,7 +40428,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 63.0,
-   "cfRating": null,
+   "cfRating": 2700,
    "placements": [
     1150
    ]
@@ -40447,7 +40447,7 @@
    "difficulty": 5,
    "quality": null,
    "catCode": 84.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1151
    ]
@@ -40505,7 +40505,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 95.0,
-   "cfRating": null,
+   "cfRating": 2000,
    "placements": [
     1154
    ]
@@ -40524,7 +40524,7 @@
    "difficulty": 5.5,
    "quality": null,
    "catCode": 113.0,
-   "cfRating": null,
+   "cfRating": 1800,
    "placements": [
     1155
    ]
@@ -40542,7 +40542,7 @@
    "difficulty": 6,
    "quality": null,
    "catCode": 10.0,
-   "cfRating": null,
+   "cfRating": 2100,
    "placements": [
     1156
    ]
