@@ -29,6 +29,20 @@ describe('time helpers', () => {
     expect(long.reduce((a, p) => a + p.ms, 0)).toBe(26 * 3_600_000);
   });
 
+  it('keeps the total across a DST shift and splits days by the recorded offset (EC-6)', () => {
+    // A spring-forward at local midnight (+02:00 → +03:00): the wall clock jumps an hour, the
+    // monotonic duration does not, and the day boundary is midnight in the offset recorded at start.
+    const spring = splitByDay('2026-04-30T23:50:00+02:00', 30 * 60_000);
+    expect(spring).toEqual([
+      { date: '2026-04-30', ms: 10 * 60_000 },
+      { date: '2026-05-01', ms: 20 * 60_000 },
+    ]);
+    // A fall-back (+03:00 → +02:00) repeats an hour of wall time; nothing is counted twice.
+    const fall = splitByDay('2026-10-29T23:30:00+03:00', 90 * 60_000);
+    expect(fall.reduce((a, p) => a + p.ms, 0)).toBe(90 * 60_000);
+    expect(fall.map((p) => p.date)).toEqual(['2026-10-29', '2026-10-30']);
+  });
+
   it('does date arithmetic with Saturday-first weeks (BR-14)', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
