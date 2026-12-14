@@ -130,6 +130,9 @@ function Card({
               })
             }
             // The upper area (Problems + History) and its chevron arrive in Phase 6.
+            // OPEN: OQ-7 — Blind mode (FR-25, G-15) stays behind the card's `blind` prop until its entry
+            // point is approved; nothing in the app turns it on.
+            blind={false}
           />
         ) : (
           // OPEN: an empty plan (every problem in the sheet done) has no designed state.
