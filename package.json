@@ -16,6 +16,7 @@
     "build": "npm run tauri -w @dsa/desktop -- build",
     "build:debug": "npm run tauri -w @dsa/desktop -- build --debug --no-bundle",
     "build:web": "npm run build -w @dsa/desktop",
+    "check:bundle": "npm run build:web && node tools/release/check-bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
@@ -31,7 +32,7 @@
     "gallery": "vite --config tools/visual/vite.config.ts",
     "check:tracker": "python tools/check-tracker.py",
     "check:package": "python tools/verify-package.py",
-    "ci": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:coverage && npm run test:catalog && npm run test:visual && npm run lint:rust && npm run test:rust && npm run check:tracker"
+    "ci": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:coverage && npm run test:catalog && npm run test:visual && npm run lint:rust && npm run test:rust && npm run check:bundle && npm run check:tracker"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
