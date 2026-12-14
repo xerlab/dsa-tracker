@@ -6,5 +6,8 @@
   "description": "Pure TypeScript domain: curriculum, attempt state machine, timing maths, progress selectors. No UI, Tauri or OS imports.",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@dsa/catalog": "*"
   }
 }
