@@ -3,7 +3,8 @@
   E2E on Windows: drives the real app (the Actions Card since Phase 4) through UI Automation.
   launch -> second launch shows the flyout (EC-19) -> start (AC-1) -> Esc hides it while timing and
   the tray tooltip keep going (AC-61, FR-82, EC-2) -> hard kill -> relaunch -> restored Paused with
-  at most 1 s lost (AC-62, EC-3) -> accept (AC-3) -> tooltip "1/3 today".
+  at most 1 s lost (AC-62, EC-3) -> accept (AC-3) -> tooltip "1/3 today" -> Settings (AC-50, AC-52)
+  -> the habit reminder fires from the scheduler in Rust (FR-81, P8).
 
 .NOTES
   Needs a debug build (`npm run build:debug`): the opener stub, tray-tooltip log and data-dir override
@@ -24,6 +25,7 @@ New-Item -ItemType Directory $work | Out-Null
 $env:DSA_DATA_DIR = $work
 $env:DSA_STUB_OPENER = Join-Path $work 'opened.txt'
 $env:DSA_TRAY_LOG = Join-Path $work 'tray.txt'
+$env:DSA_NOTIFY_LOG = Join-Path $work 'notify.txt'
 function Get-Tooltips { if (Test-Path $env:DSA_TRAY_LOG) { @(Get-Content $env:DSA_TRAY_LOG -Encoding UTF8) } else { @() } }
 $results = [ordered]@{}
 
@@ -187,17 +189,54 @@ try {
     if ($back) { Click-Element $back }
     $results.readyShowsNewLength = [bool](Wait-Until { $f = Get-Flyout $app.Id; $f -and (Find-ByName $f '^35:00$') } 3000)
   }
+
+  # 8. Habit reminder (FR-81): start at the next 5-minute mark at least a minute away, remind 5 min
+  # before. "Now" is then inside the reminder window, so the scheduler (Rust heartbeat) shows it at
+  # once; the debug build records it in DSA_NOTIFY_LOG instead of a toast.
+  $slot = (Get-Date).AddMinutes(1)
+  $slot = $slot.AddMinutes((5 - $slot.Minute % 5) % 5)
+  $h12 = if ($slot.Hour % 12 -eq 0) { 12 } else { $slot.Hour % 12 }
+  $mm = '{0:D2}' -f $slot.Minute
+  $ampm = if ($slot.Hour -lt 12) { 'AM' } else { 'PM' }
+  $expected = "Practice starts at $h12`:$mm $ampm."
+  if (-not (Get-Flyout $app.Id)) { Show-Flyout }
+  $fly = Wait-Until { Get-Flyout $app.Id }
+  $gear = Wait-Until { Find-Button $fly '^Settings$' } 3000
+  if ($gear) { Click-Element $gear }
+  $fly = Wait-Until { $f = Get-Flyout $app.Id; if ($f -and (Find-Button $f '^Back to the tray$')) { $f } } 3000
+  if ($fly) {
+    # Saturday-first habit days; Friday is off by default.
+    if ($slot.DayOfWeek -eq 'Friday') { Click-Element (Find-Button $fly '^Fr$') }
+    Click-Element (Find-ByName $fly '^5 min$')
+    Click-Element (Find-Button $fly '^Start time')
+    foreach ($pick in @(@('Hour', "$h12"), @('Minute', $mm), @('AM or PM', $ampm))) {
+      $col = Wait-Until { $f = Get-Flyout $app.Id; if ($f) { Find-ByName $f "^$($pick[0])$" } } 3000
+      $opt = if ($col) { Find-ByName $col "^$($pick[1])$" }
+      if ($opt) {
+        try { $opt.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView() } catch {}
+        Start-Sleep -Milliseconds 150
+        Click-Element $opt
+      }
+    }
+    $results.reminderAt = $expected
+    $results.reminderShown = [bool](Wait-Until {
+        (Test-Path $env:DSA_NOTIFY_LOG) -and ((Get-Content $env:DSA_NOTIFY_LOG -Encoding UTF8) -match [regex]::Escape($expected))
+      } 5000)
+    if (Test-Path $env:DSA_NOTIFY_LOG) { $results.notifyLog = (Get-Content $env:DSA_NOTIFY_LOG -Encoding UTF8) -join ' / ' }
+    Start-Sleep -Milliseconds 1500
+    $results.reminderOnce = (@(Get-Content $env:DSA_NOTIFY_LOG -Encoding UTF8 -ErrorAction SilentlyContinue)).Count -eq 1
+  }
 }
 finally {
   Get-Process -Id $app.Id -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  Remove-Item Env:DSA_DATA_DIR, Env:DSA_STUB_OPENER, Env:DSA_TRAY_LOG -ErrorAction SilentlyContinue
+  Remove-Item Env:DSA_DATA_DIR, Env:DSA_STUB_OPENER, Env:DSA_TRAY_LOG, Env:DSA_NOTIFY_LOG -ErrorAction SilentlyContinue
 }
 
 $results | Format-Table -AutoSize | Out-String | Write-Output
 $pass = $results.hiddenAtLaunch -and $results.secondLaunchShowsFlyout -and $results.solving -and $results.urlOpened -and
   $results.escHides -and $results.tooltipTicksHidden -and $results.timingContinued -and
   $results.restoredPaused -and $results.resumeButton -and $results.withinBudget -and $results.acceptedFlash -and $results.tooltipToday -and
-  $results.settingsOpens -and $results.readyShowsNewLength
+  $results.settingsOpens -and $results.readyShowsNewLength -and $results.reminderShown -and $results.reminderOnce
 Write-Output ("RESULT: " + $(if ($pass) { 'PASS' } else { 'FAIL' }))
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if (-not $pass) { exit 1 }
