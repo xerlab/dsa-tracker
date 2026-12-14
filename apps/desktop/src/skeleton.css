@@ -1,0 +1,101 @@
+/* Phase 0 skeleton only: just enough layout to exercise the WebView (tokens, color-mix,
+   3 px scrollbar, Manrope Variable 200). Replaced by the Actions Card in Phase 4. */
+html,
+body {
+  margin: 0;
+  background: var(--card);
+}
+
+.skeleton {
+  width: 640px;
+  padding: 6px 28px 14px;
+  background: var(--card);
+}
+
+.skeleton .row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+}
+
+.skeleton .ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--acc);
+  background: transparent;
+  color: var(--acc);
+  cursor: pointer;
+}
+
+.skeleton .title {
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton .name {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.skeleton .sub,
+.skeleton .status {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg3);
+}
+
+.skeleton .clock {
+  font-family: 'Manrope Variable', sans-serif;
+  font-weight: 200;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--fg2);
+}
+
+.skeleton .clock .hs {
+  font-size: 20px;
+  opacity: 0.6;
+}
+
+.skeleton .status {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skeleton .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fg3);
+}
+
+.skeleton .dot.running {
+  background: var(--live);
+}
+
+.skeleton .probe {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.skeleton .scroll {
+  height: 40px;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 11px;
+  color: var(--fg3);
+}
+
+.skeleton .mix {
+  width: 40px;
+  height: 40px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--acc) 35%, transparent);
+}

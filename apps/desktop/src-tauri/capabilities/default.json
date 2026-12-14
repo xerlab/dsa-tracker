@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The flyout window: core IPC and events only. URLs are opened by our own Rust command, not the opener plugin's JS API.",
+  "windows": ["flyout"],
+  "permissions": ["core:default"]
+}
