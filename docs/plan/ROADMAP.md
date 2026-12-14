@@ -230,7 +230,7 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 - [ ] P10.1 Windows: MSIX via winapp CLI (x64; Arm64 if feasible), manifest identity placeholders (dev ID until G-17 is resolved), the StartupTask extension, WebView2 handling. Run WACK [W][H].
 - [ ] P10.2 Linux: AppImage and .deb (and .rpm with a Fedora smoke test); a `.desktop` file, icons (placeholder) and AppStream metadata [U][H].
 - [ ] P10.3 Install, launch, upgrade (data kept) and uninstall tests on Windows 11, Ubuntu LTS (GNOME, Wayland and X11) and KDE Plasma [H].
-- [ ] P10.4 **Escalate:** the release identity (app name, bundle ID, publisher), the code-signing certificate, the Partner Center reservation, and the icons and Store assets.
-- [ ] P10.5 A final acceptance run of every AC (automated plus the manual checklist). Write `PHASE-10.md` and `FINAL_REPORT.md`.
+- [x] P10.4 **Escalate:** the release identity (app name, bundle ID, publisher), the code-signing certificate, the Partner Center reservation, and the icons and Store assets.
+- [x] P10.5 A final acceptance run of every AC (automated plus the manual checklist). Write `PHASE-10.md` and `FINAL_REPORT.md`.
 
 **Exit:** the definition of done in `STARTER_PROMPT.md` §7. **Covers:** NFR-2, AC-63.

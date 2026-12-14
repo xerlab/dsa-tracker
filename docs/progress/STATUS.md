@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 10 · Packaging and release candidates** (in progress) |
+| Current phase | **Phases 0–10 worked through**: waiting on the product owner (Q-1…Q-10) and test machines. See `FINAL_REPORT.md`. |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–9 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 172 · Todo 15 · Blocked 1 (EC-22 → Q-6) |
+| Overall | Phases 0–10 done with exceptions (Ubuntu runs wait on Q-1/Q-2; package installs and WACK on Q-10; see each `PHASE-n.md`) · tracker: In progress 184 · Todo 3 · Blocked 1 (EC-22 → Q-6) |
 | Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4, Q-5 (launch-at-login entry point), Q-6 (habit start time, OQ-25) Q-7 (notifications and copy, OQ-26), Q-8 (design-caused a11y findings), Q-9 (restored-database notice) and Q-10 (release identity, signing, Store, icons, install test machine) are open; work continues with local runs. |
 
 ## Understanding
@@ -39,8 +39,8 @@
 - [ ] P10.1 MSIX (x64) from the release binary with makeappx; dev identity (G-17); StartupTask; WACK (needs admin: Q-10)
 - [ ] P10.2 Linux: AppImage/deb/rpm config, .desktop, AppStream metadata (build and smoke test need Linux: Q-2)
 - [ ] P10.3 Install / upgrade / uninstall tests (need admin or Developer Mode: Q-10; Linux: Q-2)
-- [ ] P10.4 Escalate release identity, certificate, Partner Center, icons (Q-10)
-- [ ] P10.5 Final acceptance run; PHASE-10.md and FINAL_REPORT.md
+- [x] P10.4 Escalate release identity, certificate, Partner Center, icons (Q-10)
+- [x] P10.5 Final acceptance run; PHASE-10.md and FINAL_REPORT.md
 
 ## Contradictions and notes
 | # | Where | Contradiction | Resolution |

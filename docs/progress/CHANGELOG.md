@@ -72,3 +72,8 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P9.4 · Strings in S/M/R catalogs with a guard test; web-preview fallback out of release builds; check:bundle in CI · e354cce, 4d29964
 2026-12-14 · P9.5 · Visual suite also in Edge (WebView2's engine); tolerances documented · 6659d75
 2026-12-14 · P9.6 · PHASE-9.md, tracker, roadmap, STATUS, TD-32…36 · (this commit)
+2026-12-14 · P10.1 · MSIX x64 via makeappx (unsigned, development identity, StartupTask disabled by default); packaged launch at login through WinRT StartupTask; install and WACK blocked (Q-10) · 3f798ee
+2026-12-14 · P10.2 · Linux bundle config: AppStream metainfo for deb/rpm/AppImage, rpm depends; build waits on Q-2 · 3f798ee
+2026-12-14 · P10.3 · Install/upgrade/uninstall tests not run (Q-10 admin or Developer Mode; Q-2 Linux) · —
+2026-12-14 · P10.4 · Escalated release identity, signing, Partner Center, icons and an install test machine (Q-10) · 3f798ee
+2026-12-14 · P10.5 · Final acceptance run: CI exit 0, E2E 2/2, parity at 125/150/200 %; tracker reconciled (BR-7, G-16 tests); PHASE-10.md, FINAL_REPORT.md · 69a1a83, (this commit)

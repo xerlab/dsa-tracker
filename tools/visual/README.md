@@ -9,6 +9,9 @@
 | `webkit` | Playwright's WebKit | WebKitGTK (Linux) until a Linux machine runs the suite (Q-2) |
 | `webview2` | Microsoft Edge (`channel: 'msedge'`) | WebView2 itself. Edge and the WebView2 runtime ship the same Chromium build (both 159.0.4402.55 on the build machine). This project runs only on Windows with Edge installed; set `DSA_VISUAL_EDGE=0` to skip it. |
 
+## Display scaling
+`DSA_VISUAL_DSF=1.25` (or 1.5, 2) runs every project at that device scale factor. Both sides scale together, so the same 0 px bar applies. Passed at 1.25, 1.5 and 2 in Edge on 2026-12-14.
+
 ## Tolerances
 Both sides render in the same engine, at the same size and scale (deviceScaleFactor 1), with reduced motion emulated. So the bar is exact.
 
