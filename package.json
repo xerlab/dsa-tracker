@@ -22,6 +22,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run packages/core --coverage",
     "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
     "lint:rust": "cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check && cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings",
     "catalog": "python packages/catalog/scripts/import_sheet.py",
@@ -30,7 +31,7 @@
     "gallery": "vite --config tools/visual/vite.config.ts",
     "check:tracker": "python tools/check-tracker.py",
     "check:package": "python tools/verify-package.py",
-    "ci": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:catalog && npm run test:visual && npm run lint:rust && npm run test:rust && npm run check:tracker"
+    "ci": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:coverage && npm run test:catalog && npm run test:visual && npm run lint:rust && npm run test:rust && npm run check:tracker"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -43,9 +44,11 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fast-check": "^4.11.0",
     "globals": "^16.0.0",
     "jsdom": "^31.3.0",
     "pixelmatch": "^8.0.0",
