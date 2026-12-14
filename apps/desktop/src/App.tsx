@@ -1,16 +1,24 @@
 /**
- * The tray flyout (Phase 4: the Actions Card). The tracker (core) owns the rules; Rust owns time and
- * storage (DomainStore over Tauri commands); the platform layer opens links and talks to the tray.
- * Problems + History (Phase 6) and Settings (Phase 7) are not built yet.
+ * The tray flyout: the upper area (Problems + History, Phase 6) above the Actions Card (Phase 4). The
+ * tracker (core) owns the rules; Rust owns time and storage (DomainStore over Tauri commands); the platform
+ * layer opens links and talks to the tray. Settings (Phase 7) is not built yet.
  */
 import { catalogFile } from '@dsa/catalog';
-import { loadCatalog, localDate, Tracker, type DomainStore, type PlatformServices } from '@dsa/core';
+import {
+  loadCatalog,
+  localDate,
+  Tracker,
+  type DomainStore,
+  type PlatformServices,
+  type UiSettings,
+} from '@dsa/core';
 import { Flyout } from '@dsa/design-system';
-import { ActionsCard, LiveClock, trayTooltip, useActionsCard } from '@dsa/ui';
-import { useEffect, useRef, useState } from 'react';
+import { ActionsCard, LiveClock, trayTooltip, UpperArea, useActionsCard, useUpperArea } from '@dsa/ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './app.css';
 
 const catalog = loadCatalog(catalogFile);
+const noop = () => {};
 
 export type Subscribe = (fn: () => void) => () => void;
 
@@ -21,9 +29,12 @@ interface Props {
   onTrayToggle?: Subscribe;
   /** The backend changed the data on its own (a pause when the machine slept, G-12). */
   onReload?: Subscribe;
+  /** The top row's Settings gear (FR-70). Settings is Phase 7: until then the app passes nothing and
+   *  shows no gear; the test mode passes a no-op so its top row has the full layout. */
+  onOpenSettings?: () => void;
 }
 
-export function App({ store, platform, onTrayToggle, onReload }: Props) {
+export function App({ store, platform, onTrayToggle, onReload, onOpenSettings }: Props) {
   const [ready, setReady] = useState<{ tracker: Tracker; clock: LiveClock } | { error: string } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -45,6 +56,7 @@ export function App({ store, platform, onTrayToggle, onReload }: Props) {
       platform={platform}
       {...(onTrayToggle ? { onTrayToggle } : {})}
       {...(onReload ? { onReload } : {})}
+      {...(onOpenSettings ? { onOpenSettings } : {})}
     />
   );
 }
@@ -56,6 +68,7 @@ function Card({
   platform,
   onTrayToggle,
   onReload,
+  onOpenSettings,
 }: {
   tracker: Tracker;
   clock: LiveClock;
@@ -63,9 +76,25 @@ function Card({
   platform: PlatformServices;
   onTrayToggle?: Subscribe;
   onReload?: Subscribe;
+  onOpenSettings?: () => void;
 }) {
   const { view, flash, handlers } = useActionsCard({ tracker, catalog, platform, clock });
-  const { appearance } = tracker.settings;
+  const upperData = useUpperArea({ tracker, catalog, clock });
+  const { appearance, ui } = tracker.settings;
+  // View choices persist across launches (UiSettings); each change merges into the latest value.
+  const setUi = useCallback(
+    (patch: Partial<UiSettings>) => void tracker.updateSettings('ui', { ...tracker.settings.ui, ...patch }),
+    [tracker],
+  );
+  const onModeChange = useCallback(
+    (problemsMode: UiSettings['problemsMode']) => setUi({ problemsMode }),
+    [setUi],
+  );
+  const onLevelChange = useCallback((level: UiSettings['level']) => setUi({ level }), [setUi]);
+  const onMetricChange = useCallback(
+    (historyMetric: UiSettings['historyMetric']) => setUi({ historyMetric }),
+    [setUi],
+  );
   const root = useRef<HTMLElement>(null);
 
   // Re-sync the display clock with Rust every second and on show; roll the plan over at midnight.
@@ -86,11 +115,11 @@ function Card({
     };
   }, [store, clock, tracker]);
 
-  // Theme and Problems colour apply to every token at once (FR-26, AC-14).
+  // The theme applies to every token at once (FR-26, AC-14). The Problems colour applies to the Problems
+  // block only (FR-59): History and the card keep Sky, so it is set on that block, not on the document.
   useEffect(() => {
     document.documentElement.dataset.theme = appearance.theme;
-    document.documentElement.dataset.pal = appearance.palette;
-  }, [appearance.theme, appearance.palette]);
+  }, [appearance.theme]);
 
   // The tray tooltip mirrors the card (FR-82); the tray menu's Start / Pause acts like the ring.
   // While running, the shell ticks the tooltip itself from the clock base (the WebView may be
@@ -145,7 +174,25 @@ function Card({
                 theme: appearance.theme === 'dark' ? 'light' : 'dark',
               })
             }
-            // The upper area (Problems + History) and its chevron arrive in Phase 6.
+            {...(onOpenSettings ? { onOpenSettings } : {})}
+            expanded={ui.expanded}
+            onToggleExpand={() => setUi({ expanded: !ui.expanded })}
+            upper={
+              <UpperArea
+                {...upperData}
+                currentProblemId={view.problem.problemId}
+                palette={appearance.palette}
+                problemsMode={ui.problemsMode}
+                level={ui.level}
+                historyMetric={ui.historyMetric}
+                onModeChange={onModeChange}
+                onLevelChange={onLevelChange}
+                onMetricChange={onMetricChange}
+                // OPEN (Phase 7): the challenge button opens Settings → Challenges with the scope filled
+                // in (FR-56). Settings is not built yet, so it does nothing.
+                onChallenge={noop}
+              />
+            }
             // OPEN: OQ-7 — Blind mode (FR-25, G-15) stays behind the card's `blind` prop until its entry
             // point is approved; nothing in the app turns it on.
             blind={false}
