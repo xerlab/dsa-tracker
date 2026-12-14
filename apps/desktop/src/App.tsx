@@ -20,6 +20,7 @@ import {
   trayTooltip,
   UpperArea,
   useActionsCard,
+  usePageVisible,
   useSettings,
   useUpperArea,
   type ChallengeScope,
@@ -128,13 +129,16 @@ function Card({
   const root = useRef<HTMLElement>(null);
 
   // Re-sync the display clock with Rust every second and on show; roll the plan over at midnight.
+  // While hidden, once a minute is enough (NFR-4): Rust ticks the tray tooltip meanwhile, and a show
+  // re-syncs at once.
+  const visible = usePageVisible();
   useEffect(() => {
     const sync = () =>
       void store.now().then((s) => {
         clock.sync(s);
         void tracker.ensurePlan(localDate(s.wall));
       });
-    const t = window.setInterval(sync, 1000);
+    const t = window.setInterval(sync, visible ? 1000 : 60_000);
     const onShow = () => document.visibilityState === 'visible' && sync();
     document.addEventListener('visibilitychange', onShow);
     window.addEventListener('focus', onShow);
@@ -143,7 +147,7 @@ function Card({
       document.removeEventListener('visibilitychange', onShow);
       window.removeEventListener('focus', onShow);
     };
-  }, [store, clock, tracker]);
+  }, [store, clock, tracker, visible]);
 
   // The theme applies to every token at once (FR-26, AC-14). The Problems colour applies to the Problems
   // block only (FR-59): History and the card keep Sky, so it is set on that block, not on the document.

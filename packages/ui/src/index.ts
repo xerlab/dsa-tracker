@@ -5,6 +5,7 @@ export * from './card/view';
 export * from './card/ActionsCard';
 export * from './card/useActionsCard';
 export * from './card/liveClock';
+export * from './pageVisible';
 export * from './upper/problemsData';
 export * from './upper/historyData';
 export * from './upper/ProblemsPanel';

@@ -21,6 +21,7 @@ import {
 } from '@dsa/core';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { CardHandlers, Flash } from './ActionsCard';
+import { usePageVisible } from '../pageVisible';
 import { buildCardView, inAttempt, type CardView, type MenuKey } from './view';
 
 /** Accept beat before the card moves on (AC-3); 0 with reduced motion. */
@@ -75,7 +76,10 @@ export function useActionsCard(opts: {
   const running = view ? view.phase === 'solving' || view.phase === 'opening' : false;
 
   // Animation frames while running (the hundredths); one tick a second otherwise for session time.
+  // Nothing while the flyout is hidden (NFR-4): the next show re-renders from the tracker.
+  const visible = usePageVisible();
   useEffect(() => {
+    if (!visible) return;
     if (running && !reducedMotion()) {
       let raf = 0;
       const loop = () => {
@@ -87,7 +91,7 @@ export function useActionsCard(opts: {
     }
     const t = window.setInterval(() => setFrame((f) => f + 1), 1000);
     return () => window.clearInterval(t);
-  }, [running]);
+  }, [running, visible]);
 
   // Session end checks and the like (G-12): once a second.
   useEffect(() => {

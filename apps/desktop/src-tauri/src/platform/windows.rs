@@ -268,6 +268,35 @@ mod run_key {
     }
 }
 
+/// While the flyout is hidden, mark the WebView invisible and ask WebView2 to keep its memory low;
+/// back to visible and normal when shown (NFR-4). WebView2 may trim caches and page out memory of
+/// an inactive view. Timing does not depend on the WebView (Rust owns the clock and the heartbeat).
+pub fn webview_memory_low(win: &tauri::WebviewWindow, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows_core::Interface;
+    let level = if low {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+    } else {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+    };
+    let _ = win.with_webview(move |w| {
+        // SAFETY: COM calls on the WebView2 controller Tauri owns, on its UI thread.
+        unsafe {
+            // An invisible WebView stops rendering (no animation frames, `visibilitychange`
+            // to hidden) and lets the low memory target take effect.
+            let _ = w.controller().SetIsVisible(!low);
+            if let Ok(core) = w.controller().CoreWebView2() {
+                if let Ok(v19) = core.cast::<ICoreWebView2_19>() {
+                    let _ = v19.SetMemoryUsageTargetLevel(level);
+                }
+            }
+        }
+    });
+}
+
 #[cfg(test)]
 mod toast_tests {
     use super::*;

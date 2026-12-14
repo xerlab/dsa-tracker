@@ -1,0 +1,29 @@
+{
+    "cores":  8,
+    "shown":  {
+                  "processes":  8,
+                  "cpuPercent":  0.344,
+                  "cpuMsPerSec":  27.52,
+                  "privateMB":  207.1,
+                  "workingSetMB":  355.8,
+                  "shellPrivateMB":  5.8
+              },
+    "hidden":  {
+                   "processes":  8,
+                   "cpuPercent":  0.221,
+                   "cpuMsPerSec":  17.69,
+                   "privateMB":  203.9,
+                   "workingSetMB":  122.8,
+                   "shellPrivateMB":  5.7
+               },
+    "openFromLaunchMs":  {
+                             "samples":  "200, 228, 208, 212, 244, 183, 234, 189, 201, 239",
+                             "median":  212,
+                             "max":  244
+                         },
+    "openFromShowMs":  {
+                           "samples":  "74, 67, 43, 57, 85, 33, 58, 46, 54, 62",
+                           "median":  58,
+                           "max":  85
+                       }
+}

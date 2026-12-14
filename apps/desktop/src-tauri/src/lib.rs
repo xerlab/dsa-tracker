@@ -266,12 +266,8 @@ fn platform_tray_status(app: AppHandle, status: shell::TrayStatus) -> Result<(),
 }
 
 #[tauri::command]
-fn platform_flyout_hide(app: AppHandle) -> Result<(), String> {
-    shell::flyout(&app)
-        .map(|w| w.hide())
-        .transpose()
-        .map_err(err)?;
-    Ok(())
+fn platform_flyout_hide(app: AppHandle) {
+    shell::hide_flyout(&app);
 }
 
 #[tauri::command]

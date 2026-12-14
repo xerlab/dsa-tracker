@@ -6,6 +6,9 @@ use std::sync::OnceLock;
 
 pub struct LinuxPlatform;
 
+/// WebKitGTK has no memory target to set; the hidden view simply idles.
+pub fn webview_memory_low(_win: &tauri::WebviewWindow, _low: bool) {}
+
 /// `$XDG_CONFIG_HOME`, defaulting to `~/.config`.
 fn config_home() -> Result<PathBuf, String> {
     match std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {

@@ -51,6 +51,14 @@ pub trait PlatformServices: Send + Sync {
     fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String>;
 }
 
+/// Hint the WebView to keep its memory low while the flyout is hidden (NFR-4).
+pub fn webview_memory_low(win: &tauri::WebviewWindow, low: bool) {
+    #[cfg(windows)]
+    windows::webview_memory_low(win, low);
+    #[cfg(target_os = "linux")]
+    linux::webview_memory_low(win, low);
+}
+
 /// The platform this binary was built for.
 pub fn current() -> &'static dyn PlatformServices {
     #[cfg(windows)]

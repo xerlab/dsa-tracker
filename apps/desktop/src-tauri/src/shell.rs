@@ -218,9 +218,34 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
             }
         }
     }
+    // Test seam, debug builds only: when the show was asked for (tools/e2e/perf.ps1 times it).
+    #[cfg(debug_assertions)]
+    if let Some(log) = std::env::var_os("DSA_PERF_LOG") {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+        {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0);
+            let _ = writeln!(f, "show {now}");
+        }
+    }
+    crate::platform::webview_memory_low(&win, false);
     let _ = win.show();
     let _ = win.unminimize();
     let _ = win.set_focus();
+}
+
+/// Hides the flyout (timers keep running, FR-35) and lets the WebView use less memory meanwhile.
+pub fn hide_flyout(app: &AppHandle) {
+    if let Some(win) = flyout(app) {
+        let _ = win.hide();
+        crate::platform::webview_memory_low(&win, true);
+    }
 }
 
 /// Anchor the flyout at the tray: grow away from the taskbar edge, clamp to the work area.
@@ -335,6 +360,7 @@ pub fn on_blur(app: &AppHandle) {
     if let Some(win) = flyout(app) {
         *app.state::<ShellState>().hidden_on_blur.lock().unwrap() = Some(Instant::now());
         let _ = win.hide();
+        crate::platform::webview_memory_low(&win, true);
     }
 }
 
