@@ -49,14 +49,14 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 1: Curriculum catalog
-- [ ] P1.1 Build-time importer (Python + openpyxl, or Node) reading `/source-data/Junior_Training_Sheet_V7.0.xlsx` and emitting a deterministic, versioned `jts-7.0` catalog (JSON and/or an SQLite seed) with:
+- [x] P1.1 Build-time importer (Python + openpyxl, or Node) reading `/source-data/Junior_Training_Sheet_V7.0.xlsx` and emitting a deterministic, versioned `jts-7.0` catalog (JSON and/or an SQLite seed) with:
   - source row, level order and global order;
   - stable identity (canonical code) and all placements;
   - name (falls back to the code), URL, judge, difficulty, kind (row colour), video URL, resources;
   - raw tags, topic family (first tag, aliases: impl → implementation, bf → brute force, adhock → adhoc, datastructures → data structures);
   - **subtopics (FR-66 rules)**;
   - **ordered lesson groups (G-3)**.
-- [ ] P1.2 Expected-facts file maintained independently (`packages/catalog/expected-facts.json`), from `data-model.md` §1.1:
+- [x] P1.2 Expected-facts file maintained independently (`packages/catalog/expected-facts.json`), from `data-model.md` §1.1:
   - the 11 tabs;
   - level counts 205/177/162/167/147/144/156;
   - 1,158 placements and 1,146 codes;
@@ -66,14 +66,16 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
   - the 3 documented fills and the FAQ pacing boundaries;
   - Graph has 84 subtopics;
   - the lesson count with its source rows.
-- [ ] P1.3 Tests:
+- [x] P1.3 Tests:
   - regenerating twice gives identical output;
   - the facts match and a failure names the bucket and source rows;
   - no bracketed notes or "NA" among subtopics;
   - no invented topics.
-- [ ] P1.4 Codeforces ratings: an optional cache (`problemset.problems`) with provenance. Builds and tests work offline.
-- [ ] P1.5 Catalog loader in `core`, with typed models.
-- [ ] P1.6 `PHASE-1.md`.
+- [x] P1.4 Codeforces ratings: an optional cache (`problemset.problems`) with provenance. Builds and tests work offline.
+- [x] P1.5 Catalog loader in `core`, with typed models.
+- [x] P1.6 `PHASE-1.md`.
+
+> Done 2026-12-14 (PHASE-1.md). Three documented facts differ from the sheet and are escalated as Q-3 with their rows; the facts file keeps the documented values and lists the deltas. Hosted CI waits on Q-1; the same jobs pass locally on Windows.
 
 **Exit:** CI regenerates the catalog and all fact checks pass. **Covers:** FR-1…8, FR-66 (data), AC-35, AC-39, G-3, G-7, G-8.
 

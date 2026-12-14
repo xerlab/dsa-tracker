@@ -10,14 +10,14 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 
 | ID | Summary | Phase | Status | Tests | Evidence / notes |
 |---|---|---|---|---|---|
-| FR-1 | Import the problem bank from Junior Training Sheet V7.0: level tabs A, B, C1, C2, D1, D2, D3 (205, 177, 162, 1… | 1 | Todo |  |  |
-| FR-2 | Per problem, keep: name (fall back to the code when the name is empty), code, URL, judge, level, sheet row col… | 1 | Todo |  |  |
-| FR-3 | Row colour gives the kind, using the author's legend: pink = basic knowledge problem, purple = harder knowledg… | 1 | Todo |  |  |
-| FR-4 | The topic family is the first tag of the Topics-tab classification. Problems with no Topics-tab entry are Unta… | 1 | Todo |  |  |
-| FR-5 | Import the "Watch –" lesson video rows and attach each to the problem set that follows it. | 1 | Todo |  |  |
-| FR-6 | Codeforces problems show their Codeforces rating. Problems on other judges show none. | 1 | Todo |  |  |
-| FR-7 | The source sheet is never modified. Personal progress lives only in the app's store. | 1 | Todo |  |  |
-| FR-8 | A problem has one identity and one personal history, even if it appears more than once. | 1 | Todo |  |  |
+| FR-1 | Import the problem bank from Junior Training Sheet V7.0: level tabs A, B, C1, C2, D1, D2, D3 (205, 177, 162, 1… | 1 | In progress | `packages/catalog/src/facts.test.ts`; `packages/core/src/catalog/load.test.ts` | P1: 7 level tabs, 205/177/162/167/147/144/156 = 1,158 placements in sheet order (seq + globalSeq). Windows only; Ubuntu CI run waits on Q-1. |
+| FR-2 | Per problem, keep: name (fall back to the code when the name is empty), code, URL, judge, level, sheet row col… | 1 | In progress | `facts.test.ts`; `load.test.ts` | P1: name (code fallback), code, URL, judge, level, fill/kind, tags, difficulty, resources, video kept per placement/problem. UI display in P4/P6. |
+| FR-3 | Row colour gives the kind, using the author's legend: pink = basic knowledge problem, purple = harder knowledg… | 1 | In progress | `facts.test.ts` (fills) | P1: documented mapping built (FFEAD1DC/FFD5A6BD/FFD9EAD3); the sheet legend says FF00FF00 = easier. Raw fill stored. Q-3 (a). |
+| FR-4 | The topic family is the first tag of the Topics-tab classification. Problems with no Topics-tab entry are Unta… | 1 | In progress | `facts.test.ts` (families, no invented topics) | P1: family = first tag with aliases; every bucket matches except adhoc 158 vs documented 157 (Q-3 (c), doc sum is 1,157). |
+| FR-5 | Import the "Watch –" lesson video rows and attach each to the problem set that follows it. | 1 | In progress | `facts.test.ts` (lesson rows); `load.test.ts` | P1: 63 'Watch' videos in 35 ordered groups attached to the following problem, source rows in expected-facts.json. Display in P4. |
+| FR-6 | Codeforces problems show their Codeforces rating. Problems on other judges show none. | 1 | In progress | `packages/catalog/src/index.test.ts`; `load.test.ts` | P1: optional cache from problemset.problems (616 of 759 rated, fetchedAt recorded); Codeforces only; builds offline. Display in P4/P6. |
+| FR-7 | The source sheet is never modified. Personal progress lives only in the app's store. | 1 | In progress | `scripts/test_import_sheet.py` | P1: the sheet is only read at build time (openpyxl, never saved); progress lives in the app store (P3). |
+| FR-8 | A problem has one identity and one personal history, even if it appears more than once. | 1 | In progress | `load.test.ts` (one problem per canonical code) | P1: 1,146 canonical codes, 12 repeated, all placements kept. One personal history per code in P3. |
 | FR-10 | The card shows exactly one current problem: title, subtitle, ring, clock, status and session information. | 4 | Todo |  |  |
 | FR-11 | ▶ in the ring starts the attempt: tracking starts immediately, the status shows "Tracking started · opening ‹j… | 4 | Todo |  |  |
 | FR-12 | While running, the ring shows ❚❚ and pauses. While paused, it shows ▶ and resumes. | 4 | Todo |  |  |
@@ -56,7 +56,7 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | FR-58 | Clicking a box: OQ-6. The prototype only selects it. | 6 | Todo |  |  |
 | FR-59 | The block uses the user's Problems colour (default Teal) for boxes, rings, the challenge button and scrollbars… | 6 | Todo |  |  |
 | FR-59a | The topics sidebar scrolls without a visible scrollbar; a soft fade over the last 18 px signals more content (… | 6 | Todo |  |  |
-| FR-66 | Subtopics of a topic are the tags after a problem's first tag in the sheet's Topics tab, as written (lower-cas… | 6 | Todo |  |  |
+| FR-66 | Subtopics of a topic are the tags after a problem's first tag in the sheet's Topics tab, as written (lower-cas… | 6 | In progress | `facts.test.ts` (FR-66 suite); `load.test.ts` (subtopicLabel) | P1 data: subtopics = tags after the first, notes/NA skipped; Graph 84 (DFS 38, Max-flow 26, BFS 19). Learning view in P6. |
 | FR-67 | Learning sidebar: every topic that has subtopics, biggest first, each row "‹started›/‹total› subtopics" with a… | 6 | Todo |  |  |
 | FR-68 | Learning path (right of the sidebar, taking all remaining width): the selected topic's subtopics in the order … | 6 | Todo |  |  |
 | FR-69 | Subtopic state: Not yet (0 solved) → empty ring; Learning (≥1 solved) → partial arc; Covered (all solved) → fi… | 6 | Todo |  |  |
@@ -115,9 +115,9 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | EC-6 | The system clock changes or a DST shift happens | 3 | Todo |  |  |
 | EC-7 | Accepting the last problem in today's list | 4 | Todo |  |  |
 | EC-8 | Undo after the card has advanced | 4 | Todo |  |  |
-| EC-9 | A problem has no difficulty (261 rows) | 1,4 | Todo |  |  |
-| EC-10 | A problem has no topic | 1,4 | Todo |  |  |
-| EC-11 | A problem has no name (226 rows) | 1,4 | Todo |  |  |
+| EC-9 | A problem has no difficulty (261 rows) | 1,4 | In progress | `load.test.ts` (sheetPaceMinutes) | P1: 261 untagged rows have difficulty null; sheetPaceMinutes returns null so callers use the default length (P3/P4). |
+| EC-10 | A problem has no topic | 1,4 | In progress | `facts.test.ts`; `load.test.ts` | P1: 261 rows family 'untagged', listed last as 'Untagged'. Blind mode in P4. |
+| EC-11 | A problem has no name (226 rows) | 1,4 | In progress | `facts.test.ts`; `load.test.ts` | P1: 226 nameless rows; Placement.name falls back to the code. Display in P4. |
 | EC-12 | A problem has no video solution | 4 | Todo |  |  |
 | EC-13 | A Topics-mode level with no problems in that topic | 6 | Todo |  |  |
 | EC-14 | A challenge scope that's empty or already complete | 7 | Todo |  |  |
@@ -175,8 +175,8 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | AC-36 | The icon switches: Learning/Practicing always visible at the far right; By topic/By level visible only under P… | 6 | Todo |  |  |
 | AC-37 | Learning shows every topic with subtopics, with started/total; selecting Graph shows its subtopics in sheet or… | 6 | Todo |  |  |
 | AC-38 | "+N smaller subtopics" expands and collapses in place; the path list uses the full remaining width and scrolls… | 6 | Todo |  |  |
-| AC-39 | Bracketed notes and "NA" never appear as subtopics; no subtopic label differs from the sheet's tag except by t… | 6 | Todo |  |  |
-| AC-35 | Every count in the Problems block matches the underlying data: no invented topics or totals. Level totals are … | 6 | Todo |  |  |
+| AC-39 | Bracketed notes and "NA" never appear as subtopics; no subtopic label differs from the sheet's tag except by t… | 6 | In progress | `facts.test.ts` (no notes/NA, subtopics from raw tags); `load.test.ts` (labels only tidy case) | P1 data side done; UI check in P6. |
+| AC-35 | Every count in the Problems block matches the underlying data: no invented topics or totals. Level totals are … | 6 | In progress | `facts.test.ts` | P1: catalog counts checked against hand-written expected facts; Problems block counts in P6. |
 | AC-40 | History shows only the year view (half-year pages) with Saturday-first rows, month labels and no weekday label… | 6 | Todo |  |  |
 | AC-41 | Hovering a day shows its stats in the right column; leaving shows the selected day or today. (41) | 6 | Todo |  |  |
 | AC-42 | The Solved/Time toggle recolours by the documented thresholds. (42) | 6 | Todo |  |  |
@@ -213,12 +213,12 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 |---|---|---|---|---|---|
 | G-1 | Phase circles stay visible while paused, with phase time frozen; time is attributed only while running with a … | 3,4 | Todo |  |  |
 | G-2 | The filled ✓ badge and the flash Undo are one undo operation, which also cancels a pending auto-advance. Test … | 3,4 | Todo |  |  |
-| G-3 | Lessons are imported as ordered lesson groups, classified by row position and link label together (never by a … | 1,4 | Todo |  |  |
+| G-3 | Lessons are imported as ordered lesson groups, classified by row position and link label together (never by a … | 1,4 | In progress | `facts.test.ts` (lesson groups at their source rows) | P1: groups by row position + 'Watch' label; D2:93 UVA 10448 kept as a problem; 16 unlabelled video rows recorded in catalog notes. Watched state in P3/P4. |
 | G-4 | Linux tray: try direct activation (e.g. linux-ksni); test activation and placement separately; fallback = "Ope… | 0,5 | In progress | — | P0: `PlatformInfo.trayClickSupported=false` on Linux → menu-first ('Open DSA Tracker' is the first item); positioning disabled on Wayland. Linux tray not verified (Q-2). linux-ksni direct activation to be tried in P5. |
 | G-5 | Linux targets: Ubuntu LTS (GNOME + AppIndicator) and KDE Plasma primary; verify Wayland and an X11 session; sh… | 0,10 | Todo |  |  |
 | G-6 | Launch at login: off by default, explicit opt-in through the platform adapter. | 5 | In progress | `packages/core/src/platform.test.ts` | P0: `autostart` in PlatformServices, off by default (fake). Real adapters in P5. |
-| G-7 | Keep all raw tags; use the normalised first tag as the topic family for counts; show the 261 unmatched rows un… | 1 | Todo |  |  |
-| G-8 | Keep all 1,158 ordered placements; one personal history per canonical code; a solve updates every placement; g… | 1,3 | Todo |  |  |
+| G-7 | Keep all raw tags; use the normalised first tag as the topic family for counts; show the 261 unmatched rows un… | 1 | In progress | `facts.test.ts`; `load.test.ts` | P1: raw tags kept, normalised first tag = family, 261 Untagged last with null difficulty. Windows only; Ubuntu CI waits on Q-1. |
+| G-8 | Keep all 1,158 ordered placements; one personal history per canonical code; a solve updates every placement; g… | 1,3 | In progress | `load.test.ts` | P1: all 1,158 ordered placements; one problem per canonical code. Solve-updates-every-placement and unique done counts in P3. |
 | G-9 | Today's plan = the next unsolved problems in sheet order; daily target 3 unique solves drives the session ring… | 3 | Todo |  |  |
 | G-10 | Skipped and deferred items stay reachable in today's plan; unfinished items are reconsidered the next day in s… | 3 | Todo |  |  |
 | G-11 | One 6-second Undo flash for every undoable event. | 3 | Todo |  |  |

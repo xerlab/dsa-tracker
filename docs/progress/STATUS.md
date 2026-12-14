@@ -34,14 +34,15 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 1)
-- [ ] P1.1 Build-time importer (Python + openpyxl) → deterministic `jts-7.0` catalog JSON: source row, level/global order, canonical code + placements, name (fallback code), URL, judge, difficulty, kind, video, resources, raw tags, family (aliases), subtopics (FR-66), ordered lesson groups (G-3)
-- [ ] P1.2 Independent `packages/catalog/expected-facts.json` (data-model §1.1 + Graph 84 subtopics + lesson count with source rows)
-- [ ] P1.3 Tests: determinism, facts (failures name bucket + rows), no bracketed/NA subtopics, no invented topics
-- [ ] P1.4 Optional Codeforces ratings cache with provenance; offline builds/tests
-- [ ] P1.5 Typed catalog loader in `core`
-- [ ] P1.6 `PHASE-1.md`
+## Current phase plan (Phase 2)
+- [ ] P2.1 Tokens/base CSS (ported in P0, byte-identical) + Problems palettes; fonts bundled locally (Plex Sans Arabic, Plex Sans, Manrope Variable for the clock only)
+- [ ] P2.2 Icon component (Fluent 16 px via CSS mask) + registry from icons-fonts-assets.md, incl. byTopic, byLevel, practicing, bookBulb
+- [ ] P2.3 Primitives with every state (components.md A.1/A.2): IconButton, Button, SegmentedControl, IconSwitch, Switch, Stepper, Select, TimeSelect, Dot, Flyout, Divider, SettingRow, Tooltip
+- [ ] P2.4 Domain pieces: TimerRing, TimeReadout, ProblemTitle, Tag, formatDuration/spokenDuration
+- [ ] P2.5 Component gallery in both themes + visual snapshots against the prototype components
+- [ ] P2.6 `PHASE-2.md`
 
+Phase 1 (done with exceptions): P1.1–P1.6 ✓ · three sheet-vs-doc differences escalated as Q-3 · Ubuntu run waits on Q-1.
 Phase 0 (done with exceptions): P0.1–P0.7, P0.9 ✓ · P0.8 Windows ✓ / Ubuntu + tray click Not verified.
 
 ## Contradictions and notes

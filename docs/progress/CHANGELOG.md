@@ -11,4 +11,10 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P0.6 · GitHub Actions workflow (windows-latest, ubuntu-22.04); jobs green locally on Windows; hosted run waits on Q-1 · 09f8d68
 2026-12-14 · P0.7 · Walking skeleton: tray + flyout, start/pause/resume as SQLite events, 500 ms heartbeat, kill → Paused (488 ms lost) · fa1b53a, 3e7de7b
 2026-12-14 · P0.8 · Windows checks (rendering, hidden-window timing, single instance, placement maths); tray click + Ubuntu Not verified · 3e7de7b, 4814a5d
-2026-12-14 · P0.9 · PHASE-0.md · (this commit)
+2026-12-14 · P0.9 · PHASE-0.md · 6bedaca
+2026-12-14 · P1.1 · Build-time importer (Python + openpyxl) → deterministic jts-7.0.json: 1,158 placements, 1,146 problems, FR-66 subtopics, 35 lesson groups, FAQ pacing · 67d2b0d
+2026-12-14 · P1.2 · Hand-written expected-facts.json from data-model §1.1; sheet differences listed with rows; Q-3 raised · 67d2b0d
+2026-12-14 · P1.3 · Facts tests (failures name bucket + rows), FR-66 checks, Python determinism and freshness tests; CI step · 67d2b0d
+2026-12-14 · P1.4 · Codeforces ratings cache with provenance (616 of 759 rated); offline builds · 69ea45c
+2026-12-14 · P1.5 · Typed catalog loader in core, sheetPaceMinutes, subtopicLabel · 6129b91
+2026-12-14 · P1.6 · PHASE-1.md, tracker, STATUS · (this commit)
