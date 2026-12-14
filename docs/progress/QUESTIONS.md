@@ -86,6 +86,38 @@ The product owner answers inline under **Answer**. On the next session, apply th
 
 ---
 
+## Q-6 · What happens at the habit start time? (OQ-25, EC-22)
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 8
+- **Blocks:** EC-22, and the "Start the session timer by itself" setting (stored, no effect). The reminder before the start works.
+- **Context:** The Daily habit settings exist (FR-71) and the reminder N minutes before now fires (FR-81). OQ-25 leaves open what the app does at the start time itself: the "Start at" hint says "The tray opens and the session is ready at this time", and the "Start the session timer by itself" switch implies a timer starts. Starting a timer without a click would record time the user didn't ask for, and opening the flyout steals focus. EC-22 asks what happens if an attempt is already running then, and nothing defines a missed day.
+- **Options:**
+  1. **Open the flyout at the start time, and nothing else.** The session timer starts only on ▶. The auto-start switch is removed or hidden.
+  2. **Open the flyout and start a session at the start time when auto-start is on.** No problem attempt starts. If an attempt is already running (EC-22), do nothing. A missed day is just missed.
+  3. **No action at the start time.** The reminder is the habit's only behaviour, and the hint and the auto-start switch are reworded or removed.
+- **Recommendation:** option 2. It matches the existing hint and switch, never records problem time on its own, and leaves a running attempt alone. It needs your ruling because it adds behaviour.
+- **Answer:** _(product owner)_
+
+---
+
+## Q-7 · Which notifications ship, and what do they say? (OQ-26)
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 8
+- **Blocks:** final copy and any notification beyond the habit reminder. The reminder works with placeholder copy.
+- **Context:**
+  - The concept lists four candidates: countdown reached, accepted submission detected, daily target met, and a practice reminder. Only the reminder has a setting (FR-81), so it is the only one built. It is silent, and Focus Assist / Do not disturb applies.
+  - The copy is not designed. The placeholder is the app name as the title and "Practice starts at 8:00 PM." as the body.
+  - Clicking the notification does nothing yet.
+  - With the accepted defaults (habit on, remind 10 min, Sat–Thu), a fresh install reminds at 7:50 PM on its first habit day without the user setting anything. It only does so while the app is running, and launch at login is off (G-6).
+- **Options:**
+  1. Ship only the habit reminder, with copy you provide. Clicking it opens the flyout.
+  2. Also notify when the countdown is reached while the flyout is hidden (the tray tooltip already shows the overtime).
+  3. Also notify when the daily target is met.
+- **Recommendation:** option 1 for the MVP, plus a ruling on the copy and on whether the reminder is on by default. Countdown-reached duplicates the tray tooltip, and the concept asks to interrupt rarely.
+- **Answer:** _(product owner)_
+
+---
+
 <!-- Template (copy for each question)
 ## Q-1 · <short title>
 - **Status:** Open

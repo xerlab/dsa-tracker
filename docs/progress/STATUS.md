@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 8 · Notifications and scheduling** (in progress) |
+| Current phase | **Phase 9 · Hardening** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–7 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 168 · Todo 20 |
-| Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4 and Q-5 (launch-at-login entry point) are open; work continues with local runs. |
+| Overall | Phases 0–8 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 170 · Todo 17 · Blocked 1 (EC-22 → Q-6) |
+| Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4, Q-5 (launch-at-login entry point), Q-6 (habit start time, OQ-25) and Q-7 (notifications and copy, OQ-26) are open; work continues with local runs. |
 
 ## Understanding
 1. DSA Tracker is a calm, local-first **tray-only** desktop utility (Windows 10/11 + Linux, macOS later) for practising Mostafa Saad's Junior Training Sheet V7.0 (1,158 placements, 1,146 unique problems, levels A–D3).
@@ -34,12 +34,15 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 8)
-- [ ] P8.1 Notification service through the platform adapter: Windows toast (package identity: MSIX dev build or `winapp run`), libnotify on Linux; silent by default
-- [ ] P8.2 Scheduler in Rust: the habit reminder N minutes before on habit days (FR-81); what happens at the start time itself is OQ-25 → escalate, implement only the reminder
-- [ ] P8.3 Session-ended event (G-16): exists since Phase 3; confirm it is exposed to the shell, no summary screen
-- [ ] P8.4 `PHASE-8.md`
+## Current phase plan (Phase 9)
+- [ ] P9.1 Accessibility: axe pass, keyboard-only walkthrough, focus order, names, contrast in both themes, reduced motion (NFR-7)
+- [ ] P9.2 Performance: idle CPU, memory, flyout open < 150 ms warm (NFR-4); 8-hour soak, drift < 1 s/h (NFR-5)
+- [ ] P9.3 Resilience: corrupt DB, backup rotation, disk full, clock change, DST, midnight (EC-5, EC-6)
+- [ ] P9.4 Strings externalised (NFR-12); no mock data or harness in release builds
+- [ ] P9.5 Visual regression in both WebView engines; document tolerances
+- [ ] P9.6 `PHASE-9.md`
 
+Phase 8 (done with exceptions): P8.1–P8.4 ✓ · silent notifications (Windows toast seen on screen; Linux libnotify not built here) · habit reminder in the Rust scheduler, once per habit day, skipped when missed · Windows E2E: Settings → one reminder in the real app · OQ-25 → Q-6, OQ-26 → Q-7 (placeholder copy) · Ubuntu Not verified.
 Phase 7 (done with exceptions): P7.1–P7.7 ✓ · AC-50…56 tests + axe on all four tabs · shots 50–59 0 px vs the prototype in the real App's test mode (Chromium + WebKit, both themes; WebKit 57 scrollbar thumb allowed: 20 sheet topics vs 15) · challenge totals count each code once (G-8; the prototype counts rows) · Windows E2E opens Settings and sees the new default length · Q-5 raised (launch-at-login entry point) · Ubuntu Not verified.
 Phase 6 (done with exceptions): P6.1–P6.8 ✓ · AC-30…43 tests + axe · upper area 0 px vs the prototype for shots 30–38, 40–43, 45–48 and the real App in test mode 0 px for whole-flyout shots 01–04 (Chromium + WebKit, both themes) · fixes: Problems colour scoped to its block, watch-first on the whole lesson set · Ubuntu and small screens Not verified.
 Phase 5 (done with exceptions): P5.1–P5.6 ✓ · sleep → Paused at the last heartbeat · tray tooltip ticks while hidden · edge-keeping resize · autostart adapter (off by default) · Windows E2E PASS (Esc/hidden timing, kill/recover, accept) · Ubuntu, real tray click and real sleep Not verified.

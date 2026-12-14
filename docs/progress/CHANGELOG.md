@@ -62,3 +62,7 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P7.5 · Appearance: theme and Problems colour swatches; History stays Sky · a7f1f72
 2026-12-14 · P7.6 · AC-50…56 tests (17 Settings + 6 app) and axe; shots 50–59 0 px vs the prototype in Chromium + WebKit, both themes; Windows E2E Settings step PASS · a7f1f72, d1fed46, 54b035d
 2026-12-14 · P7.7 · PHASE-7.md, tracker, roadmap, STATUS, TD-30, Q-5 · (this commit)
+2026-12-14 · P8.1 · Silent notifications through PlatformServices::notify: Windows toast (package AUMID / debug PowerShell AUMID), Linux org.freedesktop.Notifications with suppress-sound; real toast checked on Windows · c46b948
+2026-12-14 · P8.2 · Habit reminder scheduler in Rust (heartbeat, local time, once per habit day, skipped when missed); the card sends the habit; OQ-25 escalated as Q-6, OQ-26 as Q-7 · c46b948, b276f3e
+2026-12-14 · P8.3 · Session-ended event confirmed on Tracker.onSessionEnded (since P3); no summary screen (OQ-27) · —
+2026-12-14 · P8.4 · PHASE-8.md, tracker, roadmap, STATUS, TD-31, Q-6, Q-7 · (this commit)

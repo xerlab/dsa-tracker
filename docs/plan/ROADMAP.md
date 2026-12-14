@@ -205,10 +205,10 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 8: Notifications and scheduling (only what is decided)
-- [ ] P8.1 Notification service through the platform adapter: Windows toast (needs package identity, so test via an MSIX dev build or `winapp run`) and libnotify on Linux. Silent by default.
-- [ ] P8.2 Scheduler in Rust: the habit reminder N minutes before on habit days (FR-81 setting). **What happens at the habit start time is OQ-25, so escalate it and implement only the reminder.**
-- [ ] P8.3 Expose a session-ended event (G-16). No summary screen.
-- [ ] P8.4 `PHASE-8.md`.
+- [x] P8.1 Notification service through the platform adapter: Windows toast (needs package identity, so test via an MSIX dev build or `winapp run`) and libnotify on Linux. Silent by default.
+- [x] P8.2 Scheduler in Rust: the habit reminder N minutes before on habit days (FR-81 setting). **What happens at the habit start time is OQ-25, so escalate it and implement only the reminder.**
+- [x] P8.3 Expose a session-ended event (G-16). No summary screen.
+- [x] P8.4 `PHASE-8.md`.
 
 **Exit:** the reminder works on both OSs [W][U][H], and the open items are recorded. **Covers:** FR-80, FR-81 (reminder), EC-22 (escalated).
 
