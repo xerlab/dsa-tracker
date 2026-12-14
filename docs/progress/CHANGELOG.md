@@ -23,4 +23,14 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P2.3 · IconButton, Button, SegmentedControl, IconSwitch, Switch, Stepper, Dot, Select, TimeSelect, Flyout, Divider, SettingRow, Tooltip · ae7d8fd
 2026-12-14 · P2.4 · TimerRing (icon), TimeReadout, Clock (Manrope 200/56/--fg2 + hundredths), Tag, KindTag, ProblemTitle, SessionTimer · ae7d8fd
 2026-12-14 · P2.5 · Gallery + Playwright pixel parity with the prototype components (16 cases, 0 px diff) and reduced-motion check · b62310a
-2026-12-14 · P2.6 · PHASE-2.md, tracker, STATUS · (this commit)
+2026-12-14 · P2.6 · PHASE-2.md, tracker, STATUS · 3d4ba5d
+2026-12-14 · P3.1 · SQLite schema v2 + migrations (v1 backfilled), WAL, VACUUM INTO backups before migrations and daily (keep 7); settings defaults merged in core · f5818bc
+2026-12-14 · P3.2 · Append-only event log with compensating undo events; Rust stamps and persists each event in one transaction · 2a9e4b9, f5818bc
+2026-12-14 · P3.3 · Rust clock stamps every event; heartbeat for every running attempt via running_after; pause_running("suspend") hook (OS wiring in P5) · f5818bc
+2026-12-14 · P3.4 · Attempt state machine and guards incl. G-1, G-2 (✓ again = same undo) and G-11 (6 s) · 2a9e4b9
+2026-12-14 · P3.5 · Interval maths: pause, leave, reset, sleep, reboot, wall shift, midnight split · 2a9e4b9
+2026-12-14 · P3.6 · Today's plan per G-9/G-10 (next unsolved in sheet order, target 3, remove/restore, next-day rebuild) · 2a9e4b9
+2026-12-14 · P3.7 · Selectors: status, done counts, level/topic/subtopic/challenge progress, History aggregates, session ring · 2a9e4b9
+2026-12-14 · P3.8 · Recovery → Paused at the last heartbeat for any running attempt; domain kill/recover test · f5818bc
+2026-12-14 · P3.9 · fast-check properties; core branch coverage 92 % with a 90 % gate in CI · 2a9e4b9
+2026-12-14 · P3.10 · PHASE-3.md, tracker, STATUS, TD-16…19 · (this commit)

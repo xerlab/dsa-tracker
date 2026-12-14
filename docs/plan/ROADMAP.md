@@ -98,16 +98,16 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 3: Core domain and persistence
-- [ ] P3.1 SQLite schema and migrations (`data-model.md` §3 + `problem_subtopic`), WAL, backups (P4), and the settings store with the defaults in §3.1 (default problem length 30 min).
-- [ ] P3.2 Event log, with compensating-event Undo (`state-management.md` §5).
-- [ ] P3.3 Rust clock: monotonic and wall time, boot id, a ≥1 Hz heartbeat, and suspend/resume hooks (G-12).
-- [ ] P3.4 Attempt state machine and guards (`state-management.md` §2), including G-1 (phases while paused), G-2 (single undo that cancels the advance) and G-11 (6 s undo).
-- [ ] P3.5 Interval maths: pause, defer, reset, suspend gaps, reboot (boot id), midnight split.
-- [ ] P3.6 Plan generation per G-9 and G-10 (next unsolved in sheet order, target 3, skip/defer/remove rules).
-- [ ] P3.7 Selectors: problem status (accept beats a later deferral), level, topic, subtopic and challenge progress, history day aggregates, session progress (G-14 rules).
-- [ ] P3.8 Recovery: crash → Paused at the last heartbeat (FR-92, EC-3), with tests.
-- [ ] P3.9 Property tests (fast-check) on the timing and counting invariants. Aim for ≥90% branch coverage on `core`.
-- [ ] P3.10 `PHASE-3.md`.
+- [x] P3.1 SQLite schema and migrations (`data-model.md` §3 + `problem_subtopic`), WAL, backups (P4), and the settings store with the defaults in §3.1 (default problem length 30 min).
+- [x] P3.2 Event log, with compensating-event Undo (`state-management.md` §5).
+- [x] P3.3 Rust clock: monotonic and wall time, boot id, a ≥1 Hz heartbeat, and suspend/resume hooks (G-12).
+- [x] P3.4 Attempt state machine and guards (`state-management.md` §2), including G-1 (phases while paused), G-2 (single undo that cancels the advance) and G-11 (6 s undo).
+- [x] P3.5 Interval maths: pause, defer, reset, suspend gaps, reboot (boot id), midnight split.
+- [x] P3.6 Plan generation per G-9 and G-10 (next unsolved in sheet order, target 3, skip/defer/remove rules).
+- [x] P3.7 Selectors: problem status (accept beats a later deferral), level, topic, subtopic and challenge progress, history day aggregates, session progress (G-14 rules).
+- [x] P3.8 Recovery: crash → Paused at the last heartbeat (FR-92, EC-3), with tests.
+- [x] P3.9 Property tests (fast-check) on the timing and counting invariants. Aim for ≥90% branch coverage on `core`.
+- [x] P3.10 `PHASE-3.md`.
 
 **Exit:** the core test suite is green with coverage met; kill-and-recover loses ≤1 s; migrations are tested from an empty DB and from v1. **Covers:** FR-30…36, FR-90…92, BR-1…16, EC-3…6, NFR-3, NFR-5, NFR-9, NFR-10.
 

@@ -35,13 +35,13 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | FR-24 | The session time is shown at the right of the bottom bar and is not duplicated anywhere else in the card. | 4 | Todo |  |  |
 | FR-25 | Blind mode hides topic classification in the card ("topic hidden"). | 4 | Todo |  |  |
 | FR-26 | Theme toggle (☾/☀) in the top row switches light and dark immediately and persists the choice. | 4 | Todo |  |  |
-| FR-30 | The problem timer runs in countdown (time left to target) or stopwatch (time spent) display. The top-row toggl… | 3,4 | Todo |  |  |
-| FR-31 | The target is the default problem length (30 min, set in Settings) or, when "Adjust by difficulty" is on, the … | 3,4 | Todo |  |  |
+| FR-30 | The problem timer runs in countdown (time left to target) or stopwatch (time spent) display. The top-row toggl… | 3,4 | Todo | `packages/core/src/domain/tracker.test.ts` | P3: the clock mode is recorded per attempt (`clockMode`); the display toggle is P4. |
+| FR-31 | The target is the default problem length (30 min, set in Settings) or, when "Adjust by difficulty" is on, the … | 3,4 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: `targetFor` = 30 min default or the sheet pace with "Adjust by difficulty" (missing difficulty → default). UI in P4/P7. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | FR-32 | Overtime: past the target the clock turns rose and shows the time past the target with no "+" sign. The status… | 3,4 | Todo |  |  |
 | FR-33 | The clock shows hundredths of a second (small, dim, same baseline), animated per frame while running and stati… | 3,4 | Todo |  |  |
-| FR-34 | Session time adds up active attempt time across problems. It excludes paused time and time when no attempt is … | 3,4 | Todo |  |  |
-| FR-35 | Timing continues while the flyout is closed. Closing the flyout never pauses. | 3,4 | Todo |  |  |
-| FR-36 | Time is measured from a monotonic clock and stored as timestamped intervals, so a crash, sleep or reboot never… | 3,4 | Todo |  |  |
+| FR-34 | Session time adds up active attempt time across problems. It excludes paused time and time when no attempt is … | 3,4 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/properties.test.ts` | P3: session time = running time of the session's intervals; paused time excluded; reset removes it, Undo restores it. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| FR-35 | Timing continues while the flyout is closed. Closing the flyout never pauses. | 3,4 | In progress | `tests/kill_recover.rs` | P3: Rust owns the clock and the heartbeat; nothing in the domain depends on the WebView being visible. Hidden-flyout run is P5. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| FR-36 | Time is measured from a monotonic clock and stored as timestamped intervals, so a crash, sleep or reboot never… | 3,4 | In progress | `packages/core/src/domain/attempt.test.ts`; `packages/core/src/domain/time.test.ts`; `packages/core/src/domain/properties.test.ts`; `tests/kill_recover.rs` | P3: events stamped wall + monotonic (suspend-excluding) + boot id; intervals never span boots; sleep/reboot/wall-shift tests. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | FR-40 | When the current problem is Ready and has unwatched lesson videos before it, the status line shows the next vi… | 1,4 | Todo |  |  |
 | FR-41 | A camera-in-circle control turns into a ✓ on hover. Clicking it marks the video watched (animated) and the nex… | 1,4 | Todo |  |  |
 | FR-42 | Lesson videos never block starting the problem. Once all are watched or the problem is started, the line retur… | 1,4 | Todo |  |  |
@@ -78,30 +78,30 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 | FR-80 | Notifications are optional and quiet, never with a sound by default. Routine events get silent visual feedback… | 8 | Todo |  |  |
 | FR-81 | The habit reminder (if enabled) fires N minutes before the habit start time on habit days. | 8 | Todo |  |  |
 | FR-82 | The tray icon or tooltip reflects the running state and time. The prototype's taskbar pill shows "‹clock› · ‹p… | 5 | Todo |  |  |
-| FR-90 | All personal data is stored locally and survives restarts. No account is required. | 3 | Todo |  |  |
-| FR-91 | Attempts, events, settings and challenges persist immediately (write-through). A crash loses at most the last … | 3 | Todo |  |  |
-| FR-92 | After an unexpected exit, the running attempt is restored as paused, with time up to the last persisted heartb… | 3 | In progress | `store.rs` recovery tests; `tests/kill_recover.rs` | P0: open interval closed at last heartbeat, restored Paused. Full attempt machine in P3. |
+| FR-90 | All personal data is stored locally and survives restarts. No account is required. | 3 | In progress | `src-tauri/src/domain.rs` tests; `src-tauri/src/store.rs` tests | P3: SQLite schema v2 in the OS app-data dir; all personal data local; survives reopen. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| FR-91 | Attempts, events, settings and challenges persist immediately (write-through). A crash loses at most the last … | 3 | In progress | `src-tauri/src/domain.rs` tests; `tests/kill_recover.rs` | P3: every command is one write-through transaction; heartbeat 500 ms; kill loses < 1 s. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| FR-92 | After an unexpected exit, the running attempt is restored as paused, with time up to the last persisted heartb… | 3 | In progress | `src-tauri/src/store.rs` tests; `src-tauri/src/domain.rs` tests; `tests/kill_recover.rs` | P3: recovery for every attempt with an open interval (`running_after`), closed at the last heartbeat with a `pause {reason:"recovered"}`; idempotent. Windows only; Ubuntu run waits on Q-1/Q-2. |
 
 ## Business rules (PRD §5)
 
 | ID | Summary | Phase | Status | Tests | Evidence / notes |
 |---|---|---|---|---|---|
-| BR-1 | A problem is done when it has an accepted attempt (with or without help). Done counts once per problem, whatev… | 3 | Todo |  |  |
-| BR-2 | With help is an attribute of an attempt, not a failure. Done counts include with-help problems. | 3 | Todo |  |  |
-| BR-3 | Deferred never counts as done. Deferred time is kept and counts toward session and history time. | 3 | Todo |  |  |
-| BR-4 | Skipped (moved past while untouched) records nothing. | 3 | Todo |  |  |
-| BR-5 | Reset removes the attempt's time from the attempt and the session. Undo restores both. | 3 | Todo |  |  |
-| BR-6 | Accepting never starts the next timer. Starting always needs an explicit ▶. | 3 | Todo |  |  |
-| BR-7 | Overtime never ends, fails or defers an attempt automatically. | 3 | Todo |  |  |
-| BR-8 | Opening the title link never changes timing. Opening the video solution marks with help, which can be undone. | 3 | Todo |  |  |
-| BR-9 | Switching countdown and stopwatch never changes recorded time. | 3 | Todo |  |  |
-| BR-10 | The countdown target is fixed when the attempt starts. Changing the setting later doesn't retarget a running a… | 3 | Todo |  |  |
+| BR-1 | A problem is done when it has an accepted attempt (with or without help). Done counts once per problem, whatev… | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/selectors.test.ts` | P3: done = accepted or helped, unique per canonical code (level, topic, global, challenge counts). Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-2 | With help is an attribute of an attempt, not a failure. Done counts include with-help problems. | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/selectors.test.ts` | P3: help is an attempt flag; helped counts as done (G-14). Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-3 | Deferred never counts as done. Deferred time is kept and counts toward session and history time. | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/selectors.test.ts` | P3: deferred is not done; its time counts in session and history. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-4 | Skipped (moved past while untouched) records nothing. | 3 | Todo |  | P3: skip has no command and records nothing by construction; the ‹ › switcher is P4. |
+| BR-5 | Reset removes the attempt's time from the attempt and the session. Undo restores both. | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/attempt.test.ts` | P3: reset removes attempt and session time; Undo restores both, and a running attempt reopens. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-6 | Accepting never starts the next timer. Starting always needs an explicit ▶. | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: accept never appends a start; the next attempt starts only on an explicit toggle. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-7 | Overtime never ends, fails or defers an attempt automatically. | 3 | Todo |  | P3: no automatic event exists (overtime is display only); test with the clock in P4. |
+| BR-8 | Opening the title link never changes timing. Opening the video solution marks with help, which can be undone. | 3 | Todo | `packages/core/src/domain/tracker.test.ts` | P3: help mark / unmark with Undo exist; opening links (and the video → help) is P4. |
+| BR-9 | Switching countdown and stopwatch never changes recorded time. | 3 | Todo |  | P3: recorded time never depends on the display mode by construction; toggle test in P4. |
+| BR-10 | The countdown target is fixed when the attempt starts. Changing the setting later doesn't retarget a running a… | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: target and source frozen on the attempt at its first start; later setting changes don't retarget. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | BR-11 | Challenge scope (level / topic / topicLevel) selects problems by level and/or topic family. Progress = done pr… | 7 | Todo |  |  |
 | BR-12 | Challenge "Today" counts problems in scope first accepted today. Sessions = days with time on in-scope problem… | 7 | Todo |  |  |
 | BR-13 | Challenge daily target = ceil(left / days left). Below 1 a day it's shown as "N a week". The pace rule is OQ-2… | 7 | Todo |  |  |
 | BR-14 | Week starts on Saturday (Cairo locale). | 6 | Todo |  |  |
-| BR-15 | All solving activity, whatever its mode or challenge, updates every progress view (levels, topics, challenges,… | 3 | Todo |  |  |
-| BR-16 | Undoable events stay undoable for a limited time (6 s in the prototype, OQ-5). After that, use the menu equiva… | 3 | Todo |  |  |
+| BR-15 | All solving activity, whatever its mode or challenge, updates every progress view (levels, topics, challenges,… | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: one event log; every view is derived from it; `subscribe` notifies on every change. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| BR-16 | Undoable events stay undoable for a limited time (6 s in the prototype, OQ-5). After that, use the menu equiva… | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: `activeUndo` holds the last undoable event for 6 s (OQ-5 value from the prototype). Windows only; Ubuntu run waits on Q-1/Q-2. |
 
 ## Edge cases (PRD §8)
 
@@ -109,10 +109,10 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 |---|---|---|---|---|---|
 | EC-1 | The browser fails to open the URL | 4 | Todo |  |  |
 | EC-2 | The flyout closes during an attempt | 5 | Todo |  |  |
-| EC-3 | Crash, kill, power loss | 3 | In progress | `tests/kill_recover.rs` | P0: kill → relaunch Paused, ≤1 s loss (measured 488 ms). |
-| EC-4 | The system sleeps or hibernates during an attempt | 3,5 | Todo |  |  |
-| EC-5 | An attempt runs past midnight | 3 | Todo |  |  |
-| EC-6 | The system clock changes or a DST shift happens | 3 | Todo |  |  |
+| EC-3 | Crash, kill, power loss | 3 | In progress | `src-tauri/src/store.rs` tests; `src-tauri/src/domain.rs` tests; `tests/kill_recover.rs` | P3: real process kill → Paused, ≤1 s lost, for the skeleton and a domain attempt. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| EC-4 | The system sleeps or hibernates during an attempt | 3,5 | In progress | `packages/core/src/domain/attempt.test.ts`; `src-tauri/src/store.rs` tests; `packages/core/src/domain/properties.test.ts` | P3: the monotonic clock excludes sleep (TD-5); `pause_running("suspend")` hook; OS notification wiring in P5. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| EC-5 | An attempt runs past midnight | 3 | In progress | `packages/core/src/domain/time.test.ts`; `packages/core/src/domain/properties.test.ts` | P3: running time split at local midnight into History days; a session may cross midnight. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| EC-6 | The system clock changes or a DST shift happens | 3 | In progress | `packages/core/src/domain/attempt.test.ts` | P3: durations use monotonic time only, so a wall-clock or DST change never alters them; days use the recorded offset. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | EC-7 | Accepting the last problem in today's list | 4 | Todo |  |  |
 | EC-8 | Undo after the card has advanced | 4 | Todo |  |  |
 | EC-9 | A problem has no difficulty (261 rows) | 1,4 | In progress | `load.test.ts` (sheetPaceMinutes) | P1: 261 untagged rows have difficulty null; sheetPaceMinutes returns null so callers use the default length (P3/P4). |
@@ -136,14 +136,14 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 |---|---|---|---|---|---|
 | NFR-1 | Platforms: Windows 10 (1809+) and 11, and Linux, from one shared codebase, and extensible to macOS. | 0,5,10 | In progress | `tools/e2e/skeleton-kill-recover.ps1`; CI matrix `.github/workflows/ci.yml` | P0: one codebase builds and runs on Windows 10 (local). Linux build/run not yet verified (Q-1/Q-2). |
 | NFR-2 | Distribution: Microsoft Store via MSIX, plus Linux packages. | 10 | Todo |  |  |
-| NFR-3 | Local-first and offline: every feature except judge sync and opening links works with no network. | 3 | Todo |  |  |
+| NFR-3 | Local-first and offline: every feature except judge sync and opening links works with no network. | 3 | In progress | `src-tauri/src/domain.rs` tests | P3: the domain and store make no network call; catalog and ratings are bundled. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | NFR-4 | Lightweight: idle memory ideally under 150 MB, idle CPU about 0%, and the flyout opens in under 150 ms after w… | 9 | Todo |  |  |
-| NFR-5 | Reliable timing: drift under 1 s per hour; persisted at least every second while running. | 3,9 | Todo |  |  |
+| NFR-5 | Reliable timing: drift under 1 s per hour; persisted at least every second while running. | 3,9 | In progress | `tests/kill_recover.rs` | P3: heartbeat every 500 ms; durations from the monotonic clock. Drift soak in P9. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | NFR-6 | Calm: no modal dialogs during an attempt, no sounds by default, no flashing; motion respects prefers-reduced-m… | 2,4 | In progress | `tools/visual/motion.spec.ts` | P2: reduced motion stops the Dot pulse and popup entry animations (Chromium + WebKit). Card motion (slide, accept beat, 260 ms expand) in P4/P6. |
 | NFR-7 | Accessibility: keyboard-reachable controls; a visible focus ring (2 px plus 1 px inner); targets at least 24 p… | 2–9 | In progress | `packages/design-system/src/components.test.tsx` (roles, names, keyboard, axe) | P2: primitives have accessible names, radio/switch/listbox roles, arrow-key radios, Esc/outside close; axe clean in both themes (contrast not yet measured). Screens in P4–P9. |
 | NFR-8 | Design fidelity: matches the prototype screenshots in both themes (see CLAUDE.md § Design fidelity). | 2,4,6,7 | In progress | `tools/visual/parity.spec.ts` | P2: 16 component cases pixel-identical to the prototype components, both themes, Chromium + WebKit (`docs/progress/evidence/phase-2/`). Screen comparison vs /screenshots from P4. |
-| NFR-9 | Privacy: no telemetry by default, and no data leaves the machine except calls to judge APIs the user enables. | 3 | Todo |  |  |
-| NFR-10 | Data durability: schema migrations are versioned; there's a backup before each migration; the store is never c… | 3 | Todo |  |  |
+| NFR-9 | Privacy: no telemetry by default, and no data leaves the machine except calls to judge APIs the user enables. | 3 | In progress |  | P3: no telemetry code or network client in core or the store. |
+| NFR-10 | Data durability: schema migrations are versioned; there's a backup before each migration; the store is never c… | 3 | In progress | `src-tauri/src/store.rs` tests | P3: versioned migrations (v1 → v2 tested), `VACUUM INTO` backup before each migration and daily, keep 7. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | NFR-11 | Fonts and assets bundled: no CDN at runtime. | 2 | In progress | `npm run build:web` scan (PHASE-2.md) | P2: fonts from @fontsource (26 files bundled), icons inlined by Vite, no external asset URL in the build. Final check on the packaged app in P10. |
 | NFR-12 | Internationalisation-ready: strings externalised; logical CSS properties; digits isolated LTR. Arabic and RTL … | 9 | Todo |  |  |
 
@@ -211,20 +211,20 @@ Generated from PRD v2 and decision-log §F/§G on 14 Dec 2026. If the PRD gains 
 
 | ID | Summary | Phase | Status | Tests | Evidence / notes |
 |---|---|---|---|---|---|
-| G-1 | Phase circles stay visible while paused, with phase time frozen; time is attributed only while running with a … | 3,4 | Todo |  |  |
-| G-2 | The filled ✓ badge and the flash Undo are one undo operation, which also cancels a pending auto-advance. Test … | 3,4 | Todo |  |  |
+| G-1 | Phase circles stay visible while paused, with phase time frozen; time is attributed only while running with a … | 3,4 | In progress | `packages/core/src/domain/attempt.test.ts` | P3: phase changes allowed while paused; phase time attributed only while running. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-2 | The filled ✓ badge and the flash Undo are one undo operation, which also cancels a pending auto-advance. Test … | 3,4 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: ✓ again inside the Undo window undoes the same acceptance (one operation); after it, unaccept → Paused. Auto-advance cancel is P4. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | G-3 | Lessons are imported as ordered lesson groups, classified by row position and link label together (never by a … | 1,4 | In progress | `facts.test.ts` (lesson groups at their source rows) | P1: groups by row position + 'Watch' label; D2:93 UVA 10448 kept as a problem; 16 unlabelled video rows recorded in catalog notes. Watched state in P3/P4. |
 | G-4 | Linux tray: try direct activation (e.g. linux-ksni); test activation and placement separately; fallback = "Ope… | 0,5 | In progress | — | P0: `PlatformInfo.trayClickSupported=false` on Linux → menu-first ('Open DSA Tracker' is the first item); positioning disabled on Wayland. Linux tray not verified (Q-2). linux-ksni direct activation to be tried in P5. |
 | G-5 | Linux targets: Ubuntu LTS (GNOME + AppIndicator) and KDE Plasma primary; verify Wayland and an X11 session; sh… | 0,10 | Todo |  |  |
 | G-6 | Launch at login: off by default, explicit opt-in through the platform adapter. | 5 | In progress | `packages/core/src/platform.test.ts` | P0: `autostart` in PlatformServices, off by default (fake). Real adapters in P5. |
 | G-7 | Keep all raw tags; use the normalised first tag as the topic family for counts; show the 261 unmatched rows un… | 1 | In progress | `facts.test.ts`; `load.test.ts` | P1: raw tags kept, normalised first tag = family, 261 Untagged last with null difficulty. Windows only; Ubuntu CI waits on Q-1. |
-| G-8 | Keep all 1,158 ordered placements; one personal history per canonical code; a solve updates every placement; g… | 1,3 | In progress | `load.test.ts` | P1: all 1,158 ordered placements; one problem per canonical code. Solve-updates-every-placement and unique done counts in P3. |
-| G-9 | Today's plan = the next unsolved problems in sheet order; daily target 3 unique solves drives the session ring… | 3 | Todo |  |  |
-| G-10 | Skipped and deferred items stay reachable in today's plan; unfinished items are reconsidered the next day in s… | 3 | Todo |  |  |
-| G-11 | One 6-second Undo flash for every undoable event. | 3 | Todo |  |  |
-| G-12 | A session starts at the first action that records time or acceptance; it may cross midnight (History splits ti… | 3 | Todo |  |  |
-| G-13 | Countdown on first launch. Manual acceptance on every judge for the MVP; verdict rendering tested with an inje… | 3,4 | Todo |  |  |
-| G-14 | Assisted solves count fully (help flag kept; revision behaviour deferred). Deferred minutes count toward pract… | 3 | Todo |  |  |
+| G-8 | Keep all 1,158 ordered placements; one personal history per canonical code; a solve updates every placement; g… | 1,3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/selectors.test.ts` | P1 ids + P3: one ledger record per canonical code across placements. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-9 | Today's plan = the next unsolved problems in sheet order; daily target 3 unique solves drives the session ring… | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: plan = next unsolved in sheet order, target 3; persisted per day. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-10 | Skipped and deferred items stay reachable in today's plan; unfinished items are reconsidered the next day in s… | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: remove-from-today (with restore); unfinished items return the next day in sheet order. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-11 | One 6-second Undo flash for every undoable event. | 3 | In progress | `packages/core/src/domain/tracker.test.ts` | P3: one 6 s Undo for accept, leave, reset, help marks. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-12 | A session starts at the first action that records time or acceptance; it may cross midnight (History splits ti… | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `src-tauri/src/store.rs` tests | P3: a session starts at the first start/accept and ends by time or problem count; suspend pause hook. Windows only; Ubuntu run waits on Q-1/Q-2. |
+| G-13 | Countdown on first launch. Manual acceptance on every judge for the MVP; verdict rendering tested with an inje… | 3,4 | Todo | `packages/core/src/domain/tracker.test.ts` | P3: countdown default; manual acceptance; verdict event stored. Rendering in P4. |
+| G-14 | Assisted solves count fully (help flag kept; revision behaviour deferred). Deferred minutes count toward pract… | 3 | In progress | `packages/core/src/domain/tracker.test.ts`; `packages/core/src/domain/selectors.test.ts` | P3: assisted solves count fully; deferred minutes count toward practice time. Windows only; Ubuntu run waits on Q-1/Q-2. |
 | G-15 | Ship structured practice first; Blind mode stays behind a seam until its entry point is approved; keep the "Ea… | 4 | Todo |  |  |
-| G-16 | Box clicks select only; challenges track progress without rewriting today's queue; a session-ended event is ex… | 3,6 | Todo |  |  |
+| G-16 | Box clicks select only; challenges track progress without rewriting today's queue; a session-ended event is ex… | 3,6 | Todo | `packages/core/src/domain/tracker.test.ts` | P3: session-ended event (`onSessionEnded`); challenges never rewrite the plan. Box clicks are P6. |
 | G-17 | Theme: light on first launch, then persist the user's choice. Bundle ID: a development-only ID until the produ… | 0 | In progress | — | P0: development-only bundle ID `local.dsatracker.dev` (tauri.conf.json). Theme part (light on first launch, persisted) in P4/P7. |

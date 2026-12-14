@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 1 · Curriculum catalog** (in progress) |
+| Current phase | **Phase 4 · Actions Card** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | 0 of 11 phases done · Phase 0 **complete with exceptions** (`PHASE-0.md`: Ubuntu + hosted CI blocked by Q-1/Q-2; tray click needs a human) · tracker: In progress 9 · Todo 179 |
+| Overall | Phases 0–3 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 59 · Todo 129 |
 | Blockers | none blocking. Q-1 (GitHub repo + CI) and Q-2 (Linux test machine) are open; work continues with local runs. |
 
 ## Understanding
@@ -34,18 +34,16 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 3)
-- [ ] P3.1 SQLite schema + migrations (data-model §3 + problem_subtopic), WAL, settings store with §3.1 defaults (30 min)
-- [ ] P3.2 Event log with compensating-event Undo (state-management §5)
-- [ ] P3.3 Rust clock: monotonic + wall, boot id, ≥1 Hz heartbeat, suspend/resume hooks (G-12)
-- [ ] P3.4 Attempt state machine + guards (G-1, G-2, G-11)
-- [ ] P3.5 Interval maths: pause, defer, reset, suspend gaps, reboot, midnight split
-- [ ] P3.6 Plan generation (G-9, G-10)
-- [ ] P3.7 Selectors: status, level/topic/subtopic/challenge progress, history day aggregates, session progress (G-14)
-- [ ] P3.8 Recovery → Paused at the last heartbeat (FR-92, EC-3)
-- [ ] P3.9 Property tests (fast-check); ≥90% branch coverage on core
-- [ ] P3.10 `PHASE-3.md`
+## Current phase plan (Phase 4)
+- [ ] P4.1 Card layout: top row (problem-actions menu, countdown/stopwatch toggle, theme, gear, chevron), 40 px ring + ✓ badge, title/subtitle/video icon/knowledge marker, Manrope 200 56 px clock with hundredths, ↺ on the baseline
+- [ ] P4.2 Bottom bar: status line (flash > watch-first > status), phase circles (28/16, keys 1–4), outlined ‹ ›, session time, session ring + tooltip
+- [ ] P4.3 Behaviours: start opens the URL, accept → 650 ms beat → slide to Ready, defer/skip, reset, video help, verdict display, overtime without "+", "(sheet pace)"
+- [ ] P4.4 Watch-first lesson line with persisted watched state
+- [ ] P4.5 Problem-actions menu (FR-20); blind mode behind a seam (G-15)
+- [ ] P4.6 Unit, component and e2e tests for AC-1…15, AC-20; visual regression for shots 02–21 (both themes)
+- [ ] P4.7 `PHASE-4.md`
 
+Phase 3 (done with exceptions): P3.1–P3.10 ✓ · core branches 92 % · kill/recover < 1 s for domain attempts · suspend hook not wired to the OS yet (P5) · Ubuntu waits on Q-1/Q-2.
 Phase 2 (done with exceptions): P2.1–P2.6 ✓ · gallery pixel-identical to the prototype components · PO review of visuals and Ubuntu run open.
 Phase 1 (done with exceptions): P1.1–P1.6 ✓ · three sheet-vs-doc differences escalated as Q-3 · Ubuntu run waits on Q-1.
 Phase 0 (done with exceptions): P0.1–P0.7, P0.9 ✓ · P0.8 Windows ✓ / Ubuntu + tray click Not verified.
