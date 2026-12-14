@@ -1,7 +1,7 @@
 //! Phase 0 walking-skeleton domain: one hard-coded problem with start / pause / resume,
 //! persisted as events with a heartbeat. Replaced by the full attempt machine in Phase 3.
 
-use crate::clock::Clock;
+use crate::clock::{Clock, Stamp};
 use crate::store::{Result, Store};
 use crate::timing::{summarize, EventKind, Status};
 use serde::Serialize;
@@ -76,25 +76,26 @@ impl Skeleton {
         Ok((self.state()?, status == Status::Ready))
     }
 
-    /// Pause a running attempt (quit, suspend). No-op otherwise.
+    /// Pause every running attempt (quit, suspend), the skeleton's and the domain's. No-op otherwise.
     pub fn pause_if_running(&mut self, reason: &str) -> Result<()> {
-        let now = self.clock.now();
-        if summarize(&self.store.events(&self.attempt_id)?, Some(&now)).status == Status::Running {
-            let payload = serde_json::json!({ "reason": reason }).to_string();
-            self.store
-                .append(&self.attempt_id, EventKind::Pause, &now, Some(&payload))?;
-        }
+        self.store.pause_running(&self.clock.now(), reason)?;
         Ok(())
+    }
+
+    /// The store, for the domain commands (Phase 4 replaces the skeleton with the card).
+    pub fn store(&self) -> &Store {
+        &self.store
+    }
+
+    pub fn now(&self) -> Stamp {
+        self.clock.now()
     }
 
     /// Called by the heartbeat thread (≥1 Hz). Persists the heartbeat while running and returns the
     /// state so the tray tooltip can mirror it (FR-82) while the WebView is hidden.
     pub fn tick(&self) -> Result<SkeletonState> {
-        let state = self.state()?;
-        if state.status == Status::Running {
-            self.store.heartbeat(&self.attempt_id, &self.clock.now())?;
-        }
-        Ok(state)
+        self.store.heartbeat_running(&self.clock.now())?;
+        self.state()
     }
 }
 

@@ -2,10 +2,10 @@
 //! Every event carries a wall-clock time (calendar days) and a monotonic time + boot id (durations).
 
 use crate::platform::PlatformServices;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Stamp {
     /// RFC 3339 with the local offset, e.g. "2026-12-07T19:42:00+02:00".

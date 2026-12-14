@@ -1,6 +1,7 @@
 //! DSA Tracker backend: owns the clock, storage and the tray shell (architecture.md §2).
 
 pub mod clock;
+pub mod domain;
 pub mod heartbeat;
 pub mod platform;
 mod shell;
@@ -31,6 +32,99 @@ fn skeleton_toggle(app: AppHandle, core: tauri::State<'_, Core>) -> Result<Skele
     let (state, _) = core.lock().map_err(err)?.toggle().map_err(err)?;
     update_tray(&app, &state);
     Ok(state)
+}
+
+// ---- Domain store (packages/core DomainStore over invoke; Rust stamps every event) ----
+
+fn with_core<T>(
+    core: &tauri::State<'_, Core>,
+    f: impl FnOnce(&Skeleton) -> domain::DResult<T>,
+) -> Result<T, String> {
+    let core = core.lock().map_err(err)?;
+    f(&core).map_err(err)
+}
+
+#[tauri::command]
+fn domain_snapshot(core: tauri::State<'_, Core>) -> Result<domain::Snapshot, String> {
+    with_core(&core, |c| c.store().snapshot(c.now()))
+}
+
+#[tauri::command]
+fn domain_now(core: tauri::State<'_, Core>) -> Result<clock::Stamp, String> {
+    with_core(&core, |c| Ok(c.now()))
+}
+
+#[tauri::command]
+fn domain_append(
+    app: AppHandle,
+    core: tauri::State<'_, Core>,
+    req: domain::AppendRequest,
+) -> Result<domain::AppendResult, String> {
+    let r = with_core(&core, |c| c.store().append_domain(&req, &c.now()))?;
+    let _ = app.emit("domain-changed", r.event.seq);
+    Ok(r)
+}
+
+#[tauri::command]
+fn domain_session_start(core: tauri::State<'_, Core>) -> Result<domain::Session, String> {
+    with_core(&core, |c| c.store().start_session(&c.now()))
+}
+
+#[tauri::command]
+fn domain_session_end(core: tauri::State<'_, Core>, id: String) -> Result<domain::Session, String> {
+    with_core(&core, |c| c.store().end_session(&id, &c.now()))
+}
+
+#[tauri::command]
+fn domain_set_setting(
+    core: tauri::State<'_, Core>,
+    key: String,
+    value: serde_json::Value,
+) -> Result<(), String> {
+    with_core(&core, |c| c.store().set_setting(&key, &value))
+}
+
+#[tauri::command]
+fn domain_set_plan(
+    core: tauri::State<'_, Core>,
+    date: String,
+    items: Vec<domain::PlanItem>,
+) -> Result<(), String> {
+    with_core(&core, |c| c.store().set_plan(&date, &items))
+}
+
+#[tauri::command]
+fn domain_set_watched(
+    core: tauri::State<'_, Core>,
+    video_id: String,
+    watched: bool,
+) -> Result<(), String> {
+    with_core(&core, |c| {
+        c.store().set_watched(&video_id, watched, &c.now())
+    })
+}
+
+#[tauri::command]
+fn domain_save_challenge(
+    core: tauri::State<'_, Core>,
+    challenge: domain::Challenge,
+) -> Result<(), String> {
+    with_core(&core, |c| c.store().save_challenge(&challenge, &c.now()))
+}
+
+#[tauri::command]
+fn domain_delete_challenge(core: tauri::State<'_, Core>, id: String) -> Result<(), String> {
+    with_core(&core, |c| c.store().delete_challenge(&id, &c.now()))
+}
+
+/// Power hook (P3.3, G-12): the OS is about to sleep. Running attempts are paused with reason
+/// "suspend". The suspend-excluding monotonic clock already keeps sleep out of recorded time
+/// (TD-5); this marks the pause. The OS notification wiring arrives with the platform layer.
+pub fn on_suspend(app: &AppHandle) {
+    if let Ok(mut core) = app.state::<Core>().lock() {
+        let _ = core.pause_if_running("suspend");
+    }
+    let _ = app.emit("domain-changed", ());
 }
 
 #[tauri::command]
@@ -180,6 +274,16 @@ pub fn run() {
             platform_tray_status,
             platform_flyout_hide,
             platform_flyout_height,
+            domain_snapshot,
+            domain_now,
+            domain_append,
+            domain_session_start,
+            domain_session_end,
+            domain_set_setting,
+            domain_set_plan,
+            domain_set_watched,
+            domain_save_challenge,
+            domain_delete_challenge,
         ])
         .run(tauri::generate_context!())
         .expect("error while running DSA Tracker");
