@@ -21,6 +21,8 @@ async function ready(page: Page, theme: string) {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`components match the prototype (${theme})`, async ({ page }, info) => {
+    // Every case is checked in this one test (~30 cases × 2 screenshots), so allow more than the default 30 s.
+    test.setTimeout(120_000);
     await ready(page, theme);
     if (EVIDENCE) {
       mkdirSync(EVIDENCE, { recursive: true });

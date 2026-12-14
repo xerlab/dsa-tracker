@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Actions Card parity cases (P4.6): the prototype's own CardV3 with the approved variants (Explore.tsx)
  * next to the production ActionsCard, both built from one spec. Static moments only (no live timers).
  */
@@ -55,11 +55,14 @@ interface Spec {
   pending?: number;
   flash?: { text: string; tone: Flash['tone']; icon: ProtoFlash['icon']; undo?: boolean };
   targetFromSheet?: boolean;
+  blind?: boolean;
+  /** Our elapsed time when it must differ from `elapsed` (see card-solving-thinking). */
+  elapsedMs?: number;
 }
 
 const ZERO = { read: 0, think: 0, code: 0, debug: 0 };
 
-function views(s: Spec): { ours: CardView; proto: CardModel; flash: Flash | null } {
+function views(s: Spec): { ours: CardView; proto: CardModel; flash: Flash | null; blind: boolean } {
   const videos = s.videos ?? [];
   const pendingN = s.pending ?? videos.length;
   const pending = videos.slice(videos.length - pendingN);
@@ -85,7 +88,7 @@ function views(s: Spec): { ours: CardView; proto: CardModel; flash: Flash | null
       resources: [{ label: 'Editorial', url: 'https://example.invalid/e' }],
     },
     phase: s.phase,
-    elapsedMs: s.elapsed * 1000,
+    elapsedMs: s.elapsedMs ?? s.elapsed * 1000,
     target: s.target,
     targetSec: s.target ?? 1800,
     targetFromSheet: !!s.targetFromSheet,
@@ -132,6 +135,7 @@ function views(s: Spec): { ours: CardView; proto: CardModel; flash: Flash | null
     },
     ...(s.target != null ? { target: s.target } : {}),
     targetFromSheet: !!s.targetFromSheet,
+    ...(s.blind ? { blind: true } : {}),
     session: s.session,
     running: !!s.running,
     flash: s.flash
@@ -172,11 +176,11 @@ function views(s: Spec): { ours: CardView; proto: CardModel; flash: Flash | null
         ...(s.flash.undo ? { action: { label: 'Undo', run: noop } } : {}),
       }
     : null;
-  return { ours, proto, flash };
+  return { ours, proto, flash, blind: !!s.blind };
 }
 
 function pair(id: string, title: string, s: Spec, open?: boolean): Case {
-  const { ours, proto, flash } = views(s);
+  const { ours, proto, flash, blind } = views(s);
   return {
     id,
     title,
@@ -186,6 +190,7 @@ function pair(id: string, title: string, s: Spec, open?: boolean): Case {
         <ActionsCard
           view={ours}
           flash={flash}
+          blind={blind}
           handlers={handlers}
           theme={document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}
           onToggleTheme={noop}
@@ -262,7 +267,7 @@ const CF437 = {
 } as const;
 
 export const cardCases: Case[] = [
-  pair('card-watch', 'Card · Ready with watch-first videos (02)', {
+  pair('card-watch', 'Card Â· Ready with watch-first videos (02)', {
     ...UVA,
     phase: 'untouched',
     elapsed: 0,
@@ -273,7 +278,7 @@ export const cardCases: Case[] = [
     videos: VIDEOS,
     pending: 2,
   }),
-  pair('card-ready', 'Card · Ready, target (04)', {
+  pair('card-ready', 'Card Â· Ready, target (04)', {
     ...CF515,
     phase: 'untouched',
     elapsed: 0,
@@ -282,7 +287,7 @@ export const cardCases: Case[] = [
     acceptedToday: 1,
     n: 2,
   }),
-  pair('card-ready-sheet', 'Card · Ready, sheet pace, easier tag', {
+  pair('card-ready-sheet', 'Card Â· Ready, sheet pace, easier tag', {
     ...CF437,
     phase: 'untouched',
     elapsed: 0,
@@ -292,7 +297,7 @@ export const cardCases: Case[] = [
     acceptedToday: 1,
     n: 3,
   }),
-  pair('card-paused', 'Card · Paused with phases (11)', {
+  pair('card-paused', 'Card Â· Paused with phases (11)', {
     ...CF515,
     phase: 'paused',
     elapsed: 1094,
@@ -303,7 +308,7 @@ export const cardCases: Case[] = [
     acceptedToday: 1,
     n: 2,
   }),
-  pair('card-overtime-paused', 'Card · Paused past the target, helped', {
+  pair('card-overtime-paused', 'Card Â· Paused past the target, helped', {
     ...CF515,
     phase: 'paused',
     elapsed: 1980,
@@ -313,7 +318,7 @@ export const cardCases: Case[] = [
     acceptedToday: 1,
     n: 2,
   }),
-  pair('card-deferred', 'Card · Deferred (16)', {
+  pair('card-deferred', 'Card Â· Deferred (16)', {
     ...CF515,
     phase: 'deferred',
     elapsed: 300,
@@ -322,7 +327,7 @@ export const cardCases: Case[] = [
     acceptedToday: 1,
     n: 2,
   }),
-  pair('card-accepted', 'Card · Accepted with the flash (14)', {
+  pair('card-accepted', 'Card Â· Accepted with the flash (14)', {
     ...UVA,
     phase: 'accepted',
     elapsed: 1380,
@@ -330,9 +335,9 @@ export const cardCases: Case[] = [
     session: 1380,
     acceptedToday: 1,
     n: 1,
-    flash: { text: 'Summation of Four accepted · 23 min', tone: 'ok', icon: 'check', undo: true },
+    flash: { text: 'Summation of Four accepted Â· 23 min', tone: 'ok', icon: 'check', undo: true },
   }),
-  pair('card-stopwatch', 'Card · Stopwatch, paused (19)', {
+  pair('card-stopwatch', 'Card Â· Stopwatch, paused (19)', {
     ...CF437,
     phase: 'paused',
     elapsed: 75,
@@ -342,8 +347,77 @@ export const cardCases: Case[] = [
   }),
   pair(
     'card-menu-open',
-    'Card · Problem actions menu',
+    'Card Â· Problem actions menu',
     { ...CF515, phase: 'paused', elapsed: 600, target: 1800, session: 900, acceptedToday: 0, n: 2 },
     true,
   ),
+  pair('card-opening', 'Card Â· Starting, opening the judge (05)', {
+    ...UVA,
+    phase: 'opening',
+    elapsed: 0,
+    target: 1800,
+    session: 0,
+    running: true,
+    acceptedToday: 0,
+    n: 1,
+  }),
+  pair('card-solving-thinking', 'Card Â· Solving, thinking phase (07)', {
+    ...UVA,
+    phase: 'solving',
+    elapsed: 5,
+    // Under reduced motion the prototype freezes a running countdown's hundredths at .99 (1 − 0);
+    // ours derive from real elapsed time, so 4.01 s shows the same 29:55.99.
+    elapsedMs: 4010,
+    target: 1800,
+    ph: 'think',
+    pt: { read: 4, think: 1, code: 0, debug: 0 },
+    session: 5,
+    running: true,
+    acceptedToday: 0,
+    n: 1,
+  }),
+  pair('card-verdict', 'Card Â· Unaccepted verdict, still solving (10)', {
+    ...UVA,
+    phase: 'solving',
+    elapsed: 2405,
+    target: 1800,
+    verdict: 'Wrong answer on test 4',
+    attempts: 2,
+    session: 2405,
+    running: true,
+    acceptedToday: 0,
+    n: 1,
+  }),
+  pair('card-video-help', 'Card Â· Video opened, counted as help (12)', {
+    ...UVA,
+    phase: 'paused',
+    elapsed: 2410,
+    target: 1800,
+    assisted: true,
+    session: 2410,
+    acceptedToday: 0,
+    n: 1,
+    flash: { text: 'Video opened Â· counted as help', tone: 'acc', icon: 'video' },
+  }),
+  pair('card-reset-flash', 'Card Â· Timer reset flash (18)', {
+    ...CF437,
+    phase: 'untouched',
+    elapsed: 0,
+    target: 1200,
+    targetFromSheet: true,
+    session: 2405,
+    acceptedToday: 1,
+    n: 3,
+    flash: { text: 'Timer reset Â· 1 s removed', tone: 'neutral', icon: 'undo', undo: true },
+  }),
+  pair('card-blind', 'Card Â· Blind mode, topic hidden (20)', {
+    ...CF437,
+    phase: 'untouched',
+    elapsed: 0,
+    target: 1800,
+    session: 2405,
+    acceptedToday: 1,
+    n: 3,
+    blind: true,
+  }),
 ];
