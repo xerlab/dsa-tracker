@@ -420,4 +420,14 @@ export const cardCases: Case[] = [
     n: 3,
     blind: true,
   }),
+  pair('card-long-name', 'Card · Very long problem name (EC-21)', {
+    ...CF515,
+    name: 'A Very Long Problem Name That Keeps Going Well Past The Width Of The Title Column Here',
+    phase: 'paused',
+    elapsed: 600,
+    target: 1800,
+    session: 900,
+    acceptedToday: 0,
+    n: 2,
+  }),
 ];
