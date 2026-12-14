@@ -91,6 +91,19 @@ describe('Problems · Practicing', () => {
     );
   });
 
+  it('a box click only selects the box: no event, no change to today’s plan (G-16, OQ-6)', async () => {
+    const { tracker } = await setup();
+    const before = { version: tracker.version, plan: JSON.stringify(tracker.plan('2026-12-07')) };
+    const cell = problems().getAllByRole('button', { name: / · Not started$/ })[5]!;
+    fireEvent.click(cell);
+    await flush();
+    expect(cell.getAttribute('aria-pressed')).toBe('true');
+    expect(tracker.version).toBe(before.version);
+    expect(JSON.stringify(tracker.plan('2026-12-07'))).toBe(before.plan);
+    fireEvent.click(cell);
+    expect(cell.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('ⓘ lists four statuses that add up; a status filter dims the rest and clears from its chip (AC-32)', async () => {
     await setup();
     fireEvent.click(problems().getByRole('button', { name: 'What the colours mean' }));

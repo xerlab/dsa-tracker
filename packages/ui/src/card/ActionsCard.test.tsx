@@ -212,6 +212,17 @@ describe('Actions Card', () => {
     expect(ui.container.textContent).toContain('2:00');
   });
 
+  it('BR-7: overtime never ends, fails or defers the attempt by itself', async () => {
+    const { store, tracker, ids } = await setup();
+    await click(btn(/^Start problem/));
+    await jump(store, 80 * MIN);
+    expect(status()).toBe('50 min past target · keep going, or › to defer');
+    await jump(store, 4 * 60 * MIN); // well past the session's end too
+    const a = tracker.attemptOf(ids[0]!)!;
+    expect(a.state.phase).toBe('running');
+    expect(runningMs(a.state, store.clock.now())).toBe(320 * MIN);
+  });
+
   it('AC-9: a verdict shows with "still solving" and the attempt keeps running', async () => {
     const { store, tracker, ids } = await setup();
     await click(btn(/^Start problem/));
