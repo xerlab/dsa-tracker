@@ -66,13 +66,14 @@ async function seed(): Promise<MemoryDomainStore> {
   return store;
 }
 
+let created = 2;
+
 void seed().then((store) => {
   document.documentElement.dataset.theme = theme;
   // Behind the flyout's rounded corners: the prototype page's canvas, not the app window's card colour.
   document.body.style.background = 'var(--canvas)';
   document.documentElement.style.background = 'var(--canvas)';
   createRoot(document.getElementById('root')!).render(
-    // The Settings gear arrives with Settings (Phase 7); the test mode shows it so the top row is complete.
-    <App store={store} platform={createFakePlatform()} onOpenSettings={() => {}} />,
+    <App store={store} platform={createFakePlatform()} newId={() => `c${++created}`} />,
   );
 });

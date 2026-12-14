@@ -166,6 +166,27 @@ try {
     $results.debugNames = (@($fly.FindAll($Scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) | Select-Object -First 25) -join ' | '
     $results.debugTips = (Get-Tooltips | Select-Object -Last 4) -join ' | '
   }
+
+  # 7. Settings (AC-50, AC-52): the gear opens it in place of the card; a longer default length shows on
+  # the next problem's Ready countdown after ← back. Wait for the accept beat and slide to finish first.
+  Start-Sleep -Milliseconds 1500
+  if (-not (Get-Flyout $app.Id)) { Show-Flyout }
+  $fly = Wait-Until { Get-Flyout $app.Id }
+  $gear = Wait-Until { Find-Button $fly '^Settings$' } 3000
+  if ($gear) { Click-Element $gear }
+  $back = Wait-Until { $f = Get-Flyout $app.Id; if ($f) { Find-Button $f '^Back to the tray$' } } 3000
+  $results.settingsOpens = [bool]$back
+  if ($back) {
+    $fly = Get-Flyout $app.Id
+    Save-Shot $fly 'settings.png'
+    $session = Wait-Until { Find-ByName $fly '^Session$' } 3000
+    if ($session) { Click-Element $session }
+    $plus = Wait-Until { $f = Get-Flyout $app.Id; if ($f) { Find-Button $f '^Increase default length per problem$' } } 3000
+    if ($plus) { Click-Element $plus }
+    $back = Find-Button (Get-Flyout $app.Id) '^Back to the tray$'
+    if ($back) { Click-Element $back }
+    $results.readyShowsNewLength = [bool](Wait-Until { $f = Get-Flyout $app.Id; $f -and (Find-ByName $f '^35:00$') } 3000)
+  }
 }
 finally {
   Get-Process -Id $app.Id -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -175,7 +196,8 @@ finally {
 $results | Format-Table -AutoSize | Out-String | Write-Output
 $pass = $results.hiddenAtLaunch -and $results.secondLaunchShowsFlyout -and $results.solving -and $results.urlOpened -and
   $results.escHides -and $results.tooltipTicksHidden -and $results.timingContinued -and
-  $results.restoredPaused -and $results.resumeButton -and $results.withinBudget -and $results.acceptedFlash -and $results.tooltipToday
+  $results.restoredPaused -and $results.resumeButton -and $results.withinBudget -and $results.acceptedFlash -and $results.tooltipToday -and
+  $results.settingsOpens -and $results.readyShowsNewLength
 Write-Output ("RESULT: " + $(if ($pass) { 'PASS' } else { 'FAIL' }))
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if (-not $pass) { exit 1 }
