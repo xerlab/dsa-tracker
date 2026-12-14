@@ -34,3 +34,10 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P3.8 · Recovery → Paused at the last heartbeat for any running attempt; domain kill/recover test · f5818bc
 2026-12-14 · P3.9 · fast-check properties; core branch coverage 92 % with a 90 % gate in CI · 2a9e4b9
 2026-12-14 · P3.10 · PHASE-3.md, tracker, STATUS, TD-16…19 · (this commit)
+2026-12-14 · P4.1 · Actions Card layout (approved CardV3 variants): top row, 40 px ring + ✓ badge, title/subtitle/video/knowledge, Manrope 200 56 px clock + hundredths, ↺ · 6822d92
+2026-12-14 · P4.2 · Bottom bar: status (flash > watch-first > status), phase circles 28/16 + keys 1–4, outlined ‹ ›, session time and ring · 6822d92
+2026-12-14 · P4.3 · Behaviours over Tracker: start opens the URL, accept beat 650 ms → Ready, defer/skip, reset, video help, verdict, overtime, sheet pace · 6822d92
+2026-12-14 · P4.4 · Watch-first line with persisted watched state (lesson_watched) · 6822d92
+2026-12-14 · P4.5 · Problem-actions menu (FR-20, items only when they apply); blind mode seam (OQ-7, G-15) · 6822d92, a664fea
+2026-12-14 · P4.6 · 20 card component tests incl. axe; 16 card parity cases (0 px, Chromium + WebKit, both themes); Windows E2E on the real card (start → kill → relaunch Paused) · 6822d92, ed06753, d470b28, e77deff, 02cdaf4
+2026-12-14 · P4.7 · PHASE-4.md, tracker, roadmap, STATUS, TD-20…23 · (this commit)

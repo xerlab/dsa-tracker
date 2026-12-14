@@ -114,14 +114,14 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 4: Actions Card
-- [ ] P4.1 Card layout:
+- [x] P4.1 Card layout:
   - top row (problem-actions clipboard menu, countdown/stopwatch toggle, theme, settings gear, centred chevron);
   - 40 px ring + ✓ badge;
   - title (16/500), subtitle order, inline video icon, knowledge marker;
   - Manrope 200 56 px clock with hundredths;
   - ↺ reset on the baseline.
-- [ ] P4.2 Bottom bar: status line (priority flash > watch-first > status), phase circles (28/16, keys 1–4), outlined ‹ ›, session time, session ring and tooltip.
-- [ ] P4.3 Behaviours:
+- [x] P4.2 Bottom bar: status line (priority flash > watch-first > status), phase circles (28/16, keys 1–4), outlined ‹ ›, session time, session ring and tooltip.
+- [x] P4.3 Behaviours:
   - start opens the URL (via the platform);
   - accept, then the 650 ms beat, then the slide to Ready (no timer);
   - defer and skip;
@@ -130,10 +130,10 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
   - verdict display (injected event);
   - overtime with no "+";
   - "(sheet pace)" only when adjusting by difficulty.
-- [ ] P4.4 Watch-first lesson line, with a persisted watched state.
-- [ ] P4.5 Problem-actions menu items (FR-20). Blind mode behind a seam (G-15).
-- [ ] P4.6 Unit, component and e2e tests for AC-1…15 and AC-20, plus visual regression for shots 02–21 (both themes).
-- [ ] P4.7 `PHASE-4.md`.
+- [x] P4.4 Watch-first lesson line, with a persisted watched state.
+- [x] P4.5 Problem-actions menu items (FR-20). Blind mode behind a seam (G-15).
+- [x] P4.6 Unit, component and e2e tests for AC-1…15 and AC-20, plus visual regression for shots 02–21 (both themes). *(Done with exceptions: 16 card states are pixel-identical to the prototype component; the hover shots 03/08/17/21 and whole-screen comparison against `/screenshots` wait for the P6 test mode. See PHASE-4.md.)*
+- [x] P4.7 `PHASE-4.md`.
 
 **Exit:** the ACs pass and the visuals match. **Covers:** FR-10…26, FR-40…42, AC-1…15, AC-20, EC-1, EC-7, EC-8, EC-12, EC-17, EC-18, EC-20, EC-21, F-8.
 

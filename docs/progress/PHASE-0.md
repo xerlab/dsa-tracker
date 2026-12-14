@@ -20,7 +20,7 @@ Nothing is closed in Phase 0 — its coverage is partial by design (ROADMAP "Cov
 
 | ID | Test(s) | Evidence |
 |---|---|---|
-| AC-62, EC-3, FR-92 | `apps/desktop/src-tauri/tests/kill_recover.rs`; `store.rs` recovery tests; `tools/e2e/skeleton-kill-recover.ps1` | Real `TerminateProcess` after 2.5 s → Paused, **488 ms lost**; full-app run PASS (status "Paused · 0:03 so far · restored after an unexpected exit") |
+| AC-62, EC-3, FR-92 | `apps/desktop/src-tauri/tests/kill_recover.rs`; `store.rs` recovery tests; `tools/e2e/skeleton-kill-recover.ps1` (renamed `kill-recover.ps1` in Phase 4, when it moved to the Actions Card) | Real `TerminateProcess` after 2.5 s → Paused, **488 ms lost**; full-app run PASS (status "Paused · 0:03 so far · restored after an unexpected exit") |
 | AC-60 | E2E `hiddenAtLaunch`; `shell.rs` placement tests | Tray-only; flyout hidden at launch; placement maths for all four taskbar edges |
 | EC-19 | E2E `secondLaunchShowsFlyout` | Second launch shows the flyout |
 | NFR-1, G-4, G-6, G-17 | see tracker | One codebase; Linux capability flags; autostart off in the interface; dev bundle ID `local.dsatracker.dev` |
