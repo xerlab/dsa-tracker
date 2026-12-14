@@ -25,6 +25,7 @@ import {
   type Stat,
 } from './problemsData';
 import u from './upper.module.css';
+import { S, M, R } from '../strings';
 
 export type ProblemsMode = 'level' | 'topic';
 export type ProblemsArea = 'learn' | 'practice';
@@ -144,29 +145,28 @@ export function ProblemsPanel({
   const hs = levelStatFor(hl);
   const hovering = hoverLevel != null;
   const headLabel =
-    mode === 'level' ? (hovering ? `Level ${hl}` : '') : `${label(topic)}${hl !== 'all' ? ` · ${hl}` : ''}`;
+    mode === 'level'
+      ? hovering
+        ? M.levelHover(hl)
+        : ''
+      : M.topicLevel(label(topic), hl !== 'all' ? hl : null);
 
   return (
-    <div className={u.panel} data-pal={palette} aria-label="Problems" role="region">
+    <div className={u.panel} data-pal={palette} aria-label={S.problems} role="region">
       <div className={u.head}>
         {area === 'learn' ? (
-          <span
-            className={u.headStat}
-            title={`${learnStarted} of ${learnSubs.length} subtopics started · ${learnCovered} covered`}
-          >
+          <span className={u.headStat} title={M.learnStarted(learnStarted, learnSubs.length, learnCovered)}>
             <MiniRing f={learnSubs.length ? learnStarted / learnSubs.length : 0} size={16} />
             <span className={u.headName}>{label(learnTopic)}</span>
-            <span>
-              {learnStarted} of {learnSubs.length} subtopics started
-            </span>
-            {learnCovered > 0 && <span className={u.headExtra}>· {learnCovered} covered</span>}
+            <span>{R.subtopicsStarted(learnStarted, learnSubs.length)}</span>
+            {learnCovered > 0 && <span className={u.headExtra}>{R.covered(learnCovered)}</span>}
           </span>
         ) : (
           <>
             {mode === 'level' && (
               <span onMouseOver={onTabHover} onMouseLeave={() => setHoverLevel(null)}>
                 <SegmentedControl
-                  label="Sheet level"
+                  label={S.sheetLevel}
                   value={level}
                   onChange={(l) => {
                     setLevel(l);
@@ -181,18 +181,16 @@ export function ProblemsPanel({
             <span
               className={u.headStat}
               data-hover={hovering ? 'true' : undefined}
-              title={`${hs.done} of ${hs.n} accepted`}
+              title={M.acceptedOf(hs.done, hs.n)}
             >
               <MiniRing f={hs.n ? hs.done / hs.n : 0} size={16} />
               {headLabel && <span className={u.headName}>{headLabel}</span>}
-              <span>
-                {hs.done} of {hs.n}
-              </span>
+              <span>{R.nOf(hs.done, hs.n)}</span>
               {(hovering || mode === 'topic') && hs.helped > 0 && (
-                <span className={u.headExtra}>· {hs.helped} with help</span>
+                <span className={u.headExtra}>{R.withHelp(hs.helped)}</span>
               )}
               {(hovering || mode === 'topic') && hs.deferred > 0 && (
-                <span className={u.headExtra}>· {hs.deferred} deferred</span>
+                <span className={u.headExtra}>{R.deferredN(hs.deferred)}</span>
               )}
             </span>
           </>
@@ -200,7 +198,7 @@ export function ProblemsPanel({
         <span className={u.grow} />
         {area === 'practice' && (
           <IconSwitch
-            label="Practise by"
+            label={S.practiseBy}
             value={mode}
             onChange={(v) => {
               setMode(v);
@@ -208,13 +206,13 @@ export function ProblemsPanel({
               onModeChange?.(v);
             }}
             items={[
-              { value: 'topic', icon: 'byTopic', title: 'By topic' },
-              { value: 'level', icon: 'byLevel', title: 'By level' },
+              { value: 'topic', icon: 'byTopic', title: S.byTopic },
+              { value: 'level', icon: 'byLevel', title: S.byLevel },
             ]}
           />
         )}
         <IconSwitch
-          label="Learning or practicing"
+          label={S.learningOrPracticing}
           value={area}
           onChange={(v) => {
             setArea(v);
@@ -231,7 +229,7 @@ export function ProblemsPanel({
       <div className={u.gridBlock}>
         {area === 'learn' ? (
           <div className={u.sideGrid}>
-            <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label="Topics">
+            <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label={S.topics}>
               <div
                 className={u.topicList}
                 data-mode="learn"
@@ -249,18 +247,18 @@ export function ProblemsPanel({
                     }}
                     label={label(t)}
                     s={s}
-                    tip={`${s.done} of ${s.n} subtopics started`}
+                    tip={M.subtopicsStarted(s.done, s.n)}
                   />
                 ))}
               </div>
             </aside>
             <div className={`${u.gridCol} ${u.learnCol}`}>
-              <div className={u.pathHead}>In the order the sheet teaches them</div>
+              <div className={u.pathHead}>{S.inTheOrderTheSheet}</div>
               <ol
                 className={u.path}
                 key={learnTopic}
                 data-end={pathEnd ? 'true' : undefined}
-                aria-label={`${label(learnTopic)} subtopics`}
+                aria-label={M.subtopicsOf(label(learnTopic))}
                 onScroll={(e) => {
                   const el = e.currentTarget;
                   setPathEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 2);
@@ -275,13 +273,13 @@ export function ProblemsPanel({
                       className={u.pathRow}
                       data-state={k}
                       data-next={next ? 'true' : undefined}
-                      title={`${subtopicLabel(x.tag)} · ${x.done} of ${x.n} solved · first in ${x.level}`}
+                      title={M.subtopicTip(subtopicLabel(x.tag), x.done, x.n, x.level)}
                     >
                       <span className={u.pathLv}>{x.level}</span>
                       <SubRing x={x} />
                       <span className={u.pathName}>{subtopicLabel(x.tag)}</span>
                       {next ? (
-                        <span className={u.nextUp}>Next up</span>
+                        <span className={u.nextUp}>{S.nextUp}</span>
                       ) : (
                         k !== 'y' && (
                           <span className={u.pathCt}>
@@ -295,9 +293,7 @@ export function ProblemsPanel({
                 {learnSplit.rest.length > 0 && (
                   <li className={u.pathMore}>
                     <button type="button" onClick={() => setShowAllSubs((v) => !v)}>
-                      {showAllSubs
-                        ? 'Show main subtopics only'
-                        : `+ ${learnSplit.rest.length} smaller subtopics`}
+                      {showAllSubs ? S.showMainSubtopicsOnly : M.smallerSubtopics(learnSplit.rest.length)}
                     </button>
                   </li>
                 )}
@@ -306,7 +302,7 @@ export function ProblemsPanel({
           </div>
         ) : (
           <div className={u.sideGrid}>
-            <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label="Topics">
+            <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label={S.topics}>
               {mode === 'level' && (
                 <TopicRow
                   on={levelTopic == null}
@@ -314,7 +310,7 @@ export function ProblemsPanel({
                     setLevelTopic(null);
                     resetPick();
                   }}
-                  label="All topics"
+                  label={S.allTopics}
                   s={statOf(inLevel)}
                 />
               )}
@@ -345,7 +341,7 @@ export function ProblemsPanel({
                 <div
                   className={u.levelPick}
                   role="radiogroup"
-                  aria-label="Level"
+                  aria-label={S.level}
                   onMouseOver={onTabHover}
                   onMouseLeave={() => setHoverLevel(null)}
                 >
@@ -364,8 +360,8 @@ export function ProblemsPanel({
                         }}
                         title={
                           s.n
-                            ? `${label(topic)}${l === 'all' ? '' : ` · ${l}`}: ${s.done} of ${s.n}`
-                            : `No ${label(topic)} problems in ${l}`
+                            ? M.topicCellTip(label(topic), l === 'all' ? null : l, s.done, s.n)
+                            : M.noProblemsIn(label(topic), l)
                         }
                       >
                         {l === 'all' ? 'All' : l}
@@ -400,7 +396,7 @@ export function ProblemsPanel({
             <span>{focus.judge}</span>
             <span className={u.sep} />
             <span>
-              {focus.status === 'helped' ? 'With help' : STATUS_LABEL[focus.status]}
+              {focus.status === 'helped' ? S.withHelp : STATUS_LABEL[focus.status]}
               {focus.minutes ? ` · ${hm(focus.minutes)}` : ''}
             </span>
           </div>
@@ -412,22 +408,22 @@ export function ProblemsPanel({
             onClick={() => onChallenge?.(scope)}
             title={
               scopeDone
-                ? 'All done here'
+                ? S.allDoneHere
                 : existing
-                  ? `Open the “${scopeTitle}” challenge`
-                  : `Start a challenge: ${scopeTitle}`
+                  ? M.openChallenge(scopeTitle)
+                  : M.startChallenge(scopeTitle)
             }
           >
             <Icon name="trophy" size={14} />
             {scopeDone ? (
-              'All done here'
+              S.allDoneHere
             ) : existing ? (
               <>
-                Challenge · <b>{scopeTitle}</b>
+                {S.challenge} <b>{scopeTitle}</b>
               </>
             ) : (
               <>
-                Start challenge · <b>{scopeTitle}</b>
+                {S.startChallenge2} <b>{scopeTitle}</b>
               </>
             )}
           </button>
@@ -437,18 +433,18 @@ export function ProblemsPanel({
           <StatusInfo sum={sum} focusStatus={focusStatus} onFocus={setFocusStatus} />
         )}
         {area === 'learn' && (
-          <span className={`${u.legend} ${u.learnKey}`} aria-label="Subtopic states">
+          <span className={`${u.legend} ${u.learnKey}`} aria-label={S.subtopicStates}>
             <span>
               <SubRing x={{ done: 0, n: 1 }} />
-              Not yet
+              {S.notYet}
             </span>
             <span>
               <SubRing x={{ done: 1, n: 2 }} />
-              Learning
+              {S.learning}
             </span>
             <span>
               <SubRing x={{ done: 1, n: 1 }} />
-              Covered
+              {S.covered}
             </span>
           </span>
         )}
@@ -511,7 +507,7 @@ function Grid({
           );
         })}
       </div>
-      {rows.length === 0 && <span className={u.none}>No problems</span>}
+      {rows.length === 0 && <span className={u.none}>{S.noProblems}</span>}
     </div>
   );
 }
@@ -538,12 +534,7 @@ function TopicRow({
       aria-pressed={on}
       data-muted={muted ? 'true' : undefined}
       onClick={onClick}
-      title={
-        tip ??
-        (muted
-          ? `No topic in the sheet’s Topics tab · ${s.done} of ${s.n} accepted`
-          : `${s.done} of ${s.n} accepted`)
-      }
+      title={tip ?? (muted ? M.untaggedTip(s.done, s.n) : M.acceptedOf(s.done, s.n))}
     >
       <span className={u.topicName}>{label}</span>
       <span className={u.topicCount}>
@@ -616,7 +607,7 @@ function StatusInfo({
   return (
     <span className={u.infoWrap} ref={ref}>
       {focusStatus && (
-        <button type="button" className={u.filterTag} onClick={() => onFocus(null)} title="Show all">
+        <button type="button" className={u.filterTag} onClick={() => onFocus(null)} title={S.showAll}>
           <span className={u.key} data-l={STATUS_L[focusStatus]} />
           {STATUS_SHORT[focusStatus]}
           <Icon name="dismiss" size={10} />
@@ -627,16 +618,16 @@ function StatusInfo({
         className={u.infoBtn}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="What the colours mean"
-        title="What the colours mean"
+        aria-label={S.whatTheColoursMean}
+        title={S.whatTheColoursMean}
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="info" size={16} />
       </button>
       {open && (
-        <div className={u.infoPop} role="dialog" aria-label="Box colours">
+        <div className={u.infoPop} role="dialog" aria-label={S.boxColours}>
           <div className={u.infoPopHead}>
-            Box colours <span>Click one to show only it</span>
+            {S.boxColours} <span>{S.clickOneToShowOnly}</span>
           </div>
           {(['accepted', 'helped', 'deferred', 'todo'] as const).map((st) => (
             <button
@@ -653,7 +644,7 @@ function StatusInfo({
           ))}
           <div className={u.infoFoot}>
             <span className={u.ringKey} />
-            Ring: the problem open in the card
+            {S.ringTheProblemOpenIn}
           </div>
         </div>
       )}

@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { CardHandlers, Flash } from './ActionsCard';
 import { usePageVisible } from '../pageVisible';
 import { buildCardView, inAttempt, type CardView, type MenuKey } from './view';
+import { S, M } from '../strings';
 
 /** Accept beat before the card moves on (AC-3); 0 with reduced motion. */
 export const ACCEPT_BEAT_MS = 650;
@@ -129,10 +130,10 @@ export function useActionsCard(opts: {
         // EC-1: tracking stays started; a quiet error with "Copy link", no retry loop.
         // OPEN: EC-1 wording is [RECOMMENDED]; this copy is a neutral placeholder.
         showFlash({
-          text: `Couldn’t open ${judge}`,
+          text: M.couldNotOpen(judge),
           tone: 'attention',
           icon: 'warning',
-          action: { label: 'Copy link', run: () => void platform.copyText(url) },
+          action: { label: S.copyLink, run: () => void platform.copyText(url) },
         });
       }
     };
@@ -140,7 +141,7 @@ export function useActionsCard(opts: {
     const leaveWithFlash = async (v: CardView, from: number) => {
       const e = await tracker.leave(v.problem.problemId);
       showFlash({
-        text: `${v.problem.name} deferred · ${spokenDuration(Math.floor(v.elapsedMs / 1000))} kept`,
+        text: M.deferredKept(v.problem.name, spokenDuration(Math.floor(v.elapsedMs / 1000))),
         tone: 'neutral',
         icon: 'defer',
         action: {
@@ -162,7 +163,7 @@ export function useActionsCard(opts: {
         await leaveWithFlash(v, from);
       } else if (v.phase === 'untouched' && to > from) {
         showFlash({
-          text: `Skipped ${v.problem.name}`,
+          text: M.skipped(v.problem.name),
           tone: 'neutral',
           icon: 'forward',
           action: {
@@ -186,7 +187,7 @@ export function useActionsCard(opts: {
       const from = v.index;
       const e = await tracker.reset(v.problem.problemId);
       showFlash({
-        text: `Timer reset · ${removedText(v.elapsedMs)} removed`,
+        text: M.timerReset(removedText(v.elapsedMs)),
         tone: 'neutral',
         icon: 'undo',
         action: {
@@ -227,9 +228,7 @@ export function useActionsCard(opts: {
           const e = await tracker.accept(v.problem.problemId);
           const time = spokenDuration(Math.floor(v.elapsedMs / 1000));
           showFlash({
-            text: hasNext
-              ? `${v.problem.name} accepted · ${time}`
-              : `Accepted · ${time} · last problem today`,
+            text: hasNext ? M.acceptedIn(v.problem.name, time) : M.acceptedLast(time),
             tone: 'ok',
             icon: 'check',
             action: {
@@ -256,11 +255,11 @@ export function useActionsCard(opts: {
         void (async () => {
           const v = cur();
           if (!v?.problem.videoUrl) return;
-          await open(v.problem.videoUrl, 'the video');
+          await open(v.problem.videoUrl, S.theVideo);
           if (v.assisted) return;
           const e = await tracker.markHelp(v.problem.problemId);
           showFlash({
-            text: 'Video opened · counted as help',
+            text: S.videoOpenedCountedAsHelp,
             tone: 'acc',
             icon: 'video',
             action: {
@@ -303,7 +302,7 @@ export function useActionsCard(opts: {
             case 'resources':
               // OPEN: how the sheet row's solution/editorial links are presented is not designed;
               // neutral placeholder: open the first one.
-              if (v.problem.resources[0]) await open(v.problem.resources[0].url, 'the link');
+              if (v.problem.resources[0]) await open(v.problem.resources[0].url, S.theLink);
               break;
             case 'copy':
               if (v.problem.url) await platform.copyText(v.problem.url);
@@ -335,7 +334,7 @@ export function useActionsCard(opts: {
           clock: s.clock === 'countdown' ? 'stopwatch' : 'countdown',
         });
       },
-      onOpenVideo: (vd: LessonVideo) => void open(vd.url, 'the video'),
+      onOpenVideo: (vd: LessonVideo) => void open(vd.url, S.theVideo),
       onMarkWatched: (vd: LessonVideo) => void tracker.setWatched(vd.id, true),
     };
   }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);

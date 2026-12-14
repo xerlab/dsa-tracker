@@ -22,6 +22,7 @@ import {
   type Tracker,
   type TrayStatus,
 } from '@dsa/core';
+import { S, M } from '../strings';
 
 export type CardPhase = 'untouched' | 'opening' | 'solving' | 'paused' | 'deferred' | 'accepted';
 export type TimerState = 'ready' | 'starting' | 'running' | 'paused' | 'overtime' | 'accepted';
@@ -224,7 +225,7 @@ export function clockInfo(v: CardView) {
     case 'solving':
       if (over) {
         tone = 'attention';
-        caption = 'over target';
+        caption = S.overTarget;
       }
       break;
     case 'paused':
@@ -301,8 +302,8 @@ export function trayTooltip(v: CardView | null, atMonoMs?: number): TrayStatus {
         : {}),
     };
   }
-  if (v.phase === 'paused') return { state: 'paused', tooltip: `Paused · ${v.problem.name}` };
-  return { state: 'idle', tooltip: `${v.acceptedToday}/${v.dailyTarget} today` };
+  if (v.phase === 'paused') return { state: 'paused', tooltip: M.pausedTip(v.problem.name) };
+  return { state: 'idle', tooltip: M.idleTip(v.acceptedToday, v.dailyTarget) };
 }
 
 export type MenuKey = 'defer' | 'assist' | 'resources' | 'copy' | 'unaccept' | 'reset' | 'remove';
@@ -315,40 +316,40 @@ export function menuItems(v: CardView) {
       {
         k: 'defer',
         icon: 'defer',
-        label: 'Defer for later',
-        hint: 'Same as › on an open attempt',
+        label: S.deferForLater,
+        hint: S.sameAsOnAnOpen,
         show: active && v.phase !== 'deferred',
       },
       {
         k: 'assist',
         icon: 'hint',
-        label: v.assisted ? 'Mark as solved independently' : 'Mark as solved with help',
+        label: v.assisted ? S.markAsSolvedIndependently : S.markAsSolvedWithHelp,
         hint: 'Editorial, hint, friend…',
         show: v.phase !== 'untouched',
       },
       {
         k: 'resources',
         icon: 'open',
-        label: 'Solutions & editorial links',
-        hint: 'From the sheet row',
+        label: S.solutionsEditorialLinks,
+        hint: S.fromTheSheetRow,
         show: v.problem.resources.length > 0,
       },
-      { k: 'copy', icon: 'open', label: 'Copy problem link', show: !!v.problem.url },
+      { k: 'copy', icon: 'open', label: S.copyProblemLink, show: !!v.problem.url },
       {
         k: 'unaccept',
         icon: 'undo',
-        label: 'Mark as not accepted',
-        hint: 'Reopens the attempt, paused',
+        label: S.markAsNotAccepted,
+        hint: S.reopensTheAttemptPaused,
         show: v.phase === 'accepted',
       },
       {
         k: 'reset',
         icon: 'reset',
-        label: 'Reset this attempt’s time',
+        label: S.resetThisAttemptSTime,
         show: v.elapsedMs > 0 && v.phase !== 'accepted',
         danger: true,
       },
-      { k: 'remove', icon: 'dismiss', label: 'Remove from today', hint: 'Stays in the sheet', show: true },
+      { k: 'remove', icon: 'dismiss', label: S.removeFromToday, hint: S.staysInTheSheet, show: true },
     ];
   return items.filter((i) => i.show);
 }

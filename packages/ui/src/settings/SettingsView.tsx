@@ -32,6 +32,7 @@ import {
   type FinishWithin,
 } from './settingsData';
 import s from './settings.module.css';
+import { S, M, R } from '../strings';
 
 export type SettingsTab = 'habit' | 'session' | 'challenges' | 'appearance';
 export type Theme = 'light' | 'dark';
@@ -59,26 +60,26 @@ export interface SettingsViewProps {
 export function SettingsView(p: SettingsViewProps) {
   const [tab, setTab] = useState<SettingsTab>(p.openChallenge ? 'challenges' : 'habit');
   return (
-    <section className={s.view} data-pal={p.palette} aria-label="Settings">
+    <section className={s.view} data-pal={p.palette} aria-label={S.settings}>
       <div className={s.head}>
         <button
           type="button"
           className={s.back}
           onClick={p.onClose}
-          aria-label="Back to the tray"
-          title="Back"
+          aria-label={S.backToTheTray}
+          title={S.back}
         >
           <Icon name="back" size={16} />
         </button>
-        <h2 className={s.title}>Settings</h2>
+        <h2 className={s.title}>{S.settings}</h2>
       </div>
       <div className={s.tabs}>
         <SegmentedControl
-          label="Settings section"
+          label={S.settingsSection}
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'habit', label: 'Daily habit' },
+            { value: 'habit', label: S.dailyHabit },
             { value: 'session', label: 'Session' },
             { value: 'challenges', label: 'Challenges' },
             { value: 'appearance', label: 'Appearance' },
@@ -144,20 +145,20 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
   return (
     <>
       <Group
-        title="Practice habit"
+        title={S.practiceHabit}
         icon="habit"
         aside={
-          <Switch checked={h.on} onChange={(on) => onChange({ ...h, on })} label="Daily practice habit" />
+          <Switch checked={h.on} onChange={(on) => onChange({ ...h, on })} label={S.dailyPracticeHabit} />
         }
       >
         <div className={s.dim} data-off={!h.on ? 'true' : undefined}>
           {/* OPEN: OQ-25 — what happens at the habit time is not decided; the settings are only stored. */}
-          <SettingRow label="Start at" hint="The tray opens and the session is ready at this time">
-            <TimeSelect label="Start time" value={h.time} onChange={(time) => onChange({ ...h, time })} />
+          <SettingRow label={S.startAt} hint={S.theTrayOpensAndThe}>
+            <TimeSelect label={S.startTime} value={h.time} onChange={(time) => onChange({ ...h, time })} />
           </SettingRow>
-          <SettingRow label="Length" hint="How long the habit session lasts">
+          <SettingRow label={S.length} hint={S.howLongTheHabitSession}>
             <Stepper
-              label="habit length"
+              label={S.habitLength}
               value={h.minutes}
               min={15}
               max={240}
@@ -166,8 +167,8 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
               onChange={(minutes) => onChange({ ...h, minutes })}
             />
           </SettingRow>
-          <SettingRow label="Days">
-            <span className={s.days} role="group" aria-label="Practice days">
+          <SettingRow label={S.days}>
+            <span className={s.days} role="group" aria-label={S.practiceDays}>
               {DOW.map((d, i) => (
                 <button
                   key={d}
@@ -185,19 +186,19 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
               ))}
             </span>
           </SettingRow>
-          <SettingRow label="Remind me" hint="A quiet notification, never a sound">
+          <SettingRow label={S.remindMe} hint={S.aQuietNotificationNeverA}>
             <SegmentedControl
-              label="Reminder"
+              label={S.reminder}
               value={h.remind}
               onChange={(remind) => onChange({ ...h, remind })}
               options={REMIND}
             />
           </SettingRow>
-          <SettingRow label="Start the session timer by itself" hint="Otherwise it waits for you to press ▶">
+          <SettingRow label={S.startTheSessionTimerBy} hint={S.otherwiseItWaitsForYou}>
             <Switch
               checked={h.autoStart}
               onChange={(autoStart) => onChange({ ...h, autoStart })}
-              label="Start the session timer at the habit time"
+              label={S.startTheSessionTimerAt}
             />
           </SettingRow>
         </div>
@@ -205,10 +206,10 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
       <div className={s.summaryLine}>
         {sum ? (
           <>
-            Every <b>{sum.days}</b> at <b>{sum.time}</b> for <b>{sum.length}</b>.
+            {R.habitLine(<b key="d">{sum.days}</b>, <b key="t">{sum.time}</b>, <b key="l">{sum.length}</b>)}
           </>
         ) : (
-          'Habit is off.'
+          S.habitIsOff
         )}
       </div>
     </>
@@ -220,32 +221,32 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
 function SessionTab({ c, onChange }: { c: SessionSettings; onChange: (v: SessionSettings) => void }) {
   return (
     <>
-      <Group title="Session" icon="timer">
+      <Group title={S.session} icon="timer">
         <SettingRow
-          label="A session ends"
+          label={S.aSessionEnds}
           hint={
             c.ends === 'open'
-              ? 'You stop when you like; the session ring just counts problems'
+              ? S.youStopWhenYouLike
               : c.ends === 'time'
-                ? 'The ring at the bottom right fills with time'
-                : 'The ring at the bottom right fills with accepted problems'
+                ? S.theRingAtTheBottom
+                : S.theRingAtTheBottom2
           }
         >
           <SegmentedControl
-            label="Session ends"
+            label={S.sessionEnds}
             value={c.ends}
             onChange={(ends) => onChange({ ...c, ends })}
             options={[
-              { value: 'time', label: 'After a time' },
-              { value: 'problems', label: 'After N problems' },
+              { value: 'time', label: S.afterATime },
+              { value: 'problems', label: S.afterNProblems },
               { value: 'open', label: 'Open' },
             ]}
           />
         </SettingRow>
         {c.ends === 'time' && (
-          <SettingRow label="Session length">
+          <SettingRow label={S.sessionLength}>
             <Stepper
-              label="session length"
+              label={S.sessionLength2}
               value={c.minutes}
               min={15}
               max={300}
@@ -256,9 +257,9 @@ function SessionTab({ c, onChange }: { c: SessionSettings; onChange: (v: Session
           </SettingRow>
         )}
         {c.ends === 'problems' && (
-          <SettingRow label="Problems per session">
+          <SettingRow label={S.problemsPerSession}>
             <Stepper
-              label="problems per session"
+              label={S.problemsPerSession2}
               value={c.problems}
               min={1}
               max={12}
@@ -267,25 +268,22 @@ function SessionTab({ c, onChange }: { c: SessionSettings; onChange: (v: Session
           </SettingRow>
         )}
         {/* OPEN: OQ-27 / G-16 — the summary screen is not designed; only the choice is stored. */}
-        <SettingRow label="When it ends">
+        <SettingRow label={S.whenItEnds}>
           <SegmentedControl
-            label="When the session ends"
+            label={S.whenTheSessionEnds}
             value={c.onEnd}
             onChange={(onEnd) => onChange({ ...c, onEnd })}
             options={[
-              { value: 'summary', label: 'Show a summary' },
-              { value: 'quiet', label: 'Keep going quietly' },
+              { value: 'summary', label: S.showASummary },
+              { value: 'quiet', label: S.keepGoingQuietly },
             ]}
           />
         </SettingRow>
       </Group>
-      <Group title="Problem timer" icon="hourglass">
-        <SettingRow
-          label="Default length per problem"
-          hint="The countdown starts from this for every problem"
-        >
+      <Group title={S.problemTimer} icon="hourglass">
+        <SettingRow label={S.defaultLengthPerProblem} hint={S.theCountdownStartsFromThis}>
           <Stepper
-            label="default length per problem"
+            label={S.defaultLengthPerProblem2}
             value={c.problemMin}
             min={5}
             max={180}
@@ -294,24 +292,21 @@ function SessionTab({ c, onChange }: { c: SessionSettings; onChange: (v: Session
             onChange={(problemMin) => onChange({ ...c, problemMin })}
           />
         </SettingRow>
-        <SettingRow
-          label="Adjust by difficulty"
-          hint="Use the sheet’s pacing instead: 20 min for the easiest up to 90 min for the hardest"
-        >
+        <SettingRow label={S.adjustByDifficulty} hint={S.useTheSheetsPacingInstead}>
           <Switch
             checked={c.sheetPacing}
             onChange={(sheetPacing) => onChange({ ...c, sheetPacing })}
-            label="Adjust the length by difficulty"
+            label={S.adjustTheLengthByDifficulty}
           />
         </SettingRow>
-        <SettingRow label="Clock shows" hint="You can still switch per problem from the top row">
+        <SettingRow label={S.clockShows} hint={S.youCanStillSwitchPer}>
           <SegmentedControl
-            label="Default clock"
+            label={S.defaultClock}
             value={c.clock}
             onChange={(clock) => onChange({ ...c, clock })}
             options={[
-              { value: 'countdown', label: 'Time left' },
-              { value: 'stopwatch', label: 'Time spent' },
+              { value: 'countdown', label: S.timeLeft },
+              { value: 'stopwatch', label: S.timeSpent },
             ]}
           />
         </SettingRow>
@@ -346,7 +341,7 @@ function ChallengesTab({
   const view = current ? current.id : 'new';
   return (
     <div className={s.split}>
-      <nav className={s.list} aria-label="Challenges">
+      <nav className={s.list} aria-label={S.challenges}>
         {list.map((c) => {
           const v = challengeView(c, data);
           return (
@@ -356,7 +351,7 @@ function ChallengesTab({
               className={s.listItem}
               aria-current={view === c.id ? 'true' : undefined}
               onClick={() => setOpen(c.id)}
-              title={`${v.title} · ${v.done} of ${v.n}`}
+              title={M.challengeTip(v.title, v.done, v.n)}
             >
               <MiniRing f={v.f} />
               <span className={s.listName}>{v.title}</span>
@@ -376,7 +371,7 @@ function ChallengesTab({
           onClick={() => setOpen('new')}
         >
           <Icon name="add" size={14} />
-          <span className={s.listName}>New challenge</span>
+          <span className={s.listName}>{S.newChallenge}</span>
         </button>
       </nav>
       <div className={s.pane} key={view}>
@@ -465,43 +460,39 @@ function ChallengeCard({ c, data, onRemove }: { c: Challenge; data: ChallengeDat
               {v.pace.text}
             </span>
           </div>
-          <div className={s.cardSub}>
-            {v.done} of {v.n} · {v.left} left
-          </div>
-          <div className={s.cardSub}>
-            Due {v.due} · {v.daysLeft} days left
-          </div>
+          <div className={s.cardSub}>{R.challengeSub(v.done, v.n, v.left)}</div>
+          <div className={s.cardSub}>{R.dueDaysLeft(v.due, v.daysLeft)}</div>
         </div>
         <button
           type="button"
           className={s.iconBtn}
           onClick={onRemove}
-          aria-label={`Remove challenge ${v.title}`}
-          title="Remove challenge"
+          aria-label={M.removeChallenge(v.title)}
+          title={S.removeChallenge}
         >
           <Icon name="trash" size={14} />
         </button>
       </div>
       <div className={s.cardStats}>
         <div>
-          <span>Today</span>
+          <span>{S.today}</span>
           <b>{v.todayText}</b>
         </div>
         <div>
-          <span>Daily target</span>
+          <span>{S.dailyTarget}</span>
           <b>{v.targetText}</b>
         </div>
         <div>
-          <span>Sessions</span>
+          <span>{S.sessions}</span>
           <b>{v.sessions}</b>
         </div>
         <div>
-          <span>Time</span>
+          <span>{S.time}</span>
           <b>{v.time}</b>
         </div>
       </div>
       <div className={s.daily}>
-        <span className={s.dailyLabel}>Last 14 days</span>
+        <span className={s.dailyLabel}>{S.last14Days}</span>
         <span className={s.dailyCells}>
           {v.cells.map((d) => (
             <span
@@ -542,30 +533,30 @@ function NewChallenge({
     <div className={s.newPane}>
       <div className={s.cardTitle}>
         <Icon name="target" size={14} color="var(--fg3)" />
-        New challenge
+        {S.newChallenge}
       </div>
-      <Field label="Goal">
+      <Field label={S.goal}>
         <SegmentedControl
-          label="Challenge goal"
+          label={S.challengeGoal}
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'level', label: 'A level' },
-            { value: 'topic', label: 'A topic' },
-            { value: 'topicLevel', label: 'Topic in a level' },
+            { value: 'level', label: S.aLevel },
+            { value: 'topic', label: S.aTopic },
+            { value: 'topicLevel', label: S.topicInALevel },
           ]}
         />
       </Field>
       {kind !== 'topic' && (
-        <Field label="Level">
+        <Field label={S.level}>
           <Select
-            label="Level"
+            label={S.level}
             value={level}
             onChange={setLevel}
             width={200}
             options={LEVELS.map((l) => ({
               value: l,
-              label: `Level ${l}`,
+              label: M.levelOption(l),
               meta: leftText(
                 data,
                 kind === 'level'
@@ -577,9 +568,9 @@ function NewChallenge({
         </Field>
       )}
       {kind !== 'level' && (
-        <Field label="Topic">
+        <Field label={S.topic}>
           <Select
-            label="Topic"
+            label={S.topic}
             value={topic}
             onChange={setTopic}
             width={200}
@@ -595,27 +586,24 @@ function NewChallenge({
           />
         </Field>
       )}
-      <Field label="Finish within" hint={`Due ${shortDate(dueDate(data.today, weeks))}`}>
-        <SegmentedControl label="Finish within" value={weeks} onChange={setWeeks} options={FINISH_WITHIN} />
+      <Field label={S.finishWithin} hint={M.due(shortDate(dueDate(data.today, weeks)))}>
+        <SegmentedControl label={S.finishWithin} value={weeks} onChange={setWeeks} options={FINISH_WITHIN} />
       </Field>
       <div className={s.preview}>
         {pv.kind === 'empty' ? (
-          <>
-            The sheet has no {pv.topic} problems in {pv.level}. Pick another level or topic.
-          </>
+          <>{R.previewEmpty(pv.topic, pv.level)}</>
         ) : pv.kind === 'complete' ? (
-          <>You’ve already finished all {pv.n} problems here.</>
+          <>{R.previewComplete(pv.n)}</>
         ) : (
           <>
-            <b>{pv.title}</b>: {pv.left} of {pv.n} left. On your {pv.habitDays} practice days a week that’s
-            about <b>{pv.rate}</b>.
+            {R.previewPace(<b key="t">{pv.title}</b>, pv.left, pv.n, pv.habitDays, <b key="r">{pv.rate}</b>)}
           </>
         )}
       </div>
       <div className={s.actions}>
         {onCancel && (
           <button type="button" className={s.ghostBtn} onClick={onCancel}>
-            Cancel
+            {S.cancel}
           </button>
         )}
         <button
@@ -624,7 +612,7 @@ function NewChallenge({
           disabled={pv.kind !== 'pace'}
           onClick={() => onCreate(kind, level, topic, weeks)}
         >
-          Start challenge
+          {S.startChallenge}
         </button>
       </div>
     </div>
@@ -667,10 +655,10 @@ function AppearanceTab({
   onTheme: (t: Theme) => void;
 }) {
   return (
-    <Group title="Appearance" icon="paint">
-      <SettingRow label="Theme">
+    <Group title={S.appearance} icon="paint">
+      <SettingRow label={S.theme}>
         <SegmentedControl
-          label="Theme"
+          label={S.theme}
           value={theme}
           onChange={onTheme}
           options={[
@@ -679,8 +667,8 @@ function AppearanceTab({
           ]}
         />
       </SettingRow>
-      <SettingRow label="Problems colour" hint="History always stays Sky, so the two blocks look different">
-        <span className={s.swatches} role="radiogroup" aria-label="Problems colour">
+      <SettingRow label={S.problemsColour} hint={S.historyAlwaysStaysSkySo}>
+        <span className={s.swatches} role="radiogroup" aria-label={S.problemsColour}>
           {SWATCH_ORDER.map((k) => (
             <button
               key={k}

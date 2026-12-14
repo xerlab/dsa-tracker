@@ -22,6 +22,7 @@ import {
   type DayView,
 } from './historyData';
 import u from './upper.module.css';
+import { S, M, R } from '../strings';
 
 const CELL = 14;
 const GAP = 2;
@@ -57,28 +58,28 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
   const shownKey = hovered ?? selected;
 
   return (
-    <div className={u.panel} role="region" aria-label="History">
+    <div className={u.panel} role="region" aria-label={S.history}>
       <div className={u.head}>
         <span className={u.rangeLabel}>{range.label}</span>
         <span className={u.grow} />
-        <span className={u.metric} role="radiogroup" aria-label="Colour by">
+        <span className={u.metric} role="radiogroup" aria-label={S.colourBy}>
           <button
             type="button"
             role="radio"
             aria-checked={metric === 'solved'}
             onClick={() => setMetric('solved')}
-            title="Colour boxes by problems accepted"
+            title={S.colourBoxesByProblemsAccepted}
           >
-            Solved
+            {S.solved}
           </button>
           <button
             type="button"
             role="radio"
             aria-checked={metric === 'time'}
             onClick={() => setMetric('time')}
-            title="Colour boxes by practice time"
+            title={S.colourBoxesByPracticeTime}
           >
-            Time
+            {S.time}
           </button>
         </span>
         <span className={u.pager}>
@@ -87,8 +88,8 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
             className={u.outBtn}
             disabled={!canBack}
             onClick={() => setOffset((o) => o + 1)}
-            aria-label="Earlier"
-            title="Earlier"
+            aria-label={S.earlier}
+            title={S.earlier}
           >
             <Icon name="chevronLeft" size={14} />
           </button>
@@ -97,8 +98,8 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
             className={u.outBtn}
             disabled={offset === 0}
             onClick={() => setOffset((o) => o - 1)}
-            aria-label="Later"
-            title="Later"
+            aria-label={S.later}
+            title={S.later}
           >
             <Icon name="chevronRight" size={14} />
           </button>
@@ -120,17 +121,11 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
 
       <div className={u.below}>
         <div className={u.summary}>
-          <span>
-            <b>{sum.solved}</b> accepted
-          </span>
+          <span>{R.accepted(<b key="n">{sum.solved}</b>)}</span>
           <span className={u.sep} />
-          <span>
-            <b>{hm(sum.minutes)}</b> practised
-          </span>
+          <span>{R.practised(<b key="t">{hm(sum.minutes)}</b>)}</span>
           <span className={u.sep} />
-          <span>
-            <b>{sum.active}</b> active day{sum.active === 1 ? '' : 's'}
-          </span>
+          <span>{R.activeDays(<b key="n">{sum.active}</b>, sum.active)}</span>
         </div>
         <span className={u.grow} />
         <div
@@ -139,11 +134,11 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
             metric === 'solved' ? 'Boxes: accepted problems per day' : 'Boxes: minutes practised per day'
           }
         >
-          <span>Less</span>
+          <span>{S.less}</span>
           {[0, 1, 2, 3, 4].map((l) => (
             <span key={l} className={u.key} data-l={l} />
           ))}
-          <span>More</span>
+          <span>{S.more}</span>
         </div>
       </div>
     </div>
@@ -220,30 +215,30 @@ function DayInfo({ s, hovering }: { s: DayView; hovering: boolean }) {
   return (
     <aside className={u.info} aria-live="polite" data-hover={hovering ? 'true' : undefined}>
       <div className={u.infoHead}>
-        <b>{s.today ? `Today · ${date}` : `${DOW[dowIdx(s.date)]} ${date}`}</b>
+        <b>{s.today ? M.todayDate(date) : `${DOW[dowIdx(s.date)]} ${date}`}</b>
       </div>
       {rest ? (
-        <div className={u.infoRest}>{s.future ? 'Not yet' : s.today ? 'Nothing yet today' : 'Rest day'}</div>
+        <div className={u.infoRest}>{s.future ? S.notYet : s.today ? S.nothingYetToday : S.restDay}</div>
       ) : (
         <dl className={u.infoRows}>
           <div>
-            <dt>Solved</dt>
+            <dt>{S.solved}</dt>
             <dd>{solved}</dd>
           </div>
           <div>
-            <dt>Time</dt>
+            <dt>{S.time}</dt>
             <dd>{hm(s.minutes)}</dd>
           </div>
           <div>
-            <dt>Avg each</dt>
-            <dd>{solved ? `${avg} min` : '–'}</dd>
+            <dt>{S.avgEach}</dt>
+            <dd>{solved ? M.minutes(avg) : '–'}</dd>
           </div>
           <div>
-            <dt>With help</dt>
+            <dt>{S.withHelp}</dt>
             <dd>{s.helped}</dd>
           </div>
           <div>
-            <dt>Deferred</dt>
+            <dt>{S.deferred}</dt>
             <dd>{s.deferred}</dd>
           </div>
         </dl>

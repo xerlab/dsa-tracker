@@ -3,6 +3,7 @@ import { formatDuration, spokenDuration } from '@dsa/core';
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../icons/Icon';
 import s from './problem.module.css';
+import { S, M } from '../strings';
 
 export type TagTone = 'neutral' | 'acc' | 'ok' | 'attention' | 'outline';
 
@@ -31,13 +32,13 @@ export type ProblemKind = 'knowledge' | 'knowledge_hard' | 'easier';
 export const kindMeta: Record<ProblemKind, { label: string; title: string }> = {
   knowledge: {
     label: 'Knowledge',
-    title: 'Basic knowledge problem on the lesson you just watched — don’t skip',
+    title: S.basicKnowledgeProblemOnThe,
   },
   knowledge_hard: {
     label: 'Knowledge+',
-    title: 'Harder knowledge problem on an earlier lesson — don’t skip',
+    title: S.harderKnowledgeProblemOnAn,
   },
-  easier: { label: 'Easier', title: 'Easier than this level, mixed in on purpose — don’t skip' },
+  easier: { label: 'Easier', title: S.easierThanThisLevelMixed },
 };
 
 export function KindTag({ kind }: { kind: ProblemKind | null }) {
@@ -83,29 +84,23 @@ export function ProblemTitle({
   const parts: ReactNode[] = [
     blind ? (
       <span key="t" className={`${s.muted} ${s.part}`}>
-        <Icon name="blind" size={12} /> topic hidden
+        <Icon name="blind" size={12} />
+        {' ' + S.topicHidden}
       </span>
     ) : topic ? (
       <span key="t">{topic}</span>
     ) : (
       <span key="t" className={s.muted}>
-        no category
+        {S.noCategory}
       </span>
     ),
     cfRating ? (
-      <span key="r" className="ds-tabular" title="Codeforces problem rating">
+      <span key="r" className="ds-tabular" title={S.codeforcesProblemRating}>
         {cfRating}
       </span>
     ) : null,
     <span key="j">{judge}</span>,
-    <span
-      key="l"
-      title={
-        difficulty != null
-          ? `Sheet level ${level} · author’s difficulty ${difficulty}/10`
-          : `Sheet level ${level}`
-      }
-    >
+    <span key="l" title={difficulty != null ? M.sheetLevel(level, difficulty) : M.sheetLevel(level)}>
       {level}
     </span>,
     subExtra ? (
@@ -117,12 +112,7 @@ export function ProblemTitle({
   return (
     <div className={s.titleBlock}>
       <div className={s.titleLine}>
-        <button
-          type="button"
-          className={s.title}
-          onClick={onOpen}
-          title={`${name} — open on ${judge} (does not start the timer)`}
-        >
+        <button type="button" className={s.title} onClick={onOpen} title={M.openOnJudge(name, judge)}>
           {name}
         </button>
         {badges}
@@ -142,10 +132,7 @@ export function ProblemTitle({
 /** ⏱ icon + H:MM:SS in fg3, tabular numbers. */
 export function SessionTimer({ seconds, running }: { seconds: number; running?: boolean }) {
   return (
-    <span
-      className={s.session}
-      title={`Practice session: ${spokenDuration(seconds)}${running ? '' : ' (paused)'}`}
-    >
+    <span className={s.session} title={M.practiceSession(spokenDuration(seconds), running)}>
       <Icon name="clock" size={12} />
       <span className="ds-ltr-isolate">{formatDuration(seconds, { forceHours: true })}</span>
     </span>

@@ -6,6 +6,7 @@ import { formatDuration, spokenDuration } from '@dsa/core';
 import type { CSSProperties } from 'react';
 import { Icon } from '../icons/Icon';
 import s from './timer.module.css';
+import { S, M } from '../strings';
 
 export type TimerState = 'ready' | 'starting' | 'running' | 'paused' | 'overtime' | 'accepted' | 'lesson';
 
@@ -25,19 +26,19 @@ export interface TimerRingProps {
 export function timerLabel(state: TimerState, elapsed: number, target?: number): string {
   switch (state) {
     case 'ready':
-      return 'Start problem — opens it in your browser and starts the timer';
+      return S.startProblemOpensItIn;
     case 'starting':
-      return 'Tracking started';
+      return S.trackingStarted;
     case 'running':
-      return `Pause timer, ${spokenDuration(elapsed)} so far`;
+      return M.pauseSoFar(spokenDuration(elapsed));
     case 'paused':
-      return `Resume timer, paused at ${spokenDuration(elapsed)}`;
+      return M.resumePausedAt(spokenDuration(elapsed));
     case 'overtime':
-      return `Pause timer, ${spokenDuration(elapsed - (target ?? 0))} over target`;
+      return M.pauseOverTarget(spokenDuration(elapsed - (target ?? 0)));
     case 'accepted':
-      return `Accepted in ${spokenDuration(elapsed)}`;
+      return M.acceptedIn(spokenDuration(elapsed));
     case 'lesson':
-      return 'Open lesson video';
+      return S.openLessonVideo;
   }
 }
 

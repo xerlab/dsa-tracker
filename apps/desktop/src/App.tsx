@@ -27,6 +27,7 @@ import {
 } from '@dsa/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './app.css';
+import { S } from './strings';
 
 const catalog = loadCatalog(catalogFile);
 
@@ -246,7 +247,7 @@ function Card({
           />
         ) : (
           // OPEN: an empty plan (every problem in the sheet done) has no designed state.
-          <p className="empty">No problems left in today’s plan.</p>
+          <p className="empty">{S.noProblemsLeftInToday}</p>
         )}
       </Flyout>
     </main>

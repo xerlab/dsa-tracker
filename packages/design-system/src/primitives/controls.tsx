@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Icon, type IconName } from '../icons/Icon';
 import s from './controls.module.css';
+import { S, M } from '../strings';
 
 /* ------------------------------------------------------------------ */
 /* IconButton                                                          */
@@ -232,7 +233,7 @@ export function Stepper({
       <button
         type="button"
         className={s.stepBtn}
-        aria-label={`Decrease ${label}`}
+        aria-label={M.decrease(label)}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - step))}
       >
@@ -244,7 +245,7 @@ export function Stepper({
       <button
         type="button"
         className={s.stepBtn}
-        aria-label={`Increase ${label}`}
+        aria-label={M.increase(label)}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + step))}
       >
@@ -483,7 +484,7 @@ export function TimeSelect({
       </button>
       {open && (
         <div className={s.timeMenu} role="dialog" aria-label={label}>
-          <div className={s.timeCol} role="listbox" aria-label="Hour">
+          <div className={s.timeCol} role="listbox" aria-label={S.hour}>
             {hours.map((hh) => (
               <button
                 key={hh}
@@ -497,7 +498,7 @@ export function TimeSelect({
               </button>
             ))}
           </div>
-          <div className={s.timeCol} role="listbox" aria-label="Minute">
+          <div className={s.timeCol} role="listbox" aria-label={S.minute}>
             {mins.map((mm) => (
               <button
                 key={mm}
@@ -511,7 +512,7 @@ export function TimeSelect({
               </button>
             ))}
           </div>
-          <div className={s.timeCol} role="listbox" aria-label="AM or PM" data-short="true">
+          <div className={s.timeCol} role="listbox" aria-label={S.amOrPm} data-short="true">
             {[false, true].map((isPm) => (
               <button
                 key={String(isPm)}

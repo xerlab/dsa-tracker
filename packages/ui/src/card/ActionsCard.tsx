@@ -29,6 +29,7 @@ import {
   type MenuKey,
 } from './view';
 import type { LessonVideo } from '@dsa/core';
+import { S, M, R } from '../strings';
 
 export interface Flash {
   id: number;
@@ -80,7 +81,7 @@ const secOf = (ms: number) => Math.floor(ms / 1000);
 
 function RingWithBadge({ v, h }: { v: CardView; h: CardHandlers }) {
   const on = v.phase === 'accepted';
-  const label = on ? 'Accepted — click to undo' : 'Mark accepted';
+  const label = on ? S.acceptedClickToUndo : S.markAccepted;
   return (
     <span className={c.ringWrap}>
       {on ? (
@@ -122,8 +123,8 @@ function CardClock({ v, h }: { v: CardView; h: CardHandlers }) {
           data-hidden={hideReset ? 'true' : undefined}
           tabIndex={hideReset ? -1 : undefined}
           aria-hidden={hideReset ? true : undefined}
-          aria-label="Reset timer: back to Ready, this time is removed"
-          title="Reset timer — started by mistake?"
+          aria-label={S.resetTimerBackToReady}
+          title={S.resetTimerStartedByMistake}
         >
           <Icon name="reset" size={16} />
         </button>
@@ -169,7 +170,7 @@ function ProblemSwap({ k, children }: { k: number; children: ReactNode }) {
 
 function PhaseIcons({ v, h }: { v: CardView; h: CardHandlers }) {
   return (
-    <span className={c.phases} role="radiogroup" aria-label="Solving phase">
+    <span className={c.phases} role="radiogroup" aria-label={S.solvingPhase}>
       {PHASES.map((p) => (
         <button
           key={p.key}
@@ -198,7 +199,7 @@ function ModeToggle({
   disabled: boolean;
   onToggle: () => void;
 }) {
-  const label = countdown ? 'Countdown — switch to stopwatch' : 'Stopwatch — switch to countdown';
+  const label = countdown ? S.countdownSwitchToStopwatch : S.stopwatchSwitchToCountdown;
   return (
     <button
       type="button"
@@ -206,7 +207,7 @@ function ModeToggle({
       onClick={onToggle}
       disabled={disabled}
       aria-label={label}
-      title={disabled ? 'Timer mode (locked after acceptance)' : label}
+      title={disabled ? S.timerModeLockedAfterAcceptance : label}
     >
       <span key={countdown ? 'cd' : 'sw'} className={c.modeGlyph}>
         <Icon name={countdown ? 'hourglass' : 'timer'} size={16} />
@@ -219,7 +220,7 @@ function SessionRing({ done, target, minutes }: { done: number; target: number; 
   const pct = Math.min(1, target ? done / target : 0) * 100;
   const complete = done >= target;
   const color = complete ? 'var(--ok-fg)' : 'var(--acc)';
-  const label = `Session: ${done} of ${target} accepted${complete ? ' — target reached' : ''}, ${minutes} min practised`;
+  const label = M.sessionLabel(done, target, complete, minutes);
   return (
     <span className={c.ringTipWrap} tabIndex={0} aria-label={label}>
       <span className={c.ringBox} style={{ width: 18, height: 18 }}>
@@ -229,11 +230,9 @@ function SessionRing({ done, target, minutes }: { done: number; target: number; 
         />
       </span>
       <span role="tooltip" className={c.ringTip}>
-        <b>
-          {done} of {target} accepted
-        </b>
-        <span>{complete ? 'Today’s target reached' : `${target - done} to go for today’s target`}</span>
-        <span>{minutes} min practised this session</span>
+        <b>{R.ofAccepted(done, target)}</b>
+        <span>{complete ? S.todaysTargetReached : M.toGo(target - done)}</span>
+        <span>{R.minPractised(minutes)}</span>
       </span>
     </span>
   );
@@ -242,18 +241,16 @@ function SessionRing({ done, target, minutes }: { done: number; target: number; 
 function Switcher({ v, h }: { v: CardView; h: CardHandlers }) {
   const nextHi = v.phase === 'accepted' && v.canNext ? 'true' : undefined;
   const nextLabel =
-    v.phase === 'untouched' || v.phase === 'accepted'
-      ? 'Next problem'
-      : 'Next problem — defers this one, time is kept';
+    v.phase === 'untouched' || v.phase === 'accepted' ? S.nextProblem : S.nextProblemDefersThisOne;
   return (
     <span className={c.outline}>
       <button
         type="button"
         className={c.outBtn}
-        aria-label="Previous problem"
+        aria-label={S.previousProblem}
         disabled={!v.canPrev}
         onClick={h.onPrev}
-        title="Previous problem"
+        title={S.previousProblem}
       >
         <Icon name="chevronLeft" size={14} />
       </button>
@@ -340,8 +337,8 @@ function WatchedCircle({
       className={c.watchCircle}
       data-done={done ? 'true' : undefined}
       onClick={() => setDone(true)}
-      aria-label={`Mark “${label}” as watched`}
-      title="Mark as watched"
+      aria-label={M.markWatched(label)}
+      title={S.markAsWatched}
     >
       {total > 1 && <ProgressSegments watched={watched} total={total} />}
       <span className={c.wcCam}>
@@ -372,7 +369,7 @@ function WatchLine({ v, h, next }: { v: CardView; h: CardHandlers; next: LessonV
           type="button"
           className={c.videoLink}
           onClick={() => h.onOpenVideo(next)}
-          title={`Watch before this problem (${n} of ${total}): ${full}`}
+          title={M.watchBefore(n, total, full)}
         >
           {shortVideoTitle(next.title)}
         </button>
@@ -407,67 +404,45 @@ export function StatusLine({ v, h, flash }: { v: CardView; h: CardHandlers; flas
     case 'untouched':
       text = (
         <>
-          <b>Ready</b>
-          {v.target
-            ? ` · target ${spokenDuration(v.target)}${v.targetFromSheet ? ' (sheet pace)' : ''}`
-            : ' · stopwatch'}
+          <b>{S.ready}</b>
+          {v.target ? M.readyTarget(spokenDuration(v.target), v.targetFromSheet) : S.stopwatchSuffix}
         </>
       );
       break;
     case 'opening':
       lead = <Dot color="var(--live)" />;
-      text = (
-        <>
-          <b>Tracking started</b> · opening {v.problem.judge}…
-        </>
-      );
+      text = <>{R.opening(<b key="b">{S.trackingStarted}</b>, v.problem.judge)}</>;
       break;
     case 'solving':
       if (v.verdict) {
         lead = <Dot color="var(--rose)" />;
-        text = (
-          <>
-            <b>{v.verdict}</b> · still solving
-          </>
-        );
+        text = <>{R.stillSolving(<b key="v">{v.verdict}</b>)}</>;
       } else if (over > 0) {
         lead = <Dot color="var(--rose)" pulse />;
-        text = (
-          <>
-            <b>{spokenDuration(over)} past target</b> · keep going, or › to defer
-          </>
-        );
+        text = <>{R.keepGoing(<b key="o">{R.pastTarget(spokenDuration(over))}</b>)}</>;
       } else {
         lead = <Dot color="var(--live)" pulse />;
         text = (
           <>
-            <b>Solving</b>
-            {v.attempts > 1 ? ` · attempt ${v.attempts}` : ''}
+            <b>{S.solving}</b>
+            {v.attempts > 1 ? M.attemptN(v.attempts) : ''}
           </>
         );
       }
       break;
     case 'paused':
       lead = <Icon name="pause" size={10} color="var(--fg3)" />;
-      text = (
-        <>
-          <b>Paused</b> · {spokenDuration(elapsed)} so far
-        </>
-      );
+      text = <>{R.pausedSoFar(<b key="b">{S.paused}</b>, spokenDuration(elapsed))}</>;
       break;
     case 'deferred':
       lead = <Icon name="defer" size={12} color="var(--fg3)" />;
-      text = (
-        <>
-          <b>Deferred</b> · {spokenDuration(elapsed)} kept · ▶ to resume
-        </>
-      );
+      text = <>{R.deferredKept(<b key="b">{S.deferred}</b>, spokenDuration(elapsed))}</>;
       break;
     case 'accepted':
       lead = <Icon name="check" size={12} color="var(--ok-fg)" />;
       text = (
         <>
-          <b>Accepted</b> · {spokenDuration(elapsed)}
+          <b>{S.accepted}</b> · {spokenDuration(elapsed)}
           {v.assisted ? ' · with help' : ''}
         </>
       );
@@ -503,7 +478,7 @@ function MoreMenu({ v, h }: { v: CardView; h: CardHandlers }) {
     <span className={c.menuWrap} ref={ref}>
       <IconButton
         icon="problemActions"
-        label="Problem actions"
+        label={S.problemActions}
         size={28}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -552,14 +527,14 @@ export function ActionsCard({
   const isKnowledge = p.kind === 'knowledge' || p.kind === 'knowledge_hard';
   const videos = v.watchFirst;
   const bookTip = videos.length
-    ? `Knowledge problem: practises ${videos.length === 1 ? 'the video' : `the ${videos.length} videos`} before it (${videos.map((vd) => vd.title.replace(/^Watch\s*-\s*/i, '').replace(/\s*-\s*/g, ' – ')).join('; ')}). Don’t skip.`
-    : 'Knowledge problem: practises a lesson video from the sheet. Don’t skip.';
+    ? M.knowledgeVideos(videos.map((vd) => vd.title.replace(/^Watch\s*-\s*/i, '').replace(/\s*-\s*/g, ' – ')))
+    : S.knowledgeProblemPractisesALesson;
   const badges = (
     <>
       {p.kind === 'easier' && <KindTag kind="easier" />}
       {v.assisted && v.phase !== 'untouched' && (
-        <Tag tone="acc" title="A solution video or other help was used on this attempt">
-          helped
+        <Tag tone="acc" title={S.aSolutionVideoOrOther}>
+          {S.helped}
         </Tag>
       )}
       {p.videoUrl && (
@@ -568,8 +543,8 @@ export function ActionsCard({
           className={c.inlineIcon}
           data-on={v.assisted ? 'true' : undefined}
           onClick={h.onVideo}
-          aria-label="Watch video solution — counts as help"
-          title="Video solution — counts as help"
+          aria-label={S.watchVideoSolutionCountsAs}
+          title={S.videoSolutionCountsAsHelp}
         >
           <Icon name={v.assisted ? 'videoFilled' : 'video'} size={16} />
         </button>
@@ -580,7 +555,7 @@ export function ActionsCard({
     isKnowledge || videos.length > 0 ? (
       <span className={c.kInline} title={bookTip}>
         <Icon name="graduation" size={12} />
-        Knowledge
+        {S.knowledge}
       </span>
     ) : undefined;
 
@@ -606,7 +581,7 @@ export function ActionsCard({
   );
 
   return (
-    <section className={c.card} aria-label="Current problem">
+    <section className={c.card} aria-label={S.currentProblem}>
       {onToggleExpand && (
         <div
           className={c.upper}
@@ -617,8 +592,8 @@ export function ActionsCard({
           <div>
             {upper ?? (
               <div className={c.upperInner}>
-                <b>Activity &amp; history</b>
-                <span>Upper part of the tray, next to plan</span>
+                <b>{S.activityHistory}</b>
+                <span>{S.upperPartOfTheTray}</span>
               </div>
             )}
             <div className={c.upperSep} />
@@ -632,8 +607,8 @@ export function ActionsCard({
             className={c.expandBtn}
             onClick={onToggleExpand}
             aria-expanded={!!expanded}
-            aria-label={expanded ? 'Collapse history' : 'Show activity & history'}
-            title={expanded ? 'Collapse' : 'Activity & history'}
+            aria-label={expanded ? S.collapseHistory : S.showActivityHistory}
+            title={expanded ? 'Collapse' : S.activityHistory}
           >
             <Icon name={expanded ? 'chevronDown' : 'chevronUp'} size={16} />
           </button>
@@ -647,8 +622,8 @@ export function ActionsCard({
             type="button"
             className={c.modeToggle}
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            aria-label={theme === 'dark' ? S.switchToLightMode : S.switchToDarkMode}
+            title={theme === 'dark' ? S.lightMode : S.darkMode}
           >
             <span key={theme} className={c.modeGlyph}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
@@ -660,8 +635,8 @@ export function ActionsCard({
             type="button"
             className={c.modeToggle}
             onClick={onOpenSettings}
-            aria-label="Settings"
-            title="Settings"
+            aria-label={S.settings}
+            title={S.settings}
           >
             <Icon name="settings" size={16} />
           </button>

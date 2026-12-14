@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App, type Subscribe } from './App';
 import { tauriDomainStore } from './domainStore';
-import { createPlatform, isTauri } from './platform';
+import { createPlatform, isTauri, noShell } from './platform';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing');
@@ -18,7 +18,12 @@ const pageClock = {
   }),
 };
 
-const store: DomainStore = isTauri() ? tauriDomainStore() : new MemoryDomainStore(pageClock);
+// The web preview exists in dev builds only: a release build drops it (and its in-memory store).
+const store: DomainStore = isTauri()
+  ? tauriDomainStore()
+  : import.meta.env.DEV
+    ? new MemoryDomainStore(pageClock)
+    : noShell();
 
 /** Subscribes to a backend event; `undefined` in the web preview. */
 const on = (event: string): Subscribe | undefined =>

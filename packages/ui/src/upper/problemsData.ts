@@ -12,6 +12,7 @@ import {
   type Stamp,
   type StatusIndex,
 } from '@dsa/core';
+import { S, M } from '../strings';
 
 export const LEVELS: readonly LevelId[] = ['A', 'B', 'C1', 'C2', 'D1', 'D2', 'D3'];
 export const UNTAGGED = 'untagged';
@@ -61,15 +62,15 @@ export function problemRows(
 }
 
 export const STATUS_LABEL: Record<ProblemStatus, string> = {
-  todo: 'Not started',
+  todo: S.notStarted,
   deferred: 'Deferred',
-  helped: 'Accepted with help',
+  helped: S.acceptedWithHelp,
   accepted: 'Accepted',
 };
 export const STATUS_SHORT: Record<ProblemStatus, string> = {
-  todo: 'To do',
+  todo: S.toDo,
   deferred: 'Deferred',
-  helped: 'With help',
+  helped: S.withHelp,
   accepted: 'Accepted',
 };
 /** Box colour step per status (the shared 0–4 ramp). */
@@ -191,8 +192,8 @@ export const sameScope = (a: ChallengeScope, b: ChallengeScope) =>
 
 export function challengeTitle(c: ChallengeScope, topicLabel: (id: string) => string): string {
   return c.kind === 'level'
-    ? `Finish level ${c.level ?? ''}`
+    ? M.finishLevel(c.level ?? '')
     : c.kind === 'topic'
-      ? `Finish ${topicLabel(c.topic ?? '')}`
-      : `${topicLabel(c.topic ?? '')} in ${c.level ?? ''}`;
+      ? M.finishTopic(topicLabel(c.topic ?? ''))
+      : M.topicInLevel(topicLabel(c.topic ?? ''), c.level ?? '');
 }

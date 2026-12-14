@@ -18,6 +18,7 @@ import {
 import { formatTime12 } from '@dsa/design-system';
 import { DOW, MONTHS, dowIdx, parseDay } from '../upper/historyData';
 import { challengeTitle, type ChallengeScope } from '../upper/problemsData';
+import { S, M } from '../strings';
 
 /** "Sun 27 Dec" (the prototype's short date). */
 export function shortDate(date: string): string {
@@ -37,7 +38,7 @@ export interface HabitSummary {
 export function habitSummary(h: HabitSettings): HabitSummary | null {
   if (!h.on) return null;
   return {
-    days: h.days.every(Boolean) ? 'every day' : DOW.filter((_, i) => h.days[i]).join(', '),
+    days: h.days.every(Boolean) ? S.everyDay : DOW.filter((_, i) => h.days[i]).join(', '),
     time: formatTime12(h.time),
     length: hm(h.minutes),
   };
@@ -159,8 +160,8 @@ export function challengeView(c: Challenge, data: ChallengeData): ChallengeView 
     pr.left === 0
       ? { text: 'Done', tone: 'ok' as const }
       : pr.delta >= 0
-        ? { text: pr.delta > 0 ? `Ahead by ${pr.delta}` : 'On track', tone: 'ok' as const }
-        : { text: `Behind by ${-pr.delta}`, tone: 'rose' as const };
+        ? { text: pr.delta > 0 ? M.aheadBy(pr.delta) : S.onTrack, tone: 'ok' as const }
+        : { text: M.behindBy(-pr.delta), tone: 'rose' as const };
   return {
     id: c.id,
     title: challengeTitle(c, data.topicLabel),
@@ -173,7 +174,7 @@ export function challengeView(c: Challenge, data: ChallengeData): ChallengeView 
     pace,
     due: shortDate(c.due),
     daysLeft: pr.daysLeft,
-    todayText: pr.perDay < 1 ? `${todayCell.solved} solved` : `${todayCell.solved} of ${dailyTarget}`,
+    todayText: pr.perDay < 1 ? M.solvedN(todayCell.solved) : M.nOfM(todayCell.solved, dailyTarget),
     targetText: dailyTargetLabel(pr.perDay),
     sessions: pr.sessions,
     time: hm(pr.minutes),
@@ -193,8 +194,8 @@ export function challengeView(c: Challenge, data: ChallengeData): ChallengeView 
       before: d.before,
       today: d.date === data.today,
       title: d.before
-        ? `${shortDate(d.date)} · before the challenge`
-        : `${shortDate(d.date)} · ${d.solved} solved${d.minutes ? ` · ${hm(d.minutes)}` : ''}`,
+        ? M.beforeChallenge(shortDate(d.date))
+        : M.challengeDay(shortDate(d.date), d.solved, d.minutes ? hm(d.minutes) : null),
     })),
   };
 }
@@ -212,7 +213,7 @@ export type FinishWithin = (typeof FINISH_WITHIN)[number]['value'];
 /** The Select's meta text: "N left", or "none" when the sheet has nothing in that scope. */
 export function leftText(data: ChallengeData, s: ChallengeScope): string {
   const { n, left } = data.scope(s);
-  return n ? `${left} left` : 'none';
+  return n ? M.left(left) : S.none;
 }
 
 export type Preview =
@@ -238,7 +239,7 @@ export function newChallengePreview(
     left,
     n,
     habitDays,
-    rate: perDay < 1 ? `${Math.max(1, Math.round(perDay * habitDays))} a week` : `${Math.ceil(perDay)} a day`,
+    rate: perDay < 1 ? M.perWeek(Math.max(1, Math.round(perDay * habitDays))) : M.perDay(Math.ceil(perDay)),
   };
 }
 

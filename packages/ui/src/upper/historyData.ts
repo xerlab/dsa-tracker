@@ -3,6 +3,7 @@
  * period summary. Ported from prototype/src/explore/History.tsx (year view only, F-5).
  */
 import { hm, intensity, type HistoryMetric } from '@dsa/core';
+import { M } from '../strings';
 
 export interface DayView {
   /** "YYYY-MM-DD", local. */
@@ -81,10 +82,8 @@ export const dayLabel = (d: Date) => `${DOW[dowIdx(d)]} ${d.getDate()} ${MONTHS[
 export function dayTip(s: DayView): string {
   if (s.future) return dayLabel(s.date);
   const solved = s.solved + s.helped;
-  if (!s.minutes && !solved) return `${dayLabel(s.date)} · no practice`;
-  return `${dayLabel(s.date)} · ${solved} accepted${s.helped ? ` (${s.helped} with help)` : ''}${
-    s.deferred ? ` · ${s.deferred} deferred` : ''
-  } · ${hm(s.minutes)}`;
+  if (!s.minutes && !solved) return M.noPractice(dayLabel(s.date));
+  return M.dayTip(dayLabel(s.date), solved, s.helped, s.deferred, hm(s.minutes));
 }
 
 /** Summary line over the page's past days (FR-64). Active = any practice time that day (G-14). */
