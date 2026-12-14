@@ -187,18 +187,18 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
 ---
 
 ## Phase 7: Settings
-- [ ] P7.1 Settings view replaces the flyout content; ← back preserves the card state; four tabs with fade.
-- [ ] P7.2 Daily habit: switch, TimeSelect, length, Sa–Fr toggles, reminder, auto-start, summary line (persisted).
-- [ ] P7.3 Session: ends-by and length or count, when it ends; problem timer (default 30, adjust by difficulty, clock default) wired to new attempts.
-- [ ] P7.4 Challenges:
+- [x] P7.1 Settings view replaces the flyout content; ← back preserves the card state; four tabs with fade.
+- [x] P7.2 Daily habit: switch, TimeSelect, length, Sa–Fr toggles, reminder, auto-start, summary line (persisted).
+- [x] P7.3 Session: ends-by and length or count, when it ends; problem timer (default 30, adjust by difficulty, clock default) wired to new attempts.
+- [x] P7.4 Challenges:
   - list + detail;
   - new challenge with Select ("N left", disabled empty), duration presets and pace preview;
   - pre-fill from the Problems button;
   - delete.
   Progress follows BR-11…13.
-- [ ] P7.5 Appearance: theme and Problems colour swatches (History stays Sky).
-- [ ] P7.6 Tests: AC-50…56 plus visual regression for shots 50–59.
-- [ ] P7.7 `PHASE-7.md`.
+- [x] P7.5 Appearance: theme and Problems colour swatches (History stays Sky).
+- [x] P7.6 Tests: AC-50…56 plus visual regression for shots 50–59.
+- [x] P7.7 `PHASE-7.md`.
 
 **Exit:** the ACs pass and the visuals match. **Covers:** FR-70…76, AC-50…56, EC-14, EC-16, BR-11…13.
 

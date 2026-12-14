@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Current phase | **Phase 7 · Settings** (in progress) |
+| Current phase | **Phase 8 · Notifications and scheduling** (in progress) |
 | Last updated | 2026-12-14 |
-| Overall | Phases 0–6 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 149 · Todo 39 |
-| Blockers | none blocking. Q-1 (GitHub repo + CI) and Q-2 (Linux test machine) are open; work continues with local runs. |
+| Overall | Phases 0–7 done with exceptions (Ubuntu runs wait on Q-1/Q-2; see each `PHASE-n.md`) · tracker: In progress 168 · Todo 20 |
+| Blockers | none blocking. Q-1 (GitHub repo + CI), Q-2 (Linux test machine), Q-3, Q-4 and Q-5 (launch-at-login entry point) are open; work continues with local runs. |
 
 ## Understanding
 1. DSA Tracker is a calm, local-first **tray-only** desktop utility (Windows 10/11 + Linux, macOS later) for practising Mostafa Saad's Junior Training Sheet V7.0 (1,158 placements, 1,146 unique problems, levels A–D3).
@@ -34,15 +34,13 @@
 | winapp CLI | **missing** (Phase 10, MSIX) |
 | WSL / Linux | **no WSL distribution installed; no Linux machine available** → every [U] check is "Not verified" until Q-2 is answered (CI on ubuntu runners would cover builds/tests once Q-1 is answered) |
 
-## Current phase plan (Phase 7)
-- [ ] P7.1 Settings view replaces the flyout content; ← back keeps the card state; four tabs with fade; the gear and the tray menu's `open-settings` open it
-- [ ] P7.2 Daily habit: switch, TimeSelect, length, Sa–Fr toggles, reminder, auto-start, summary line (persisted)
-- [ ] P7.3 Session: ends-by and length or count, when it ends; problem timer (default 30, adjust by difficulty, clock default) wired to new attempts
-- [ ] P7.4 Challenges: list + detail; new challenge (Select with "N left", disabled when empty, duration presets, pace preview); pre-fill from the Problems button; delete; progress per BR-11…13
-- [ ] P7.5 Appearance: theme and Problems colour swatches (History stays Sky)
-- [ ] P7.6 Tests: AC-50…56 + visual regression for shots 50–59 (test mode, TD-28)
-- [ ] P7.7 `PHASE-7.md`
+## Current phase plan (Phase 8)
+- [ ] P8.1 Notification service through the platform adapter: Windows toast (package identity: MSIX dev build or `winapp run`), libnotify on Linux; silent by default
+- [ ] P8.2 Scheduler in Rust: the habit reminder N minutes before on habit days (FR-81); what happens at the start time itself is OQ-25 → escalate, implement only the reminder
+- [ ] P8.3 Session-ended event (G-16): exists since Phase 3; confirm it is exposed to the shell, no summary screen
+- [ ] P8.4 `PHASE-8.md`
 
+Phase 7 (done with exceptions): P7.1–P7.7 ✓ · AC-50…56 tests + axe on all four tabs · shots 50–59 0 px vs the prototype in the real App's test mode (Chromium + WebKit, both themes; WebKit 57 scrollbar thumb allowed: 20 sheet topics vs 15) · challenge totals count each code once (G-8; the prototype counts rows) · Windows E2E opens Settings and sees the new default length · Q-5 raised (launch-at-login entry point) · Ubuntu Not verified.
 Phase 6 (done with exceptions): P6.1–P6.8 ✓ · AC-30…43 tests + axe · upper area 0 px vs the prototype for shots 30–38, 40–43, 45–48 and the real App in test mode 0 px for whole-flyout shots 01–04 (Chromium + WebKit, both themes) · fixes: Problems colour scoped to its block, watch-first on the whole lesson set · Ubuntu and small screens Not verified.
 Phase 5 (done with exceptions): P5.1–P5.6 ✓ · sleep → Paused at the last heartbeat · tray tooltip ticks while hidden · edge-keeping resize · autostart adapter (off by default) · Windows E2E PASS (Esc/hidden timing, kill/recover, accept) · Ubuntu, real tray click and real sleep Not verified.
 Phase 4 (done with exceptions): P4.1–P4.7 ✓ · 20 card component tests + axe · 16 card states 0 px vs the prototype (Chromium + WebKit, both themes) · real-app E2E start → kill → relaunch Paused PASS on Windows · whole-screen `/screenshots` comparison and hover shots wait for the P6 test mode · Ubuntu waits on Q-1/Q-2.

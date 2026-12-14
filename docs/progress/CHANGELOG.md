@@ -55,3 +55,10 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P6.6 · Live updates from one log (useUpperArea over Tracker); watch-first offered on the whole lesson set (fix) · 4775a7b, abc4c44
 2026-12-14 · P6.7 · AC-30…43 tests; upper-area parity (17 shots) and test-mode whole-flyout parity (shots 01–04), 0 px in Chromium + WebKit, both themes; Windows E2E PASS · 4775a7b, c30cd9d, 8ce0c76
 2026-12-14 · P6.8 · PHASE-6.md, tracker, roadmap, STATUS, TD-28…29 · (this commit)
+2026-12-14 · P7.1 · Settings replaces the card and the upper area; gear, tray "Settings" (open-settings) and ← back keep the card state; four tabs with the fade; a first Escape closes an open Select or time picker · a7f1f72, d1fed46
+2026-12-14 · P7.2 · Daily habit tab: switch, TimeSelect, length, Sa–Fr, reminder, auto-start, summary line; stored only (OQ-25) · a7f1f72
+2026-12-14 · P7.3 · Session tab incl. Open and "Keep going quietly" (core); problem timer settings drive the Ready countdown at once; settings apply before the write ends · 9d21975, a7f1f72
+2026-12-14 · P7.4 · Challenges: list, detail, delete (EC-16), New challenge with "N left", disabled empty topics, presets, pace preview (EC-14); pre-filled from the Problems button (AC-55) · a7f1f72, d1fed46
+2026-12-14 · P7.5 · Appearance: theme and Problems colour swatches; History stays Sky · a7f1f72
+2026-12-14 · P7.6 · AC-50…56 tests (17 Settings + 6 app) and axe; shots 50–59 0 px vs the prototype in Chromium + WebKit, both themes; Windows E2E Settings step PASS · a7f1f72, d1fed46, 54b035d
+2026-12-14 · P7.7 · PHASE-7.md, tracker, roadmap, STATUS, TD-30, Q-5 · (this commit)

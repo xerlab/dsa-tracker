@@ -71,6 +71,21 @@ The product owner answers inline under **Answer**. On the next session, apply th
 
 ---
 
+## Q-5 · Where does the "Launch at login" switch go?
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 7
+- **Blocks:** the user-facing opt-in for G-6 only; launch at login stays off, as G-6 requires by default.
+- **Context:** G-6 (provisional) says launch at login is off by default, with an explicit opt-in through the platform adapter. The adapter is built (Phase 5: HKCU Run, XDG autostart; MSIX StartupTask in Phase 10). But the approved Settings design (shots 50–59, prototype `Settings.tsx`) has no such switch, and adding a row would change an approved screen. Without an entry point, nobody can opt in.
+- **Options:**
+  1. A row in Settings → Daily habit, under "Start the session timer by itself": "Open DSA Tracker when I sign in" with a Switch (it serves the habit).
+  2. A row in Settings → Appearance (general app behaviour).
+  3. A checkable item in the tray menu ("Start at sign-in").
+  4. Keep it off with no entry point for now.
+- **Recommendation:** option 1. It sits with the habit it serves, and uses the existing SettingRow + Switch with no new component. It needs a design ruling because it changes an approved screen.
+- **Answer:** _(product owner)_
+
+---
+
 <!-- Template (copy for each question)
 ## Q-1 · <short title>
 - **Status:** Open
