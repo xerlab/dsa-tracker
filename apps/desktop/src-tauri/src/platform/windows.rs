@@ -7,6 +7,8 @@ use std::sync::OnceLock;
 extern "system" {
     /// Fails with APPMODEL_ERROR_NO_PACKAGE when the process has no package identity (not MSIX).
     fn GetCurrentPackageFullName(len: *mut u32, name: *mut u16) -> i32;
+    /// The package family name, for the packaged app's AppUserModelID.
+    fn GetCurrentPackageFamilyName(len: *mut u32, name: *mut u16) -> i32;
     /// 100 ns units since boot, **excluding** time spent in sleep/hibernate.
     fn QueryUnbiasedInterruptTime(unbiased_time: *mut u64) -> i32;
     /// ms since boot, including sleep: the boot id, and noticing that the machine slept.
@@ -60,6 +62,16 @@ impl PlatformServices for WindowsPlatform {
         Ok(run_key::get(RUN_KEY, app.name)?.is_some())
     }
 
+    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
+        // Silent (FR-80); Focus Assist / Do not disturb is applied by Windows itself.
+        tauri_winrt_notification::Toast::new(&Self::toast_app_id(app))
+            .title(title)
+            .text1(body)
+            .sound(None)
+            .show()
+            .map_err(|e| e.to_string())
+    }
+
     fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String> {
         if packaged() {
             // A packaged app must not write a Run key (platform-integration.md §5).
@@ -71,6 +83,42 @@ impl PlatformServices for WindowsPlatform {
             run_key::delete(RUN_KEY, app.name)
         }
     }
+}
+
+impl WindowsPlatform {
+    /// The AppUserModelID toasts are shown under. A toast needs one Windows knows: the MSIX
+    /// package gives it (`<family>!App`); a debug build borrows PowerShell's, so toasts can be
+    /// checked during development without a package (platform-integration.md §4).
+    fn toast_app_id(app: &AppIdentity) -> String {
+        if let Some(family) = package_family_name() {
+            // OPEN (P10): "App" must match the Application Id in Package.appxmanifest.
+            return format!("{family}!App");
+        }
+        if cfg!(debug_assertions) {
+            return tauri_winrt_notification::Toast::POWERSHELL_APP_ID.to_string();
+        }
+        // An unpackaged release build is not a distribution target (MSIX is); without a
+        // registered AUMID Windows may drop the toast.
+        app.id.to_string()
+    }
+}
+
+fn package_family_name() -> Option<String> {
+    let mut len: u32 = 0;
+    // SAFETY: a null buffer with length 0 only asks for the required length.
+    unsafe { GetCurrentPackageFamilyName(&mut len, std::ptr::null_mut()) };
+    if len == 0 {
+        return None;
+    }
+    let mut buf = vec![0u16; len as usize];
+    // SAFETY: the buffer holds `len` UTF-16 units, as asked.
+    let rc = unsafe { GetCurrentPackageFamilyName(&mut len, buf.as_mut_ptr()) };
+    if rc != 0 {
+        return None;
+    }
+    Some(String::from_utf16_lossy(
+        &buf[..(len as usize).saturating_sub(1)],
+    ))
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -217,5 +265,26 @@ mod run_key {
                 RegDeleteKeyW(HKEY_CURRENT_USER, k2.as_ptr());
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod toast_tests {
+    use super::*;
+
+    /// Shows a real toast on this desktop (manual check, P8.1): `cargo test -- --ignored real_toast`.
+    #[test]
+    #[ignore = "shows a real notification; run by hand"]
+    fn real_toast_shows_silently() {
+        let exe = std::env::current_exe().unwrap();
+        let app = AppIdentity {
+            id: "dev.example.dsatracker",
+            name: "DSA Tracker",
+            exe: &exe,
+        };
+        assert!(!packaged());
+        WindowsPlatform
+            .notify(&app, "DSA Tracker", "Practice starts at 8:00 PM.")
+            .unwrap();
     }
 }

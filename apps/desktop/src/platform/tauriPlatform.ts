@@ -38,8 +38,10 @@ export function createTauriPlatform(): PlatformServices {
       hide: () => call('platform_flyout_hide'),
       setContentHeight: (px) => call('platform_flyout_height', { px }),
     },
-    // Phase 8: toast (Windows, needs MSIX identity) / libnotify (Linux).
-    notify: async () => ({ ok: false, error: 'not implemented until phase 8' }),
+    // Toast (Windows) / org.freedesktop.Notifications (Linux), always silent (FR-80).
+    notify: ({ title, body }) => call('platform_notify', { title, body }),
+    // The reminder runs in Rust (scheduler.rs), from the heartbeat.
+    scheduleHabit: (habit) => call('platform_set_habit', { habit }),
     // Off by default (G-6): HKCU Run (unpackaged Windows) or XDG autostart (Linux); the MSIX
     // StartupTask arrives with the package (Phase 10).
     autostart: {

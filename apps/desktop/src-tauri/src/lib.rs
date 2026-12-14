@@ -4,6 +4,7 @@ pub mod clock;
 pub mod domain;
 pub mod heartbeat;
 pub mod platform;
+pub mod scheduler;
 mod shell;
 pub mod skeleton;
 pub mod store;
@@ -204,6 +205,61 @@ fn platform_autostart_set(app: AppHandle, enabled: bool) -> Result<(), String> {
     with_identity(&app, |a| platform::current().set_autostart(a, enabled))
 }
 
+/// The card sends the effective habit settings (defaults merged by core) at launch and on change.
+#[tauri::command]
+fn platform_set_habit(
+    sched: tauri::State<'_, Mutex<scheduler::Scheduler>>,
+    habit: scheduler::Habit,
+) -> Result<(), String> {
+    sched.lock().map_err(err)?.set_habit(habit);
+    Ok(())
+}
+
+#[tauri::command]
+fn platform_notify(app: AppHandle, title: String, body: String) -> Result<(), String> {
+    notify(&app, &title, &body)
+}
+
+/// Shows a silent notification (FR-80). Debug builds accept `DSA_NOTIFY_LOG=<file>`, which records
+/// it there instead, so E2E runs can read it (UI Automation does not reach the toast).
+fn notify(app: &AppHandle, title: &str, body: &str) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    if let Some(log) = std::env::var_os("DSA_NOTIFY_LOG") {
+        use std::io::Write;
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+            .map_err(err)?;
+        return writeln!(f, "{title} | {body}").map_err(err);
+    }
+    with_identity(app, |a| platform::current().notify(a, title, body))
+}
+
+/// The habit reminder (FR-81), checked on every heartbeat tick in local wall time.
+fn check_reminder(app: &AppHandle) {
+    let now = chrono::Local::now().naive_local();
+    let due = match app.state::<Mutex<scheduler::Scheduler>>().lock() {
+        Ok(mut s) => s.take_due(now),
+        Err(_) => None,
+    };
+    if let Some(r) = due {
+        let name = app
+            .config()
+            .product_name
+            .clone()
+            .unwrap_or_else(|| "DSA Tracker".into());
+        let (title, body) = scheduler::text(&name, &r);
+        // Off the heartbeat thread: showing a toast can take a moment.
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Err(e) = notify(&app, &title, &body) {
+                eprintln!("habit reminder failed: {e}");
+            }
+        });
+    }
+}
+
 #[tauri::command]
 fn platform_tray_status(app: AppHandle, status: shell::TrayStatus) -> Result<(), String> {
     shell::set_status(&app, status).map_err(err)
@@ -256,6 +312,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .manage(shell::ShellState::default())
+        .manage(Mutex::new(scheduler::Scheduler::default()))
         .setup(|app| {
             let dir = data_dir(app)?;
             std::fs::create_dir_all(&dir)?;
@@ -274,6 +331,7 @@ pub fn run() {
                     rust_paused(&handle);
                 }
                 shell::refresh_tooltip(&handle, tick.now.mono_ms);
+                check_reminder(&handle);
             });
 
             if let Some(win) = shell::flyout(app.handle()) {
@@ -296,6 +354,8 @@ pub fn run() {
             platform_info,
             platform_open_url,
             platform_tray_status,
+            platform_set_habit,
+            platform_notify,
             platform_autostart_get,
             platform_autostart_set,
             platform_flyout_hide,

@@ -184,3 +184,29 @@ describe('Settings in the flyout (P7.1, P7.6)', () => {
     expect(platform.calls.filter((c) => c.method === 'flyout.hide')).toHaveLength(1);
   });
 });
+
+describe('the habit reminder (P8.2)', () => {
+  it('sends the habit to the shell at launch and after every change (FR-81)', async () => {
+    const store = new MemoryDomainStore(new ManualClock());
+    const platform = createFakePlatform() as FakePlatform;
+    render(<App store={store} platform={platform} />);
+    await flush();
+    await flush();
+    const sent = () => platform.calls.filter((c) => c.method === 'scheduleHabit').map((c) => c.args[0]);
+    expect(sent()).toEqual([
+      {
+        on: true,
+        time: '20:00',
+        minutes: 60,
+        days: [true, true, true, true, true, true, false],
+        remind: '10',
+        autoStart: true,
+      },
+    ]);
+    await click(screen.getByRole('button', { name: 'Settings' }));
+    await click(screen.getByRole('radio', { name: '5 min' }));
+    expect(sent().at(-1)).toMatchObject({ remind: '5' });
+    await click(screen.getByRole('switch', { name: 'Daily practice habit' }));
+    expect(sent().at(-1)).toMatchObject({ on: false, remind: '5' });
+  });
+});

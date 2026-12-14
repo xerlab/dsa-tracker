@@ -46,6 +46,9 @@ pub trait PlatformServices: Send + Sync {
     fn autostart_enabled(&self, app: &AppIdentity) -> Result<bool, String>;
     /// Turns launch at login on or off; only ever called for an explicit user choice (G-6).
     fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String>;
+    /// Shows a desktop notification, always without a sound (FR-80): a toast on Windows,
+    /// `org.freedesktop.Notifications` on Linux (platform-integration.md §4).
+    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String>;
 }
 
 /// The platform this binary was built for.
@@ -73,6 +76,8 @@ pub struct FakePlatform {
     pub since_boot: std::sync::atomic::AtomicI64,
     pub boot: std::sync::Mutex<String>,
     pub autostart: std::sync::atomic::AtomicBool,
+    /// Every notification shown: (title, body).
+    pub notified: std::sync::Mutex<Vec<(String, String)>>,
 }
 
 impl FakePlatform {
@@ -81,6 +86,7 @@ impl FakePlatform {
             mono: std::sync::atomic::AtomicI64::new(mono_ms),
             since_boot: std::sync::atomic::AtomicI64::new(mono_ms),
             autostart: std::sync::atomic::AtomicBool::new(false),
+            notified: std::sync::Mutex::new(Vec::new()),
             boot: std::sync::Mutex::new(boot_id.to_string()),
         }
     }
@@ -127,6 +133,13 @@ impl PlatformServices for FakePlatform {
     fn set_autostart(&self, _: &AppIdentity, enabled: bool) -> Result<(), String> {
         self.autostart
             .store(enabled, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+    fn notify(&self, _: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
+        self.notified
+            .lock()
+            .unwrap()
+            .push((title.to_string(), body.to_string()));
         Ok(())
     }
 }

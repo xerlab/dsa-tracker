@@ -169,6 +169,9 @@ function Card({
   useEffect(() => onTrayToggle?.(() => handlers.onTimer()), [onTrayToggle, handlers]);
   useEffect(() => onReload?.(() => void tracker.reload()), [onReload, tracker]);
   useEffect(() => onOpenSettings?.(openSettings), [onOpenSettings, openSettings]);
+  // The habit reminder runs in the shell (FR-81): it gets the habit at launch and on every change.
+  const { habit } = tracker.settings;
+  useEffect(() => void platform.scheduleHabit(habit), [platform, habit]);
 
   // Escape hides the flyout (timers keep running, FR-35); a first Escape closes an open menu, Select or
   // time picker (AC-51).

@@ -9,6 +9,7 @@
  * Rules: no `if (os === …)` outside the platform layer. Every capability is async and never throws
  * for expected failures: it returns a Result so the UI can show the quiet inline error (EC-1).
  */
+import type { HabitSettings } from './domain/settings';
 
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -75,6 +76,12 @@ export interface PlatformServices {
 
   notify(req: NotifyRequest): Promise<Result>;
 
+  /**
+   * The habit reminder (FR-81) is scheduled in the shell, so it fires while the flyout is hidden:
+   * send the effective habit settings at launch and whenever they change.
+   */
+  scheduleHabit(habit: HabitSettings): Promise<Result>;
+
   autostart: {
     /** G-6: off by default; explicit opt-in. */
     isEnabled(): Promise<Result<boolean>>;
@@ -131,6 +138,10 @@ export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatfo
     },
     async notify(req) {
       record('notify', req);
+      return ok(undefined);
+    },
+    async scheduleHabit(habit) {
+      record('scheduleHabit', habit);
       return ok(undefined);
     },
     autostart: {

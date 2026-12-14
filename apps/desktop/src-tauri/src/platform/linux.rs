@@ -61,6 +61,17 @@ impl PlatformServices for LinuxPlatform {
             .map_err(|e| e.to_string())
     }
 
+    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
+        notify_rust::Notification::new()
+            .appname(app.name)
+            .summary(title)
+            .body(body)
+            .hint(notify_rust::Hint::SuppressSound(true))
+            .show()
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+
     fn boot_id(&self) -> String {
         static BOOT: OnceLock<String> = OnceLock::new();
         BOOT.get_or_init(|| {
