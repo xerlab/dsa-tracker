@@ -1,7 +1,7 @@
 /**
  * The tray flyout: the upper area (Problems + History, Phase 6) above the Actions Card (Phase 4). The
  * tracker (core) owns the rules; Rust owns time and storage (DomainStore over Tauri commands); the platform
- * layer opens links and talks to the tray. Settings (Phase 7) is not built yet.
+ * layer opens links and talks to the tray. Settings (Phase 7) opens in place of the card and the upper area.
  */
 import { catalogFile } from '@dsa/catalog';
 import {
@@ -13,12 +13,21 @@ import {
   type UiSettings,
 } from '@dsa/core';
 import { Flyout } from '@dsa/design-system';
-import { ActionsCard, LiveClock, trayTooltip, UpperArea, useActionsCard, useUpperArea } from '@dsa/ui';
+import {
+  ActionsCard,
+  LiveClock,
+  SettingsView,
+  trayTooltip,
+  UpperArea,
+  useActionsCard,
+  useSettings,
+  useUpperArea,
+  type ChallengeScope,
+} from '@dsa/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './app.css';
 
 const catalog = loadCatalog(catalogFile);
-const noop = () => {};
 
 export type Subscribe = (fn: () => void) => () => void;
 
@@ -29,12 +38,13 @@ interface Props {
   onTrayToggle?: Subscribe;
   /** The backend changed the data on its own (a pause when the machine slept, G-12). */
   onReload?: Subscribe;
-  /** The top row's Settings gear (FR-70). Settings is Phase 7: until then the app passes nothing and
-   *  shows no gear; the test mode passes a no-op so its top row has the full layout. */
-  onOpenSettings?: () => void;
+  /** The tray menu's "Settings" (FR-70). */
+  onOpenSettings?: Subscribe;
+  /** New challenge ids; the test mode passes fixed ones. */
+  newId?: () => string;
 }
 
-export function App({ store, platform, onTrayToggle, onReload, onOpenSettings }: Props) {
+export function App({ store, platform, onTrayToggle, onReload, onOpenSettings, newId }: Props) {
   const [ready, setReady] = useState<{ tracker: Tracker; clock: LiveClock } | { error: string } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -57,6 +67,7 @@ export function App({ store, platform, onTrayToggle, onReload, onOpenSettings }:
       {...(onTrayToggle ? { onTrayToggle } : {})}
       {...(onReload ? { onReload } : {})}
       {...(onOpenSettings ? { onOpenSettings } : {})}
+      {...(newId ? { newId } : {})}
     />
   );
 }
@@ -69,6 +80,7 @@ function Card({
   onTrayToggle,
   onReload,
   onOpenSettings,
+  newId,
 }: {
   tracker: Tracker;
   clock: LiveClock;
@@ -76,10 +88,28 @@ function Card({
   platform: PlatformServices;
   onTrayToggle?: Subscribe;
   onReload?: Subscribe;
-  onOpenSettings?: () => void;
+  onOpenSettings?: Subscribe;
+  newId?: () => string;
 }) {
+  // The card's controller lives here, not in ActionsCard, so opening Settings and coming back keeps the
+  // card's state (AC-50).
   const { view, flash, handlers } = useActionsCard({ tracker, catalog, platform, clock });
   const upperData = useUpperArea({ tracker, catalog, clock });
+  const settingsData = useSettings({
+    tracker,
+    catalog,
+    clock,
+    topicLabel: upperData.topicLabel,
+  });
+  // Settings replaces the flyout's content (FR-70). Each opening starts fresh (a new key): on its first tab,
+  // or on Challenges with the Problems block's scope filled in (FR-56, AC-55).
+  const [settings, setSettings] = useState<{ n: number; scope?: ChallengeScope } | null>(null);
+  const openSettings = useCallback(() => setSettings((o) => ({ n: (o?.n ?? 0) + 1 })), []);
+  const onChallenge = useCallback(
+    (scope: ChallengeScope) => setSettings((o) => ({ n: (o?.n ?? 0) + 1, scope })),
+    [],
+  );
+  const closeSettings = useCallback(() => setSettings(null), []);
   const { appearance, ui } = tracker.settings;
   // View choices persist across launches (UiSettings); each change merges into the latest value.
   const setUi = useCallback(
@@ -138,11 +168,15 @@ function Card({
   }, [platform, tipKey]);
   useEffect(() => onTrayToggle?.(() => handlers.onTimer()), [onTrayToggle, handlers]);
   useEffect(() => onReload?.(() => void tracker.reload()), [onReload, tracker]);
+  useEffect(() => onOpenSettings?.(openSettings), [onOpenSettings, openSettings]);
 
-  // Escape hides the flyout (timers keep running, FR-35); a first Escape closes an open menu.
+  // Escape hides the flyout (timers keep running, FR-35); a first Escape closes an open menu, Select or
+  // time picker (AC-51).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[role="menu"]')) void platform.flyout.hide();
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('[role="menu"], [role="listbox"], [role="dialog"]')) return;
+      void platform.flyout.hide();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -162,7 +196,15 @@ function Card({
   return (
     <main className="ds-root app" ref={root}>
       <Flyout>
-        {view ? (
+        {settings ? (
+          <SettingsView
+            key={settings.n}
+            {...settingsData}
+            openChallenge={settings.scope}
+            onClose={closeSettings}
+            {...(newId ? { newId } : {})}
+          />
+        ) : view ? (
           <ActionsCard
             view={view}
             flash={flash}
@@ -174,7 +216,7 @@ function Card({
                 theme: appearance.theme === 'dark' ? 'light' : 'dark',
               })
             }
-            {...(onOpenSettings ? { onOpenSettings } : {})}
+            onOpenSettings={openSettings}
             expanded={ui.expanded}
             onToggleExpand={() => setUi({ expanded: !ui.expanded })}
             upper={
@@ -188,9 +230,7 @@ function Card({
                 onModeChange={onModeChange}
                 onLevelChange={onLevelChange}
                 onMetricChange={onMetricChange}
-                // OPEN (Phase 7): the challenge button opens Settings → Challenges with the scope filled
-                // in (FR-56). Settings is not built yet, so it does nothing.
-                onChallenge={noop}
+                onChallenge={onChallenge}
               />
             }
             // OPEN: OQ-7 — Blind mode (FR-25, G-15) stays behind the card's `blind` prop until its entry

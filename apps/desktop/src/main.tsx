@@ -39,6 +39,7 @@ const on = (event: string): Subscribe | undefined =>
 
 const onTrayToggle = on('tray-toggle');
 const onReload = on('domain-reload');
+const onOpenSettings = on('open-settings');
 
 createRoot(root).render(
   <StrictMode>
@@ -47,6 +48,7 @@ createRoot(root).render(
       platform={createPlatform()}
       {...(onTrayToggle ? { onTrayToggle } : {})}
       {...(onReload ? { onReload } : {})}
+      {...(onOpenSettings ? { onOpenSettings } : {})}
     />
   </StrictMode>,
 );
