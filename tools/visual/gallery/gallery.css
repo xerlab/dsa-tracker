@@ -54,3 +54,14 @@ section[data-case='tooltip'] .cell,
 section[data-case='time-select-open'] .cell {
   justify-content: center;
 }
+/* Actions Card cases: a 640 px flyout per side, stacked. */
+section[data-case^='card-'] .pair {
+  grid-template-columns: 664px;
+}
+section[data-case^='card-'] .cell {
+  padding: 12px;
+  background: var(--canvas);
+}
+section[data-case='card-menu-open'] .cell {
+  min-height: 460px;
+}

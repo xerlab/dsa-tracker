@@ -15,6 +15,7 @@ import * as PP from '../../../prototype/src/design-system/domain/problem';
 import { Icon as PIcon } from '../../../prototype/src/design-system/icons/Icon';
 import pp from '../../../prototype/src/explore/problems.module.css';
 import pv from '../../../prototype/src/explore/v3.module.css';
+import { cardCases } from './cardCases';
 import './gallery.css';
 
 const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
@@ -426,6 +427,7 @@ const cases: Case[] = [
     ),
   },
 ];
+cases.push(...cardCases);
 
 function Gallery() {
   return (

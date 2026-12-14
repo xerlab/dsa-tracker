@@ -12,6 +12,8 @@ const DIFF_DIR = join(import.meta.dirname, '../../test-results/visual/parity-dif
 const EVIDENCE = process.env.DSA_EVIDENCE_DIR;
 
 async function ready(page: Page, theme: string) {
+  // Static frames: the prototype animates the clock's hundredths unless motion is reduced.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/?theme=${theme}`);
   await page.locator('[data-case]').first().waitFor();
   await page.evaluate(() => document.fonts.ready);
