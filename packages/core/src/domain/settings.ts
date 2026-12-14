@@ -15,10 +15,12 @@ export interface HabitSettings {
 }
 
 export interface SessionSettings {
-  ends: 'time' | 'problems';
+  /** After a time, after N accepted problems, or open-ended (D-3, FR-72). */
+  ends: 'time' | 'problems' | 'open';
   minutes: number;
   problems: number;
-  onEnd: 'summary';
+  /** Show a summary (screen still undesigned, OQ-27 / G-16) or keep going quietly. */
+  onEnd: 'summary' | 'quiet';
   /** Default problem length in minutes (FR-31, [APPROVED] 30). */
   problemMin: number;
   /** "Adjust by difficulty": use the sheet's FAQ pacing. */

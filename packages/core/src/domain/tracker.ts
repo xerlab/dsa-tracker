@@ -224,10 +224,23 @@ export class Tracker {
     this.changed();
   }
 
+  /**
+   * Settings apply at once (FR-70): the new value shows immediately, so quick changes in a row (a Stepper
+   * clicked twice) build on each other; if the write fails the old value comes back and the error is thrown.
+   */
   async updateSettings<K extends SettingsKey>(key: K, value: Settings[K]) {
-    await this.store.setSetting(key, value);
-    this.settingsValue = { ...this.settingsValue, [key]: value };
+    const before = this.settingsValue;
+    this.settingsValue = { ...before, [key]: value };
     this.changed();
+    try {
+      await this.store.setSetting(key, value);
+    } catch (e) {
+      if (this.settingsValue[key] === value) {
+        this.settingsValue = { ...this.settingsValue, [key]: before[key] };
+        this.changed();
+      }
+      throw e;
+    }
   }
 
   async saveChallenge(c: Challenge) {

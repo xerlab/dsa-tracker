@@ -39,8 +39,9 @@ export function sessionAccepted(
   return ids.size;
 }
 
-/** The configured end condition (session settings `ends`). */
+/** The configured end condition (session settings `ends`); an open-ended session never ends by itself. */
 export function sessionEnded(cfg: SessionSettings, ms: number, accepted: number): boolean {
+  if (cfg.ends === 'open') return false;
   return cfg.ends === 'time' ? ms >= cfg.minutes * 60_000 : accepted >= cfg.problems;
 }
 

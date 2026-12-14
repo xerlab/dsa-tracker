@@ -230,6 +230,33 @@ describe('Tracker: the card flow', () => {
     expect(ended).toBe(1);
   });
 
+  it('applies a settings change at once and takes it back if the write fails (FR-70)', async () => {
+    const { t, store } = await setup();
+    const session = t.settings.session;
+    const pending = t.updateSettings('session', { ...session, problemMin: 35 });
+    expect(t.settings.session.problemMin).toBe(35); // before the write finishes
+    await pending;
+    store.setSetting = () => Promise.reject(new Error('disk full'));
+    await expect(t.updateSettings('session', { ...session, problemMin: 40 })).rejects.toThrow('disk full');
+    expect(t.settings.session.problemMin).toBe(35);
+  });
+
+  it('never ends an open-ended session by itself (FR-72)', async () => {
+    const { t, clock, p } = await setup((s) => {
+      s.settings.session = { ...DEFAULT_SETTINGS.session, ends: 'open', onEnd: 'quiet' };
+    });
+    let ended = 0;
+    t.onSessionEnded(() => ended++);
+    await t.toggle(p[0]!);
+    clock.advance(600 * MIN);
+    await t.tick();
+    await t.accept(p[0]!);
+    await t.accept(p[1]!);
+    await t.accept(p[2]!);
+    expect(ended).toBe(0);
+    expect(t.currentSession()).not.toBeNull();
+  });
+
   it('"Remove from today" drops only the plan item and can be restored (G-10)', async () => {
     const { t, clock, p } = await setup();
     await t.toggle(p[1]!);
