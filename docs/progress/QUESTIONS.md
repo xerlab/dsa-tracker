@@ -9,6 +9,11 @@ The product owner answers inline under **Answer**. On the next session, apply th
 | Q-2 · Linux test machine | Open | every [U] verification (Phases 0, 5, 8, 10) |
 | Q-3 · Sheet data vs documented facts | Open | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
 | Q-4 · A session left open on an earlier day | Open | nothing; G-12 is built as written |
+| Q-5 · Where the launch-at-login switch goes | Open | the switch's placement (FR-77); the platform seam is built |
+| Q-6 · The habit start time (OQ-25, EC-22) | Open | EC-22 and the start-time behaviour; the reminder works |
+| Q-7 · Notifications and their copy (OQ-26) | Open | final reminder copy and click action; the reminder works with placeholder copy |
+| Q-8 · Accessibility findings from approved design values | Open | a fully clean axe run (contrast of `--faint`, rose chip, 14 px cells) |
+| Q-9 · Telling the user the database was restored | Open | nothing; recovery works and is logged |
 
 ---
 
@@ -114,6 +119,37 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. Also notify when the countdown is reached while the flyout is hidden (the tray tooltip already shows the overtime).
   3. Also notify when the daily target is met.
 - **Recommendation:** option 1 for the MVP, plus a ruling on the copy and on whether the reminder is on by default. Countdown-reached duplicates the tray tooltip, and the concept asks to interrupt rarely.
+- **Answer:** _(product owner)_
+
+---
+
+## Q-8 · Accessibility findings that come from approved design values
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 9
+- **Blocks:** a fully clean axe run (NFR-7). Nothing else; the findings are listed in `tools/visual/a11y.spec.ts` and the run fails on anything new.
+- **Context:** axe (WCAG 2.2 AA) over the real app in both themes and engines finds only three kinds of problem not caused by code. All three use values copied exactly from the prototype:
+  1. **Text contrast of `--faint`.** It measures 2.6:1 on white in light and 2.86:1 on `#171c25` in dark, against the 4.5:1 required. It's used for the info line's resting text (`.infoRest`), the clock's hundredths digits, and the "Due …" hint in the new-challenge form.
+  2. **The rose pace chip** ("Behind") in light. It measures 4.48:1 (`#b4466e` on `#fbeaf1`), just under 4.5:1.
+  3. **Target size.** CLAUDE.md §4 asks for targets of at least 24 px, while §5 fixes the clickable grid cells at 14 px with a 2 px gap, and the ring's ✓ badge at 20 px. WCAG 2.5.8 fails both because neighbouring cells are too close.
+- **Options:**
+  1. Keep the design as it is and accept these findings. The hundredths and the hints are secondary text, and the grid has the topic list and the arrow keys as alternatives.
+  2. Darken `--faint` for text only, for example a new `--faint-text` at about 4.5:1, and nudge the rose chip colour. Grid sizes stay.
+  3. Also enlarge the hit area of the cells invisibly. This isn't possible with a 2 px gap without overlapping neighbours.
+- **Recommendation:** option 2 for the contrast (a token change, the layout stays the same), and option 1 for the target sizes.
+- **Answer:** _(product owner)_
+
+---
+
+## Q-9 · Telling the user that the database was restored
+- **Status:** Open
+- **Raised:** 2026-12-14, phase 9
+- **Blocks:** nothing; the recovery works, and it is only logged for now (`// OPEN: Q-9` in `lib.rs`).
+- **Context:** If the database file is damaged at launch, the app now keeps the damaged file beside it (`dsa-tracker.corrupt-<time>.sqlite3`, never deleted), and restores the newest daily backup that passes an integrity check. If none passes, it starts empty. The user can lose up to a day of history, and nothing tells them. No screen or copy is designed for this.
+- **Options:**
+  1. A one-time notification after launch, such as "Your data was restored from the backup of <date>."
+  2. A line in Settings › Appearance (or a future About section) that shows the last recovery.
+  3. Logged only (as now).
+- **Recommendation:** option 1, with your copy. It's the only signal the user would notice, and it fires at most once.
 - **Answer:** _(product owner)_
 
 ---
