@@ -6,7 +6,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 6px 0 4px;
+  /* H-14: 12 px above (the prototype has 6), a little more room under the card's top edge. */
+  padding: 12px 0 4px;
 }
 .head {
   display: flex;
@@ -139,6 +140,7 @@
 .panel {
   --cell-tint: color-mix(in srgb, var(--fg1) 16%, transparent);
   --cell-tint-focus: color-mix(in srgb, var(--fg1) 28%, transparent);
+  --cell-tint-selected: color-mix(in srgb, var(--fg1) 40%, transparent);
 }
 .cell[data-future='true'] {
   background: transparent;
@@ -149,11 +151,11 @@
 .panel button.cell[data-today='true']:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--acc);
 }
-.cell[aria-pressed='true'],
+/* H-13: the selected box is the strongest tint, with no ring (hover and focus do not lighten it). */
+.panel button.cell[aria-pressed='true'],
+.panel button.cell[aria-pressed='true']:hover:not(:disabled),
 .panel button.cell[aria-pressed='true']:focus-visible {
-  box-shadow:
-    0 0 0 1px var(--card),
-    0 0 0 2.5px var(--fg1);
+  background-image: linear-gradient(var(--cell-tint-selected), var(--cell-tint-selected));
 }
 
 .below {

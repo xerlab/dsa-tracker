@@ -28,7 +28,7 @@ $env:DSA_DATA_DIR = $work
 $env:DSA_STUB_OPENER = Join-Path $work 'opened.txt'
 $env:DSA_PERF_LOG = Join-Path $work 'perf.txt'
 function Now-Ms { [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
-function Last-Show { [int64](((Get-Content $env:DSA_PERF_LOG | Select-Object -Last 1) -split ' ')[1]) }
+function Last-Show { [int64](((Get-Content $env:DSA_PERF_LOG | Where-Object { $_ -match "^show " } | Select-Object -Last 1) -split ' ')[1]) }
 
 function Get-Flyout([int]$procId) {
   $c = New-Object System.Windows.Automation.PropertyCondition($UIA::ProcessIdProperty, $procId)

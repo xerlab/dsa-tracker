@@ -1,4 +1,4 @@
-//! Platform layer (architecture.md §3). Everything OS-specific lives under this module, behind the
+//! Platform layer (architecture.md Â§3). Everything OS-specific lives under this module, behind the
 //! `PlatformServices` trait; shared code never branches on the OS.
 //!
 //! Cross-platform shell features (tray, window, opener) come from Tauri itself; this trait covers
@@ -14,7 +14,7 @@ mod linux;
 mod windows;
 pub mod xdg;
 
-/// What autostart needs to know about the app (platform-integration.md §5).
+/// What autostart needs to know about the app (platform-integration.md Â§5).
 pub struct AppIdentity<'a> {
     /// The bundle identifier (tauri.conf.json), e.g. for the XDG file name.
     pub id: &'a str,
@@ -47,7 +47,7 @@ pub trait PlatformServices: Send + Sync {
     /// Turns launch at login on or off; only ever called for an explicit user choice (G-6).
     fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String>;
     /// Shows a desktop notification, always without a sound (FR-80): a toast on Windows,
-    /// `org.freedesktop.Notifications` on Linux (platform-integration.md §4).
+    /// `org.freedesktop.Notifications` on Linux (platform-integration.md Â§4).
     /// `on_click` runs when the user clicks it (Q-7: the reminder opens the flyout).
     fn notify(
         &self,
@@ -64,6 +64,29 @@ pub fn webview_memory_low(win: &tauri::WebviewWindow, low: bool) {
     windows::webview_memory_low(win, low);
     #[cfg(target_os = "linux")]
     linux::webview_memory_low(win, low);
+}
+
+/// Moves and resizes the flyout window (physical px). On Windows it is one `SetWindowPos`, so no
+/// frame shows the window moved but not yet resized; elsewhere two calls, ordered so the edge
+/// facing the taskbar stays put (`visible`: growing moves first, shrinking resizes first).
+pub fn set_window_bounds(
+    win: &tauri::WebviewWindow,
+    pos: tauri::PhysicalPosition<i32>,
+    size: tauri::PhysicalSize<u32>,
+    visible: bool,
+) -> tauri::Result<()> {
+    #[cfg(windows)]
+    if windows::set_window_bounds(win, pos, size) {
+        return Ok(());
+    }
+    let old = win.outer_size()?;
+    if visible && size.height < old.height {
+        win.set_size(size)?;
+        win.set_position(pos)
+    } else {
+        win.set_position(pos)?;
+        win.set_size(size)
+    }
 }
 
 /// The platform this binary was built for.
@@ -172,7 +195,7 @@ mod tests {
         let a = p.mono_ms();
         std::thread::sleep(std::time::Duration::from_millis(20));
         let b = p.mono_ms();
-        assert!(b >= a + 15, "expected ≥15 ms to pass, got {}", b - a);
+        assert!(b >= a + 15, "expected â‰¥15 ms to pass, got {}", b - a);
         assert!(!p.boot_id().is_empty());
         assert_eq!(
             p.boot_id(),

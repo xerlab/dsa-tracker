@@ -1,7 +1,7 @@
 {
   "name": "dsa-tracker",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "description": "DSA Tracker: a calm, local-first tray companion for the Junior Training Sheet V7.0",
   "engines": {
@@ -14,7 +14,7 @@
   "scripts": {
     "dev": "npm run tauri -w @dsa/desktop -- dev",
     "build": "npm run tauri -w @dsa/desktop -- build",
-    "build:debug": "npm run tauri -w @dsa/desktop -- build --debug --no-bundle",
+    "build:debug": "npm run tauri -w @dsa/desktop -- build --debug --no-bundle --config src-tauri/tauri.debug.json",
     "build:web": "npm run build -w @dsa/desktop",
     "build:installer": "npm run tauri -w @dsa/desktop -- build --bundles nsis",
     "pack:msix": "powershell -ExecutionPolicy Bypass -File tools/release/pack-msix.ps1",

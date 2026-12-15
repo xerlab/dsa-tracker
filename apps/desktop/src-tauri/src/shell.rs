@@ -17,7 +17,13 @@ const MARGIN: i32 = 12;
 /// px, in the order top, right, bottom, left: the 12 px blur, shifted 2 px down, has faded out by
 /// then. The window is transparent outside the rounded card (platform-integration.md §1); the room
 /// is trimmed at the work-area edges, so it never covers the taskbar.
-const SHADOW_ROOM: [f64; 4] = [12.0, 14.0, 16.0, 14.0];
+/// The same on every side (H-12), so the card's place in the window changes only with the scale or
+/// the taskbar edge, and a show almost never has to wait for the page.
+const SHADOW_ROOM: [f64; 4] = [12.0; 4];
+/// How long the hidden WebView keeps rendering before it is put to sleep (H-12): long enough for the
+/// changes a hide often interrupts (Opening → Solving 1.6 s, the 6 s accept flash), so the page
+/// reports the new height and the hidden window is resized before the next show.
+const SLEEP_AFTER_HIDE: Duration = Duration::from_secs(8);
 /// How long a show waits for the page to apply new insets before showing anyway.
 const INSETS_WAIT: Duration = Duration::from_millis(150);
 /// The card's width (`--flyout-width`), logical px.
@@ -41,13 +47,17 @@ pub struct ShellState {
     pub state: Mutex<String>,
     /// The card's height the page last reported, logical px (0 until the first report).
     pub card_h: Mutex<f64>,
-    /// The insets last sent to the page (physical px) and their sequence number.
-    pub insets: Mutex<Option<([i32; 4], u64)>>,
-    /// A show waiting for the page to apply insets `seq` (so the card never appears misplaced).
+    /// The insets last sent to the page (physical px).
+    pub insets: Mutex<Option<[i32; 4]>>,
+    /// A show waiting for the page to apply insets `seq` (the card moved inside the window).
     pub show_pending: Mutex<Option<u64>>,
+    /// Sequence numbers for `flyout-insets`.
+    pub seq: std::sync::atomic::AtomicU64,
     /// H-11: until then, losing focus (to the browser that is opening the problem) does not hide
     /// the flyout; it takes the focus back so the running timer stays in view.
     pub keep_until: Mutex<Option<Instant>>,
+    /// Counts hides and shows; a pending sleep of the hidden WebView runs only if it is unchanged.
+    pub visibility_gen: std::sync::atomic::AtomicU64,
 }
 
 /// How long after opening a problem the flyout stays up through the browser taking focus.
@@ -267,6 +277,9 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
         }
     }
     let card_h = *shell.card_h.lock().unwrap();
+    shell
+        .visibility_gen
+        .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     crate::platform::webview_memory_low(&win, false);
     let sent = apply_layout(
         app,
@@ -279,8 +292,8 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
     .ok()
     .flatten();
     if let Some(seq) = sent {
-        // The card moved inside the window: show once the page has applied the new padding, so it
-        // never appears misplaced for a frame. A page that does not answer is shown anyway.
+        // The card's place in the window changed (first show, or a new scale or taskbar edge):
+        // show once the page has applied it.
         *shell.show_pending.lock().unwrap() = Some(seq);
         let app = app.clone();
         std::thread::spawn(move || {
@@ -289,29 +302,38 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
         });
         return;
     }
+    // Shown at once, so Windows lets it take the focus.
     reveal(&win);
+}
+
+fn next_seq(shell: &ShellState) -> u64 {
+    shell.seq.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1
+}
+
+/// Takes the pending show if it is waiting for `seq`.
+fn take_pending(app: &AppHandle, seq: u64) -> bool {
+    let shell = app.state::<ShellState>();
+    let mut p = shell.show_pending.lock().unwrap();
+    if *p == Some(seq) {
+        *p = None;
+        true
+    } else {
+        false
+    }
 }
 
 /// The page applied insets `seq`: finish a show that was waiting for them.
 pub fn insets_applied(app: &AppHandle, seq: u64) {
-    let shell = app.state::<ShellState>();
-    let waiting = {
-        let mut p = shell.show_pending.lock().unwrap();
-        if *p == Some(seq) {
-            p.take().is_some()
-        } else {
-            false
-        }
-    };
-    if waiting {
+    if take_pending(app, seq) {
         if let Some(win) = flyout(app) {
             reveal(&win);
         }
     }
 }
 
-fn reveal(win: &WebviewWindow) {
-    // Test seam, debug builds only: when the show was asked for (tools/e2e/perf.ps1 times it).
+/// Test seam, debug builds only: logs flyout events with the time (tools/e2e/perf.ps1 times
+/// "show"; the others help tell why the flyout went away).
+fn perf_log(_what: &str) {
     #[cfg(debug_assertions)]
     if let Some(log) = std::env::var_os("DSA_PERF_LOG") {
         use std::io::Write;
@@ -324,9 +346,13 @@ fn reveal(win: &WebviewWindow) {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_millis())
                 .unwrap_or(0);
-            let _ = writeln!(f, "show {now}");
+            let _ = writeln!(f, "{_what} {now}");
         }
     }
+}
+
+fn reveal(win: &WebviewWindow) {
+    perf_log("show");
     let _ = win.show();
     let _ = win.unminimize();
     let _ = win.set_focus();
@@ -334,11 +360,36 @@ fn reveal(win: &WebviewWindow) {
 
 /// Hides the flyout (timers keep running, FR-35) and lets the WebView use less memory meanwhile.
 pub fn hide_flyout(app: &AppHandle) {
+    perf_log("hide");
     *app.state::<ShellState>().keep_until.lock().unwrap() = None;
     if let Some(win) = flyout(app) {
         let _ = win.hide();
-        crate::platform::webview_memory_low(&win, true);
+        sleep_later(app);
     }
+}
+
+/// Lets the hidden WebView use less memory and stop rendering (NFR-4), after `SLEEP_AFTER_HIDE`
+/// unless the flyout was shown meanwhile. Until then it still renders, so a height change that
+/// finishes after the hide is reported and the next show is in place (H-12).
+fn sleep_later(app: &AppHandle) {
+    use std::sync::atomic::Ordering::SeqCst;
+    let gen = app
+        .state::<ShellState>()
+        .visibility_gen
+        .fetch_add(1, SeqCst)
+        + 1;
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(SLEEP_AFTER_HIDE);
+        if app.state::<ShellState>().visibility_gen.load(SeqCst) != gen {
+            return;
+        }
+        if let Some(win) = flyout(&app) {
+            if !win.is_visible().unwrap_or(true) {
+                crate::platform::webview_memory_low(&win, true);
+            }
+        }
+    });
 }
 
 /// The work area of the monitor holding the anchor (or the primary monitor).
@@ -368,8 +419,8 @@ fn work_area(
 
 /// Sizes and (where the platform allows) places the transparent window for a card `card_h`
 /// logical px tall, anchored at the tray. When the card's place inside the window changed, the new
-/// insets go to the page and their sequence number is returned. `visible_resize`: growing moves
-/// before resizing and shrinking resizes first, so the tray-side edge never jumps.
+/// insets go to the page and their sequence number is returned. `visible_resize` matters only where
+/// the move and the resize are two calls: growing moves first and shrinking resizes first.
 fn apply_layout(
     app: &AppHandle,
     win: &WebviewWindow,
@@ -422,13 +473,11 @@ fn apply_layout(
     let sent = {
         let shell = app.state::<ShellState>();
         let mut last = shell.insets.lock().unwrap();
-        match *last {
-            Some((prev, _)) if prev == insets => None,
-            _ => {
-                let seq = last.map_or(1, |(_, n)| n + 1);
-                *last = Some((insets, seq));
-                Some(seq)
-            }
+        if *last == Some(insets) {
+            None
+        } else {
+            *last = Some(insets);
+            Some(next_seq(&shell))
         }
     };
     if let Some(seq) = sent {
@@ -445,13 +494,9 @@ fn apply_layout(
         );
     }
 
-    let old = win.outer_size()?;
-    if placed.is_some() && visible_resize && size.height < old.height {
-        win.set_size(size)?;
-        win.set_position(pos)?;
-    } else if placed.is_some() {
-        win.set_position(pos)?;
-        win.set_size(size)?;
+    if placed.is_some() {
+        // One move-and-resize where the OS allows it, so no frame shows the card shifted.
+        crate::platform::set_window_bounds(win, pos, size, visible_resize)?;
     } else {
         win.set_size(size)?;
     }
@@ -547,6 +592,7 @@ pub fn resize(app: &AppHandle, px: f64) -> tauri::Result<()> {
 }
 
 pub fn on_blur(app: &AppHandle) {
+    perf_log("blur");
     if keeping(app) {
         let app = app.clone();
         std::thread::spawn(move || {
@@ -562,7 +608,7 @@ pub fn on_blur(app: &AppHandle) {
     if let Some(win) = flyout(app) {
         *app.state::<ShellState>().hidden_on_blur.lock().unwrap() = Some(Instant::now());
         let _ = win.hide();
-        crate::platform::webview_memory_low(&win, true);
+        sleep_later(app);
     }
 }
 

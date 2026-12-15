@@ -323,6 +323,42 @@ mod run_key {
     }
 }
 
+/// Moves and resizes the window in one call (no activation, z-order kept). False if it failed.
+pub fn set_window_bounds(
+    win: &tauri::WebviewWindow,
+    pos: tauri::PhysicalPosition<i32>,
+    size: tauri::PhysicalSize<u32>,
+) -> bool {
+    #[link(name = "user32")]
+    extern "system" {
+        fn SetWindowPos(
+            hwnd: *mut core::ffi::c_void,
+            after: *mut core::ffi::c_void,
+            x: i32,
+            y: i32,
+            cx: i32,
+            cy: i32,
+            flags: u32,
+        ) -> i32;
+    }
+    const SWP_NOZORDER: u32 = 0x0004;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    const SWP_NOOWNERZORDER: u32 = 0x0200;
+    let Ok(hwnd) = win.hwnd() else { return false };
+    // SAFETY: a live top-level window handle owned by this process; plain geometry change.
+    unsafe {
+        SetWindowPos(
+            hwnd.0,
+            std::ptr::null_mut(),
+            pos.x,
+            pos.y,
+            size.width as i32,
+            size.height as i32,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+        ) != 0
+    }
+}
+
 /// While the flyout is hidden, mark the WebView invisible and ask WebView2 to keep its memory low;
 /// back to visible and normal when shown (NFR-4). WebView2 may trim caches and page out memory of
 /// an inactive view. Timing does not depend on the WebView (Rust owns the clock and the heartbeat).
