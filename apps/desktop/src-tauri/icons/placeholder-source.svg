@@ -1,8 +1,0 @@
-<!-- OPEN: icons. Neutral placeholder (Sky accent + ring motif) until the app and tray icons are
-     designed and approved (icons-fonts-assets.md "Visual assets", STARTER_PROMPT §5). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="224" fill="#1F5FA8"/>
-  <circle cx="512" cy="512" r="300" fill="none" stroke="#e5f0fc" stroke-opacity="0.35" stroke-width="72"/>
-  <path d="M512 212 A300 300 0 1 1 252 662" fill="none" stroke="#ffffff" stroke-width="72" stroke-linecap="round"/>
-  <path d="M452 400 L612 512 L452 624 Z" fill="#ffffff"/>
-</svg>

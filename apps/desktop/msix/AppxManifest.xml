@@ -6,7 +6,7 @@
   Identity: pack-msix.ps1 fills {{NAME}}, {{PUBLISHER}} and {{PUBLISHER_DISPLAY_NAME}} from the
   Partner Center reservation (Product management > Product identity), or with development
   placeholders when none are given (Q-10).
-  OPEN: icons. Assets/* are the neutral placeholders from src-tauri/icons (no app icon is designed).
+  Assets/* come from src-tauri/icons (the app icon, H-15).
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"

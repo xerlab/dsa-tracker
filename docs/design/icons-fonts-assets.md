@@ -103,5 +103,6 @@
 
 ## Visual assets
 - **Images:** none. Every visual (rings, grids, progress segments, badges) is drawn with CSS and inline SVG in the components.
-- **App and tray icon: not designed yet [OPEN].** Production needs an app icon (Store tiles: 44, 50, 150, 310 px and wide 310×150 for MSIX; PNG 16/24/32/48/256 for Windows; 16–512 for Linux) and **tray icons** for light and dark taskbars plus running, paused and idle states. Base them on the Sky accent and the ring motif, and get product-owner approval first.
+- **App icon: decided (H-15).** Fluent "organization" (filled), a tree of three connected nodes, in white on a Sky (`#1F5FA8`) rounded tile. Source: `apps/desktop/src-tauri/icons/app-icon.svg`; every size (PNG, ICO, ICNS, Store tiles) is generated from it with `npx tauri icon src-tauri/icons/app-icon.svg` in `apps/desktop`. The tray uses the same icon.
+- **Tray icons per state [OPEN].** Separate icons for light and dark taskbars and for running, paused and idle states are not designed; the tray shows the app icon in every state.
 - **Reference:** `/design-reference/Mawaqeet_Islamic_Desktop_Companion_Redesign_2.zip`, the original Mawaqeet design files (`prototype/Prototype.dc.html`, `DESIGN_SPEC.md`, `Fluent Foundation.dc.html`). Use them for design-system questions only; **don't transfer Mawaqeet business features** (prayers, radio, Hijri, Manhaj).

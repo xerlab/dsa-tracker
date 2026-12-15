@@ -167,11 +167,11 @@ The product owner answers inline under **Answer**. On the next session, apply th
   - `tools/release/pack-msix.ps1` builds an unsigned MSIX from the release binary. The manifest (`apps/desktop/msix/AppxManifest.xml`) uses placeholders:
     - Name `DSATracker.Development`;
     - Publisher `CN=DSA Tracker Development`;
-    - the neutral placeholder icons.
+    - ~~the neutral placeholder icons~~: the app icon is decided (H-15, 2026-12-15).
   - A Store package needs the values Partner Center assigns when the name is reserved. Microsoft signs Store uploads; a sideloaded package must be signed with a code-signing certificate.
   - This machine has Developer Mode off and no administrator rights. Installing an MSIX (signed with a trusted test certificate, or registered loose in Developer Mode) and running the App Certification Kit both need one of these. So the install, upgrade and uninstall checks and WACK haven't run.
 - **Options:**
-  1. You reserve the name in Partner Center and send the Identity Name, Publisher and PublisherDisplayName, plus a designed icon set. For testing, you run `pack-msix.ps1` and WACK on an admin machine, or enable Developer Mode here.
+  1. You reserve the name in Partner Center and send the Identity Name, Publisher and PublisherDisplayName. (The icon is done: H-15.) For testing, you run `pack-msix.ps1` and WACK on an admin machine, or enable Developer Mode here.
   2. Keep the development identity for now. You provide a test machine or VM with administrator rights, where a self-signed test certificate may be trusted, so I can run install/upgrade/uninstall and WACK.
   3. Ship direct-download builds first (signed MSIX or MSI) with a purchased code-signing certificate.
 - **Recommendation:** option 1 for the release itself, plus a test VM (option 2) so the install tests and WACK become repeatable.

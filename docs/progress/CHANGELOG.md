@@ -92,3 +92,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · P6 · Grid boxes tint on hover/focus instead of a ring (H-9); Problems bottom row fixed at 28 px (H-10); parity specs apply approved changes to the prototype (tools/visual/poChanges.ts) · (this commit)
 2026-12-15 · P5 · After opening the problem the flyout stays up and refocuses (H-11); version 0.1.2 · (this commit)
 2026-12-15 · P5/P6 · Flyout opens in place after a hide (H-12: hidden view sleeps 8 s later, one-step move and resize); selected box tinted (H-13); 12 px above the upper area (H-14); debug builds use com.dsatracker.dev; version 0.1.3 · (this commit)
+2026-12-15 · P10 · App icon: Fluent tree of three nodes on the Sky tile (H-15), all sizes generated from icons/app-icon.svg; version 0.1.4 · (this commit)
