@@ -60,7 +60,7 @@ Legend: **[W]** verify on Windows · **[U]** verify on Ubuntu · **[H]** needs a
   - the 11 tabs;
   - level counts 205/177/162/167/147/144/156;
   - 1,158 placements and 1,146 codes;
-  - 226 missing names and 213 videos;
+  - 226 missing names and 249 videos (213 formulas + 36 cell links, H-7);
   - 897 matched and 261 untagged;
   - every judge bucket and every family bucket;
   - the 3 documented fills and the FAQ pacing boundaries;

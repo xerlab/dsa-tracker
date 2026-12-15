@@ -6,7 +6,7 @@ The goal: behaviour matches the PRD acceptance criteria, visuals match the refer
 
 | Layer | Tool | What | Gate |
 |---|---|---|---|
-| **Importer** | Vitest or pytest | The totals in `data-model.md` §1.1 reproduce exactly (205/177/162/167/147/144/156; 1,146 unique; 261 untagged; 213 videos; judge counts); no invented topics | CI blocking |
+| **Importer** | Vitest or pytest | The totals in `data-model.md` §1.1 reproduce exactly (205/177/162/167/147/144/156; 1,146 unique; 261 untagged; 249 videos (H-7); judge counts); no invented topics | CI blocking |
 | **Core domain** | Vitest + property tests (fast-check) | The state machine transitions and guards (`state-management.md` §2); undo as a compensating event; status derivation (accept beats a later deferral); done counts unique per problem; interval maths across pause, suspend, reboot and midnight; challenge pace (BR-11…13); history thresholds | CI blocking, ≥90% branch coverage on `core` |
 | **Persistence** | Rust tests + integration | Migrations up from every version; crash mid-transaction; heartbeat recovery (≤1 s loss); backup rotation | CI blocking |
 | **UI components** | Vitest + Testing Library | Every component state in `components.md` (rest, hover, selected, disabled, focus) | CI blocking |

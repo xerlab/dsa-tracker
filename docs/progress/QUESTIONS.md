@@ -7,7 +7,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 |---|---|---|
 | Q-1 · GitHub repository and CI | Open | P0.6 hosted CI (local runs continue) |
 | Q-2 · Linux test machine | Open | every [U] verification (Phases 0, 5, 8, 10) |
-| Q-3 · Sheet data vs documented facts | Open | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
+| Q-3 · Sheet data vs documented facts | Answered 2026-12-15 | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
 | Q-4 · A session left open on an earlier day | Answered 2026-12-15 | nothing; G-12 is built as written |
 | Q-5 · Where the launch-at-login switch goes | Answered 2026-12-15 | the switch's placement (FR-77); the platform seam is built |
 | Q-6 · The habit start time (OQ-25, EC-22) | Answered 2026-12-15 | EC-22 and the start-time behaviour; the reminder works |
@@ -43,7 +43,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 - **Answer:** _(product owner)_
 
 ## Q-3 · The sheet disagrees with three documented facts
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 1
 - **Blocks:** the final values of three facts. Nothing is blocked: the importer uses the documented rules, `expected-facts.json` keeps the documented numbers, and each difference is listed there under `pendingDeltas` with its rows. Rows are written `tab:row` (1-based worksheet rows).
 - **Context and options:**
@@ -59,7 +59,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
   - **(c) Family `adhoc`: 157 documented, 158 in the sheet.** The documented family buckets add up to 1,157, but the documented row total is 1,158. The importer's per-row family is identical to the prototype extraction for all 1,158 rows, and only `adhoc` differs. This looks like a typo in the doc.
     - **Recommendation:** correct the doc to 158.
   - **Recorded, no decision needed (G-3 applied as written):** B:109 "OR in Matrix" has "Video Solution - Eng Mohamed Khaled" in its code cell (kept as a problem, judge Other). 16 rows without a code carry YouTube links that are not labelled "Watch" (B:5 "Study STL", B:18, B:56, B:57, C1:68, D1:92, D1:114, D1:134, D1:145, D2:3, D2:32, D2:113, D2:114, D2:131, D2:136, D3:3). They are not lesson videos under G-3's label rule and are listed in the catalog's `notes`. Lesson videos: 63 in 35 groups (the documented 35 headings).
-- **Answer:** _(product owner)_
+- **Answer:** "Go with your recommendations." Built as H-7: (a) option 2, `FF00FF00` → easier (67 rows); (b) option 1, all 249 videos; (c) the doc now says adhoc 158. The catalog was re-imported; `expected-facts.json` has no pending deltas left.
 
 ---
 
@@ -102,7 +102,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. **Open the flyout and start a session at the start time when auto-start is on.** No problem attempt starts. If an attempt is already running (EC-22), do nothing. A missed day is just missed.
   3. **No action at the start time.** The reminder is the habit's only behaviour, and the hint and the auto-start switch are reworded or removed.
 - **Recommendation:** option 2. It matches the existing hint and switch, never records problem time on its own, and leaves a running attempt alone. It needs your ruling because it adds behaviour.
-- **Answer:** "Make it customizable in settings by user and default at 7 AM." Built as H-3: the start time stays editable; the default is now 7:00 AM; at the start time the flyout opens. Still open: what "Start the session timer by itself" does at that time (asked again).
+- **Answer:** "Make it customizable in settings by user and default at 7 AM." Built as H-3: the start time stays editable; the default is now 7:00 AM; at the start time the flyout opens. Follow-up answered the same day ("go with your recommendations"): nothing starts by itself; the auto-start row is removed.
 
 ---
 

@@ -150,8 +150,8 @@ Answers to the implementation questions in `docs/progress/QUESTIONS.md`. They ch
 |---|---|---|
 | H-1 | A session **with its own end** ("After a time", "After N problems") keeps counting across midnight (G-12 unchanged). An **open-ended** session (the stopwatch case) **stops at the local day change**: it ends, a running problem timer pauses, and the next day's session starts from 0. | Q-4 |
 | H-2 | "Open DSA Tracker when I sign in" is a row in **Settings › Daily habit**, below the habit rows, not dimmed with the habit; off by default (G-6). Placement left to the implementer. | Q-5 |
-| H-3 | The habit start time is set by the user in Settings; the **default is 7:00 AM** (was 8:00 PM). At the start time on habit days the **flyout opens**. What "Start the session timer by itself" does at that time is still open. | Q-6, OQ-25 |
+| H-3 | The habit start time is set by the user in Settings; the **default is 7:00 AM** (was 8:00 PM). At the start time on habit days the **flyout opens**, and nothing else: no timer starts by itself, so the "Start the session timer by itself" row is removed from Settings (it would record time while the user may be away). | Q-6, OQ-25 |
 | H-4 | The habit reminder is a **native Windows notification** (a freedesktop notification on Linux), silent; clicking it opens the flyout. Copy: the app name and "Practice starts at <time>." | Q-7, OQ-26 |
 | H-5 | The approved `--faint` text contrast, the rose pace chip and the 14 px grid cells are **accepted as designed**, although they fall short of WCAG 2.2 AA. | Q-8 |
 | H-6 | After a database recovery, **Settings** says so: Appearance › "Your data" shows when it happened, which backup was restored (or that the app started empty), and where the damaged file was kept. | Q-9 |
-
+| H-7 | Catalog facts follow the sheet: **"easier" is the legend's bright green `FF00FF00`** (67 rows; `FFD9EAD3` has no meaning); **all 249 solution videos** show (213 formulas + 36 plain cell hyperlinks); the **adhoc** family has **158** rows (157 was a typo). | Q-3 |

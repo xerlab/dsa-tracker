@@ -85,3 +85,5 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · Q-7 · Reminder toast click opens the flyout (Windows on_activated, Linux default action) (H-4) · (this commit)
 2026-12-15 · Q-8 · Design-caused a11y findings accepted as designed (H-5) · (this commit)
 2026-12-15 · Q-9 · Recovery note beside the database; Settings › Appearance › "Your data" shows the last restore (H-6) · (this commit)
+2026-12-15 · Q-3 · Easier = sheet legend's FF00FF00 (67 rows), all 249 videos, adhoc 158; catalog re-imported, expected facts updated (H-7) · (this commit)
+2026-12-15 · Q-6 · "Start the session timer by itself" removed: at the habit time only the flyout opens (H-3) · (this commit)
