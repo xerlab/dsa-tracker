@@ -22,6 +22,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 - **Status:** Open
 - **Raised:** 2026-12-14, phase 0
 - **Blocks:** P0.6 (hosted CI). Unblocked work continues: the workflow file is written and the same jobs run locally on Windows.
+- **2026-12-15:** the product owner said "not now" to creating a repository; everything stays local. The workflow also has a `packages` job (Linux .deb/AppImage/.rpm with content checks, Windows installer) ready for when a repository exists.
 - **Context:** The roadmap wants CI on `windows-latest` and `ubuntu-22.04` (lint, typecheck, tests, `tauri build`). Creating a remote repository and pushing is an external action, so it needs your permission. `gh` is installed on this machine.
 - **Options:**
   1. I create a **private** GitHub repository under your account (name e.g. `dsa-tracker`) with `gh repo create --private`, push `main`, and keep pushing after each phase.
@@ -34,6 +35,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 - **Status:** Open
 - **Raised:** 2026-12-14, phase 0
 - **Blocks:** Ubuntu verification of the skeleton (P0.8) and later Linux tray/placement/notification/packaging checks. Nothing else.
+- **2026-12-15:** the product owner chose GitHub's Ubuntu runner for Linux builds, tests and packages. That needs the repository of Q-1, which is on hold, so Linux stays unverified for now. A check on a real Linux desktop (tray, placement, notifications) stays open either way.
 - **Context:** This Windows 10 machine has no WSL distribution and no Linux VM. Installing WSL needs admin rights and may need a reboot.
 - **Options:**
   1. You run `wsl --install -d Ubuntu-24.04` (admin PowerShell, then reboot). I can then build, run unit/visual/e2e tests and the app under WSLg (tray/placement there are not representative, so those stay [H]).

@@ -95,3 +95,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · P10 · App icon: Fluent tree of three nodes on the Sky tile (H-15), all sizes generated from icons/app-icon.svg; version 0.1.4 · (this commit)
 2026-12-15 · P10 · App icon without the tile, in Sky; tray icon white or black following the taskbar theme and scale (H-15); version 0.1.5 · (this commit)
 2026-12-15 · P7 · EC-15: an overdue challenge shows "Overdue by N days" and can be extended from today (H-16) · (this commit)
+2026-12-15 · P0/P10 · CI workflow: packages job (Linux deb/AppImage/rpm with content checks, Windows installer); Q-1 on hold, Q-2 via the Ubuntu runner · (this commit)

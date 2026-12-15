@@ -63,3 +63,59 @@ jobs:
         run: npm run build:debug
       - run: npm run check:tracker
       - run: npm run check:package
+
+  # Q-2: the Linux packages are built and checked here, on GitHub's Ubuntu machine (no local Linux).
+  # The Windows installer is built too, so every main build has downloadable packages.
+  packages:
+    name: packages (${{ matrix.os }})
+    needs: build-test
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb,appimage,rpm
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file pkg-config libssl-dev \
+            libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev rpm
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - run: npm ci
+      - name: Release build and packages
+        run: npm run tauri -w @dsa/desktop -- build --bundles ${{ matrix.bundles }}
+      - name: Package contents (metainfo, desktop entry, icons)
+        if: runner.os == 'Linux'
+        run: |
+          set -e
+          deb=$(ls apps/desktop/src-tauri/target/release/bundle/deb/*.deb)
+          dpkg-deb -c "$deb" | tee deb.txt
+          grep -q 'usr/share/metainfo/com.dsatracker.app.metainfo.xml' deb.txt
+          grep -q 'usr/share/applications/.*\.desktop' deb.txt
+          grep -q 'usr/share/icons/hicolor/.*/apps/' deb.txt
+          rpm -qlp apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm | grep -q metainfo
+          sudo apt-get install -y appstream
+          appstreamcli validate --no-net apps/desktop/linux/com.dsatracker.app.metainfo.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ runner.os }}
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
