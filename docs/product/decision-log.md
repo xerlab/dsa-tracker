@@ -141,3 +141,17 @@ These answer the open questions that block early phases. They are **[PROVISIONAL
 | G-15 | Ship structured practice first; Blind mode stays behind a seam until its entry point is approved; keep the "Easier" text tag; collapsed tray = card only (shot 02). | OQ-7, OQ-20, OQ-22 |
 | G-16 | Box clicks select only; challenges track progress without rewriting today's queue; a session-ended event is exposed and the summary screen is deferred until designed. | OQ-6, OQ-24, OQ-27 |
 | G-17 | Theme: **light on first launch**, then persist the user's choice. Bundle ID: a **development-only** ID until the product owner supplies the release identity. | — |
+
+## H. Product-owner answers (15 Dec 2026)
+
+Answers to the implementation questions in `docs/progress/QUESTIONS.md`. They change the rulings above where they say so.
+
+| ID | Ruling | Answers |
+|---|---|---|
+| H-1 | A session **with its own end** ("After a time", "After N problems") keeps counting across midnight (G-12 unchanged). An **open-ended** session (the stopwatch case) **stops at the local day change**: it ends, a running problem timer pauses, and the next day's session starts from 0. | Q-4 |
+| H-2 | "Open DSA Tracker when I sign in" is a row in **Settings › Daily habit**, below the habit rows, not dimmed with the habit; off by default (G-6). Placement left to the implementer. | Q-5 |
+| H-3 | The habit start time is set by the user in Settings; the **default is 7:00 AM** (was 8:00 PM). At the start time on habit days the **flyout opens**. What "Start the session timer by itself" does at that time is still open. | Q-6, OQ-25 |
+| H-4 | The habit reminder is a **native Windows notification** (a freedesktop notification on Linux), silent; clicking it opens the flyout. Copy: the app name and "Practice starts at <time>." | Q-7, OQ-26 |
+| H-5 | The approved `--faint` text contrast, the rose pace chip and the 14 px grid cells are **accepted as designed**, although they fall short of WCAG 2.2 AA. | Q-8 |
+| H-6 | After a database recovery, **Settings** says so: Appearance › "Your data" shows when it happened, which backup was restored (or that the app started empty), and where the damaged file was kept. | Q-9 |
+

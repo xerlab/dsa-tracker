@@ -276,7 +276,7 @@ Full layout, sizes and behaviour per screen: `../design/screens-and-interactions
 
 **UF-8: Start a challenge.** In Problems the user selects Graph in C1 and clicks "Start challenge · Graph in C1". Settings opens on a pre-filled New challenge form. They pick a duration, read the pace preview, and click Start challenge. The challenge opens in the detail pane.
 
-**UF-9: Configure the habit.** ⚙ → Daily habit: the user sets 8:00 PM, 1 h, Sat–Thu and a 10-min reminder.
+**UF-9: Configure the habit.** ⚙ → Daily habit: the user sets 8:00 PM (the default is 7:00 AM, H-3), 1 h, Sat–Thu and a 10-min reminder.
 
 **UF-10: Review history.** In History (year view) the user hovers a day to see its stats, switches Time colouring on, and pages to the earlier half-year.
 

@@ -8,12 +8,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
 | Q-1 · GitHub repository and CI | Open | P0.6 hosted CI (local runs continue) |
 | Q-2 · Linux test machine | Open | every [U] verification (Phases 0, 5, 8, 10) |
 | Q-3 · Sheet data vs documented facts | Open | final values of FR-3 "easier" kind, video count (213 vs 249), adhoc 157 vs 158; catalog work continues with the documented values |
-| Q-4 · A session left open on an earlier day | Open | nothing; G-12 is built as written |
-| Q-5 · Where the launch-at-login switch goes | Open | the switch's placement (FR-77); the platform seam is built |
-| Q-6 · The habit start time (OQ-25, EC-22) | Open | EC-22 and the start-time behaviour; the reminder works |
-| Q-7 · Notifications and their copy (OQ-26) | Open | final reminder copy and click action; the reminder works with placeholder copy |
-| Q-8 · Accessibility findings from approved design values | Open | a fully clean axe run (contrast of `--faint`, rose chip, 14 px cells) |
-| Q-9 · Telling the user the database was restored | Open | nothing; recovery works and is logged |
+| Q-4 · A session left open on an earlier day | Answered 2026-12-15 | nothing; G-12 is built as written |
+| Q-5 · Where the launch-at-login switch goes | Answered 2026-12-15 | the switch's placement (FR-77); the platform seam is built |
+| Q-6 · The habit start time (OQ-25, EC-22) | Answered 2026-12-15 | EC-22 and the start-time behaviour; the reminder works |
+| Q-7 · Notifications and their copy (OQ-26) | Answered 2026-12-15 | final reminder copy and click action; the reminder works with placeholder copy |
+| Q-8 · Accessibility findings from approved design values | Answered 2026-12-15 | a fully clean axe run (contrast of `--faint`, rose chip, 14 px cells) |
+| Q-9 · Telling the user the database was restored | Answered 2026-12-15 | nothing; recovery works and is logged |
 | Q-10 · Release identity, signing, Store reservation, icons, install test machine | Open | Store submission (P10.4); MSIX install/upgrade/uninstall tests and WACK (P10.1, P10.3) |
 
 ---
@@ -64,7 +64,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
 ---
 
 ## Q-4 · Should a session left open on an earlier day still count on today's card?
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 6
 - **Blocks:** nothing. G-12 is built as written.
 - **Context:** G-12 (provisional) says a session starts at the first action that records time or an acceptance, may cross midnight, and ends only by its configured condition, with no idle detection. So if yesterday's session stopped before its end condition (for example 61 of 90 minutes), it is still open the next day. The card's session time then shows 1:01:00 before anything is done today, and today's first problem joins that session. Phase 6's whole-flyout comparison hit this: the prototype always starts a day with 0:00:00, because its simulator has no past days.
@@ -73,12 +73,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. Also end an open session when the local day changes (or when the day's plan rolls over), and fire the session-ended event (G-16).
   3. Also end it after a long gap with nothing running, for example 4 h. This is a form of idle detection, which G-12 rules out.
 - **Recommendation:** option 2. It matches "today's plan" and the daily habit, it involves no idle detection, and the session-ended event already exists. It is a one-rule change in `Tracker` (check at plan rollover).
-- **Answer:** _(product owner)_
+- **Answer:** "Practice session should be set with count down, and if he chose to use stopwatch when day ends it should stop and reset." Built as H-1: a session with its own end (time or problem count) keeps counting across midnight; an open-ended session ends at the day change, a running timer pauses, and the next session starts from 0.
 
 ---
 
 ## Q-5 · Where does the "Launch at login" switch go?
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 7
 - **Blocks:** the user-facing opt-in for G-6 only; launch at login stays off, as G-6 requires by default.
 - **Context:** G-6 (provisional) says launch at login is off by default, with an explicit opt-in through the platform adapter. The adapter is built (Phase 5: HKCU Run, XDG autostart; MSIX StartupTask in Phase 10). But the approved Settings design (shots 50–59, prototype `Settings.tsx`) has no such switch, and adding a row would change an approved screen. Without an entry point, nobody can opt in.
@@ -88,12 +88,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
   3. A checkable item in the tray menu ("Start at sign-in").
   4. Keep it off with no entry point for now.
 - **Recommendation:** option 1. It sits with the habit it serves, and uses the existing SettingRow + Switch with no new component. It needs a design ruling because it changes an approved screen.
-- **Answer:** _(product owner)_
+- **Answer:** "I will leave it to you." Built as H-2: option 1, a row in Settings › Daily habit ("Open DSA Tracker when I sign in"), off by default, not dimmed with the habit.
 
 ---
 
 ## Q-6 · What happens at the habit start time? (OQ-25, EC-22)
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 8
 - **Blocks:** EC-22, and the "Start the session timer by itself" setting (stored, no effect). The reminder before the start works.
 - **Context:** The Daily habit settings exist (FR-71) and the reminder N minutes before now fires (FR-81). OQ-25 leaves open what the app does at the start time itself: the "Start at" hint says "The tray opens and the session is ready at this time", and the "Start the session timer by itself" switch implies a timer starts. Starting a timer without a click would record time the user didn't ask for, and opening the flyout steals focus. EC-22 asks what happens if an attempt is already running then, and nothing defines a missed day.
@@ -102,12 +102,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. **Open the flyout and start a session at the start time when auto-start is on.** No problem attempt starts. If an attempt is already running (EC-22), do nothing. A missed day is just missed.
   3. **No action at the start time.** The reminder is the habit's only behaviour, and the hint and the auto-start switch are reworded or removed.
 - **Recommendation:** option 2. It matches the existing hint and switch, never records problem time on its own, and leaves a running attempt alone. It needs your ruling because it adds behaviour.
-- **Answer:** _(product owner)_
+- **Answer:** "Make it customizable in settings by user and default at 7 AM." Built as H-3: the start time stays editable; the default is now 7:00 AM; at the start time the flyout opens. Still open: what "Start the session timer by itself" does at that time (asked again).
 
 ---
 
 ## Q-7 · Which notifications ship, and what do they say? (OQ-26)
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 8
 - **Blocks:** final copy and any notification beyond the habit reminder. The reminder works with placeholder copy.
 - **Context:**
@@ -120,12 +120,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. Also notify when the countdown is reached while the flyout is hidden (the tray tooltip already shows the overtime).
   3. Also notify when the daily target is met.
 - **Recommendation:** option 1 for the MVP, plus a ruling on the copy and on whether the reminder is on by default. Countdown-reached duplicates the tray tooltip, and the concept asks to interrupt rarely.
-- **Answer:** _(product owner)_
+- **Answer:** "In built-in Windows notifications." Built as H-4: the reminder stays a native toast, silent; clicking it opens the flyout. The copy stays "Practice starts at <time>." under the app name.
 
 ---
 
 ## Q-8 · Accessibility findings that come from approved design values
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 9
 - **Blocks:** a fully clean axe run (NFR-7). Nothing else; the findings are listed in `tools/visual/a11y.spec.ts` and the run fails on anything new.
 - **Context:** axe (WCAG 2.2 AA) over the real app in both themes and engines finds only three kinds of problem not caused by code. All three use values copied exactly from the prototype:
@@ -137,12 +137,12 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. Darken `--faint` for text only, for example a new `--faint-text` at about 4.5:1, and nudge the rose chip colour. Grid sizes stay.
   3. Also enlarge the hit area of the cells invisibly. This isn't possible with a 2 px gap without overlapping neighbours.
 - **Recommendation:** option 2 for the contrast (a token change, the layout stays the same), and option 1 for the target sizes.
-- **Answer:** _(product owner)_
+- **Answer:** "Accept them as designed." Recorded as H-5; the axe allowlist in `tools/visual/a11y.spec.ts` is final.
 
 ---
 
 ## Q-9 · Telling the user that the database was restored
-- **Status:** Open
+- **Status:** Answered 2026-12-15
 - **Raised:** 2026-12-14, phase 9
 - **Blocks:** nothing; the recovery works, and it is only logged for now (`// OPEN: Q-9` in `lib.rs`).
 - **Context:** If the database file is damaged at launch, the app now keeps the damaged file beside it (`dsa-tracker.corrupt-<time>.sqlite3`, never deleted), and restores the newest daily backup that passes an integrity check. If none passes, it starts empty. The user can lose up to a day of history, and nothing tells them. No screen or copy is designed for this.
@@ -151,7 +151,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
   2. A line in Settings › Appearance (or a future About section) that shows the last recovery.
   3. Logged only (as now).
 - **Recommendation:** option 1, with your copy. It's the only signal the user would notice, and it fires at most once.
-- **Answer:** _(product owner)_
+- **Answer:** "In settings." Built as H-6: Settings › Appearance › "Your data" after a recovery.
 
 ---
 
