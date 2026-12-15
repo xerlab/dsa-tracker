@@ -1,7 +1,8 @@
 /**
- * H-19: the Revision tab lists problems worth another go: deferred (unfinished), solved with help, or
- * solved slowly (over twice the target). A problem leaves the list once a revision attempt is accepted
- * on its own (no help) within twice the target; an unfinished one leaves it when it is accepted.
+ * H-19: the Revision tab lists problems worth another go: deferred (left unfinished; one still running
+ * or paused is in progress, not deferred), solved with help, or solved slowly (over twice the target).
+ * A problem leaves the list once a revision attempt is accepted on its own (no help) within twice the
+ * target; an unfinished one leaves it when it is accepted.
  */
 import type { Catalog } from '../catalog/model';
 import { runningMs } from './attempt';
@@ -45,8 +46,10 @@ export function revisionList(
     const solvedAt = own.find((x) => x.state.phase === 'accepted');
     const targetSec = solvedAt?.attempt.targetSec ?? own.at(-1)?.attempt.targetSec ?? targetOf(rec.problemId);
     const slow = (t: number | null, spent: number) => t !== null && t > 0 && spent > SLOW_FACTOR * t * 1000;
+    const latest = own.at(-1)?.state.phase;
+    const inProgress = latest === 'running' || latest === 'paused';
     let reason: RevisionReason | null = null;
-    if (status === 'deferred') reason = 'deferred';
+    if (status === 'deferred' && !inProgress) reason = 'deferred';
     else if (status === 'helped') reason = 'helped';
     else if (status === 'accepted' && slow(targetSec, ms)) reason = 'slow';
     if (!reason) continue;

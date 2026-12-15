@@ -793,3 +793,6 @@
 .reviseRow[data-today='true'] .pathCt {
   color: var(--acc);
 }
+.reviseRow .pathLv {
+  width: 18px;
+}

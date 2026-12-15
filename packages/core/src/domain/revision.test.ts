@@ -52,6 +52,19 @@ describe('Revision list (H-19)', () => {
     expect(rows.some((r) => r.problemId === a)).toBe(false);
   });
 
+  it('a problem being worked on (running or paused) is not deferred until it is left', async () => {
+    const { t, clock, p } = await setup();
+    const id = p[0]!;
+    await t.toggle(id);
+    clock.advance(MIN);
+    expect(list(t).some((r) => r.problemId === id)).toBe(false); // running
+    await t.toggle(id);
+    expect(t.attemptOf(id)!.state.phase).toBe('paused');
+    expect(list(t).some((r) => r.problemId === id)).toBe(false); // paused
+    await t.leave(id);
+    expect(list(t).find((r) => r.problemId === id)?.reason).toBe('deferred');
+  });
+
   it('a revision is a new attempt that keeps the status and the first acceptance', async () => {
     const { t, clock, p } = await setup();
     const id = p[0]!;
