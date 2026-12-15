@@ -51,6 +51,8 @@ export interface ActionsCardController {
   judgeAccept(a: JudgeAccept): Promise<void>;
   /** H-19: put a problem from the Revision tab on the card (moving away defers a running attempt). */
   revise(problemId: string): Promise<void>;
+  /** H-22: open a problem's page from the Problems grid (a failure shows the card's Copy link note). */
+  openProblem(url: string, judge: string): Promise<void>;
 }
 
 export function useActionsCard(opts: {
@@ -125,7 +127,7 @@ export function useActionsCard(opts: {
     setFlash(null);
   }, []);
 
-  const { handlers, judgeAccept, revise } = useMemo(() => {
+  const { handlers, judgeAccept, revise, openProblem } = useMemo(() => {
     const cur = () => buildCardView(tracker, catalog, clock.now(), index);
     const plan = () => tracker.plan(localDate(clock.now().wall));
     /**
@@ -374,7 +376,9 @@ export function useActionsCard(opts: {
       await move(to);
     };
 
-    return { handlers, judgeAccept, revise };
+    const openProblem = (url: string, judge: string) => open(url, judge, true);
+
+    return { handlers, judgeAccept, revise, openProblem };
   }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);
 
   // Keys 1–4 pick the solving phase; ignored outside an attempt and in text fields / Selects (EC-20).
@@ -399,5 +403,5 @@ export function useActionsCard(opts: {
     return () => window.removeEventListener('keydown', onKey);
   }, [handlers]);
 
-  return { view, flash, handlers, judgeAccept, revise };
+  return { view, flash, handlers, judgeAccept, revise, openProblem };
 }

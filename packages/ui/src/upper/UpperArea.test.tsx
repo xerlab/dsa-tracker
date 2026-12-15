@@ -16,11 +16,13 @@ function Harness({
   store,
   onChallenge,
   onRevise,
+  onOpenProblem,
 }: {
   tracker: Tracker;
   store: MemoryDomainStore;
   onChallenge?: (s: ChallengeScope) => void;
   onRevise?: (id: string) => void;
+  onOpenProblem?: (url: string, judge: string) => void;
 }) {
   const data = useUpperArea({ tracker, catalog, clock: { now: () => store.clock.now() } });
   return (
@@ -33,6 +35,7 @@ function Harness({
       historyMetric="solved"
       {...(onChallenge ? { onChallenge } : {})}
       {...(onRevise ? { onRevise } : {})}
+      {...(onOpenProblem ? { onOpenProblem } : {})}
     />
   );
 }
@@ -184,6 +187,30 @@ describe('Problems · Practicing', () => {
       expect(problems().getByRole('radio', { name }).getAttribute('title')).toBe(name);
     fireEvent.click(problems().getByRole('radio', { name: 'Learning' }));
     expect(groups()).toEqual(['Learning or practicing']);
+  });
+});
+
+describe('Problems · open link (H-22)', () => {
+  it('a clicked box shows Open problem beside its line; hovering another box hides it', async () => {
+    const store = new MemoryDomainStore(new ManualClock('2026-12-07T19:00:00.000+02:00'));
+    const tracker = await Tracker.open(store, catalog);
+    const onOpen = vi.fn();
+    render(<Harness tracker={tracker} store={store} onOpenProblem={onOpen} />);
+    await flush();
+    const p = catalog.placements.find((x) => x.level === 'C1' && x.url)!;
+    const cells = () =>
+      screen.getByRole('region', { name: 'Problems' }).querySelectorAll('button[aria-pressed][aria-label]');
+    const cell = [...cells()].find((c) => c.getAttribute('aria-label')!.startsWith(`${p.name} ·`))!;
+    expect(problems().queryByRole('button', { name: 'Open problem' })).toBeNull();
+    fireEvent.click(cell);
+    fireEvent.mouseLeave(cell.closest('[style]')!);
+    const link = problems().getByRole('button', { name: 'Open problem' });
+    expect(link.getAttribute('title')).toBe(`Open on ${catalog.problem(p.problemId).judge}`);
+    fireEvent.click(link);
+    expect(onOpen).toHaveBeenCalledWith(p.url, catalog.problem(p.problemId).judge);
+    const other = [...cells()].find((c) => c !== cell)!;
+    fireEvent.mouseEnter(other);
+    expect(problems().queryByRole('button', { name: 'Open problem' })).toBeNull();
   });
 });
 

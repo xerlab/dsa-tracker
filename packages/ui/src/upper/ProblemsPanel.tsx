@@ -51,6 +51,8 @@ export interface ProblemsPanelProps {
   onLevelChange?: (level: LevelId) => void;
   /** Start or open a challenge for this scope (FR-56; Settings → Challenges is Phase 7). */
   onChallenge?: (scope: ChallengeScope) => void;
+  /** H-22: open the selected problem's page (its link shows beside the problem's line). */
+  onOpenProblem?: (url: string, judge: string) => void;
   /** H-19: the Revision tab's problems, and putting one on the card. */
   revision?: readonly RevisionRow[];
   onRevise?: (problemId: string) => void;
@@ -70,6 +72,7 @@ export function ProblemsPanel({
   onChallenge,
   revision = [],
   onRevise,
+  onOpenProblem,
 }: ProblemsPanelProps) {
   const label = (t: string) => topicLabel(t);
   const [area, setArea] = useState<ProblemsArea>(initialArea);
@@ -498,6 +501,18 @@ export function ProblemsPanel({
               {focus.minutes ? ` · ${hm(focus.minutes)}` : ''}
               {focus.via ? ` · ${S.viaCodeforces}` : ''}
             </span>
+            {focus.i === selected && focus.url && onOpenProblem && (
+              <button
+                type="button"
+                className={u.openProblem}
+                data-added="h22-open"
+                onClick={() => onOpenProblem(focus.url!, focus.judge)}
+                title={M.openOn(focus.judge)}
+              >
+                <Icon name="open" size={14} />
+                {S.openProblem}
+              </button>
+            )}
           </div>
         ) : (
           <button

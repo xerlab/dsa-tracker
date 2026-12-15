@@ -56,6 +56,7 @@ function ourRows(): ProblemRow[] {
       status: s?.o ?? 'todo',
       minutes: s?.m ?? 0,
       via: null,
+      url: p.url,
     };
   });
 }
@@ -128,6 +129,7 @@ function Ours() {
       historyMetric="solved"
       // H-21: ?firstDay=YYYY-MM-DD shows the year list (not in the reference screenshots)
       firstDay={params.get('firstDay')}
+      onOpenProblem={() => {}}
     />
   );
 }

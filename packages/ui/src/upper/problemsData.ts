@@ -35,6 +35,8 @@ export interface ProblemRow {
   minutes: number;
   /** H-17: the judge that reported the acceptance ("codeforces"), or null. */
   via: string | null;
+  /** H-22: the problem's page, from the sheet; null when the row has no link. */
+  url?: string | null;
 }
 
 /** Rows in sheet order from the catalog, the status index and the ledger (BR-15: one source of progress). */
@@ -65,6 +67,7 @@ export function problemRows(
       status: status.status(p.problemId),
       minutes: minutes.get(p.problemId) ?? 0,
       via: via.get(p.problemId) ?? null,
+      url: p.url,
     };
   });
 }

@@ -201,6 +201,8 @@ export const S = {
     'Use the sheet’s pacing instead: 20 min for the easiest up to 90 min for the hardest',
   stopwatchSuffix: ' · stopwatch',
   todaysTargetReached: 'Today’s target reached',
+  // H-22
+  openProblem: 'Open problem',
   // H-21
   historyYear: 'Year',
   backToToday: 'Back to the current half-year and today',
@@ -309,6 +311,8 @@ export const M = {
     `${topic}${level ? ` · ${level}` : ''}: ${done} of ${n}`,
   startChallenge: (title: string) => `Start a challenge: ${title}`,
   topicLevel: (topic: string, level: string | null) => (level ? `${topic} · ${level}` : topic),
+  // H-22
+  openOn: (judge: string) => `Open on ${judge}`,
   // H-20: Codeforces verdicts on the card
   cfVerdict: (code: string, test: number | null) => {
     const base =

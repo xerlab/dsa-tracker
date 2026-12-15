@@ -44,6 +44,8 @@ export interface UpperAreaProps {
   onLevelChange?: (l: LevelId) => void;
   onMetricChange?: (m: HistoryMetric) => void;
   onChallenge?: (scope: ChallengeScope) => void;
+  /** H-22: open a problem's page from the grid. */
+  onOpenProblem?: (url: string, judge: string) => void;
   /** H-21: the first day with activity (History pages back to it). */
   firstDay?: string | null;
   /** H-19 */
@@ -67,6 +69,7 @@ export const UpperArea = memo(function UpperArea(p: UpperAreaProps) {
         {...(p.onChallenge ? { onChallenge: p.onChallenge } : {})}
         {...(p.revision ? { revision: p.revision } : {})}
         {...(p.onRevise ? { onRevise: p.onRevise } : {})}
+        {...(p.onOpenProblem ? { onOpenProblem: p.onOpenProblem } : {})}
       />
       <div className={u.divider} />
       <HistoryPanel

@@ -804,3 +804,22 @@
   font: inherit;
   font-size: 12px;
 }
+
+/* H-22: the selected problem's link, beside its line */
+.openProblem {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 4px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--acc);
+  font: inherit;
+  cursor: pointer;
+}
+.openProblem:hover {
+  background: var(--hover);
+}
