@@ -1,4 +1,5 @@
 import { formatWall, MemoryDomainStore, type DomainStore, type Stamp } from '@dsa/core';
+import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -46,10 +47,13 @@ const on = (event: string): Subscribe | undefined =>
 // around it is a click outside the flyout, so it hides like one.
 const platform = createPlatform();
 if (isTauri()) {
-  void listen<Record<'top' | 'right' | 'bottom' | 'left', number>>('flyout-insets', (e) => {
-    for (const [side, px] of Object.entries(e.payload)) {
-      document.documentElement.style.setProperty(`--inset-${side}`, `${px}px`);
-    }
+  type Insets = Record<'top' | 'right' | 'bottom' | 'left' | 'seq', number>;
+  void listen<Insets>('flyout-insets', (e) => {
+    const { seq, ...sides } = e.payload;
+    const root = document.documentElement;
+    for (const [side, px] of Object.entries(sides)) root.style.setProperty(`--inset-${side}`, `${px}px`);
+    void root.offsetHeight; // apply the padding now, so the shell can show the window in place
+    void invoke('platform_flyout_insets_applied', { seq });
   });
   document.addEventListener('mousedown', (e) => {
     if (e.target === document.body || e.target === document.documentElement) {

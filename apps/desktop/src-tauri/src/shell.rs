@@ -10,11 +10,16 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, Rect, WebviewWindow};
 
 pub const FLYOUT: &str = "flyout";
 pub const TRAY: &str = "main";
-const MARGIN: i32 = 8;
-/// Room around the card for its CSS shadow (`--shadow`: 0 16px 48px), in logical px. The window is
-/// transparent outside the rounded card (platform-integration.md §1); this room is trimmed at the
-/// work-area edges, so it never covers the taskbar.
-const SHADOW_PAD: f64 = 32.0;
+/// Gap between the card and the work-area edge (the taskbar side included), as Windows' own tray
+/// flyouts leave; physical px. The desktop shadow (`--flyout-shadow`, app.css) fades out within it.
+const MARGIN: i32 = 12;
+/// Room around the card for its desktop shadow (`--flyout-shadow` in app.css: 0 2px 12px), logical
+/// px, in the order top, right, bottom, left: the 12 px blur, shifted 2 px down, has faded out by
+/// then. The window is transparent outside the rounded card (platform-integration.md §1); the room
+/// is trimmed at the work-area edges, so it never covers the taskbar.
+const SHADOW_ROOM: [f64; 4] = [12.0, 14.0, 16.0, 14.0];
+/// How long a show waits for the page to apply new insets before showing anyway.
+const INSETS_WAIT: Duration = Duration::from_millis(150);
 /// The card's width (`--flyout-width`), logical px.
 const CARD_W: f64 = 640.0;
 
@@ -36,6 +41,10 @@ pub struct ShellState {
     pub state: Mutex<String>,
     /// The card's height the page last reported, logical px (0 until the first report).
     pub card_h: Mutex<f64>,
+    /// The insets last sent to the page (physical px) and their sequence number.
+    pub insets: Mutex<Option<([i32; 4], u64)>>,
+    /// A show waiting for the page to apply insets `seq` (so the card never appears misplaced).
+    pub show_pending: Mutex<Option<u64>>,
 }
 
 /// Where the card sits inside the transparent window, logical px. Sent to the page as
@@ -46,6 +55,8 @@ pub struct Insets {
     pub right: f64,
     pub bottom: f64,
     pub left: f64,
+    /// The page echoes it back (`platform_flyout_insets_applied`) once the padding is set.
+    pub seq: u64,
 }
 
 /// The status the card sends (`TrayStatus` in packages/core/src/platform.ts).
@@ -230,14 +241,50 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
         }
     }
     let card_h = *shell.card_h.lock().unwrap();
-    let _ = apply_layout(
+    crate::platform::webview_memory_low(&win, false);
+    let sent = apply_layout(
         app,
         &win,
         anchor,
         card_h,
         info.window_positioning_supported,
         false,
-    );
+    )
+    .ok()
+    .flatten();
+    if let Some(seq) = sent {
+        // The card moved inside the window: show once the page has applied the new padding, so it
+        // never appears misplaced for a frame. A page that does not answer is shown anyway.
+        *shell.show_pending.lock().unwrap() = Some(seq);
+        let app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(INSETS_WAIT);
+            insets_applied(&app, seq);
+        });
+        return;
+    }
+    reveal(&win);
+}
+
+/// The page applied insets `seq`: finish a show that was waiting for them.
+pub fn insets_applied(app: &AppHandle, seq: u64) {
+    let shell = app.state::<ShellState>();
+    let waiting = {
+        let mut p = shell.show_pending.lock().unwrap();
+        if *p == Some(seq) {
+            p.take().is_some()
+        } else {
+            false
+        }
+    };
+    if waiting {
+        if let Some(win) = flyout(app) {
+            reveal(&win);
+        }
+    }
+}
+
+fn reveal(win: &WebviewWindow) {
     // Test seam, debug builds only: when the show was asked for (tools/e2e/perf.ps1 times it).
     #[cfg(debug_assertions)]
     if let Some(log) = std::env::var_os("DSA_PERF_LOG") {
@@ -254,7 +301,6 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
             let _ = writeln!(f, "show {now}");
         }
     }
-    crate::platform::webview_memory_low(&win, false);
     let _ = win.show();
     let _ = win.unminimize();
     let _ = win.set_focus();
@@ -294,8 +340,9 @@ fn work_area(
 }
 
 /// Sizes and (where the platform allows) places the transparent window for a card `card_h`
-/// logical px tall, anchored at the tray, then tells the page where the card sits. `growing_first`
-/// is for a resize while visible: growing moves before resizing so the tray-side edge never jumps.
+/// logical px tall, anchored at the tray. When the card's place inside the window changed, the new
+/// insets go to the page and their sequence number is returned. `visible_resize`: growing moves
+/// before resizing and shrinking resizes first, so the tray-side edge never jumps.
 fn apply_layout(
     app: &AppHandle,
     win: &WebviewWindow,
@@ -303,18 +350,13 @@ fn apply_layout(
     card_h: f64,
     positioned: bool,
     visible_resize: bool,
-) -> tauri::Result<()> {
+) -> tauri::Result<Option<u64>> {
     let card_h = if card_h > 0.0 { card_h } else { 200.0 };
     let scale = win.scale_factor()?;
     let card = tauri::LogicalSize::new(CARD_W, card_h).to_physical::<u32>(scale);
-    let pad = (SHADOW_PAD * scale).round() as i32;
-    let full = |w: i32, h: i32| Area {
-        left: 0,
-        top: 0,
-        right: w + 2 * pad,
-        bottom: h + 2 * pad,
-    };
-    let (window, inset) = match (positioned, work_area(win, anchor)) {
+    let room = SHADOW_ROOM.map(|v| (v * scale).round() as i32);
+    let (w, h) = (card.width as i32, card.height as i32);
+    let placed = match (positioned, work_area(win, anchor)) {
         (true, Some(work)) => {
             let anchor = anchor.map(|(p, s)| Area {
                 left: p.x,
@@ -322,7 +364,6 @@ fn apply_layout(
                 right: p.x + s.width as i32,
                 bottom: p.y + s.height as i32,
             });
-            let (w, h) = (card.width as i32, card.height as i32);
             let (x, y) = flyout_position(work, anchor, (w, h));
             let card = Area {
                 left: x,
@@ -330,57 +371,77 @@ fn apply_layout(
                 right: x + w,
                 bottom: y + h,
             };
-            (with_shadow(card, work, pad), true)
+            Some(with_shadow(card, work, room))
         }
-        // Not placeable (e.g. Wayland): the full shadow room on every side.
-        _ => {
-            let a = full(card.width as i32, card.height as i32);
-            (
-                (
-                    a,
-                    [pad, pad, pad, pad], // top, right, bottom, left
-                ),
-                false,
-            )
-        }
+        _ => None,
     };
-    let (area, [t, r, b, l]) = window;
+    // Not placeable (e.g. Wayland): the full room on every side, wherever the system puts it.
+    let (area, insets) = placed.unwrap_or((
+        Area {
+            left: 0,
+            top: 0,
+            right: w + room[1] + room[3],
+            bottom: h + room[0] + room[2],
+        },
+        room,
+    ));
     let size = tauri::PhysicalSize::new(
         (area.right - area.left) as u32,
         (area.bottom - area.top) as u32,
     );
     let pos = PhysicalPosition::new(area.left, area.top);
-    let _ = app.emit(
-        "flyout-insets",
-        Insets {
-            top: t as f64 / scale,
-            right: r as f64 / scale,
-            bottom: b as f64 / scale,
-            left: l as f64 / scale,
-        },
-    );
+
+    // Tell the page first, and only when the card's place in the window changed.
+    let sent = {
+        let shell = app.state::<ShellState>();
+        let mut last = shell.insets.lock().unwrap();
+        match *last {
+            Some((prev, _)) if prev == insets => None,
+            _ => {
+                let seq = last.map_or(1, |(_, n)| n + 1);
+                *last = Some((insets, seq));
+                Some(seq)
+            }
+        }
+    };
+    if let Some(seq) = sent {
+        let [t, r, b, l] = insets;
+        let _ = app.emit(
+            "flyout-insets",
+            Insets {
+                top: t as f64 / scale,
+                right: r as f64 / scale,
+                bottom: b as f64 / scale,
+                left: l as f64 / scale,
+                seq,
+            },
+        );
+    }
+
     let old = win.outer_size()?;
-    if inset && visible_resize && size.height < old.height {
+    if placed.is_some() && visible_resize && size.height < old.height {
         win.set_size(size)?;
         win.set_position(pos)?;
-    } else if inset {
+    } else if placed.is_some() {
         win.set_position(pos)?;
         win.set_size(size)?;
     } else {
         win.set_size(size)?;
     }
-    Ok(())
+    Ok(sent)
 }
 
-/// The window rect for a card at `card`: widened by `pad` on every side for the shadow, but kept
-/// inside the work area, so the transparent margin never covers the taskbar or another screen.
-/// Returns the window rect and the card's insets in it (top, right, bottom, left). Pure, tested.
-pub fn with_shadow(card: Area, work: Area, pad: i32) -> (Area, [i32; 4]) {
+/// The window rect for a card at `card`: widened by `room` (top, right, bottom, left) for the
+/// shadow, but kept inside the work area, so the transparent margin never covers the taskbar or
+/// another screen. Returns the window rect and the card's insets in it (top, right, bottom, left).
+/// Pure, tested.
+pub fn with_shadow(card: Area, work: Area, room: [i32; 4]) -> (Area, [i32; 4]) {
+    let [t, r, b, l] = room;
     let win = Area {
-        left: (card.left - pad).max(work.left.min(card.left)),
-        top: (card.top - pad).max(work.top.min(card.top)),
-        right: (card.right + pad).min(work.right.max(card.right)),
-        bottom: (card.bottom + pad).min(work.bottom.max(card.bottom)),
+        left: (card.left - l).max(work.left.min(card.left)),
+        top: (card.top - t).max(work.top.min(card.top)),
+        right: (card.right + r).min(work.right.max(card.right)),
+        bottom: (card.bottom + b).min(work.bottom.max(card.bottom)),
     };
     let insets = [
         card.top - win.top,
@@ -448,12 +509,14 @@ pub fn resize(app: &AppHandle, px: f64) -> tauri::Result<()> {
         }
         *h = px;
     }
+    // Placed even while hidden, from the last anchor, so the card's place inside the window stays
+    // the same and the next show does not move it.
     let anchor = *shell.anchor.lock().unwrap();
     let positioned = crate::platform::current()
         .info()
-        .window_positioning_supported
-        && win.is_visible()?;
-    apply_layout(app, &win, anchor, px, positioned, true)
+        .window_positioning_supported;
+    let visible = win.is_visible()?;
+    apply_layout(app, &win, anchor, px, positioned, visible).map(|_| ())
 }
 
 pub fn on_blur(app: &AppHandle) {
@@ -488,7 +551,7 @@ mod tests {
         };
         assert_eq!(
             flyout_position(work, Some(icon), (W, H)),
-            (1920 - W - 8, 1040 - H - 8)
+            (1920 - W - MARGIN, 1040 - H - MARGIN)
         );
         let middle = Area {
             left: 900,
@@ -498,7 +561,7 @@ mod tests {
         };
         assert_eq!(
             flyout_position(work, Some(middle), (W, H)),
-            (912 - W / 2, 1040 - H - 8)
+            (912 - W / 2, 1040 - H - MARGIN)
         );
     }
 
@@ -518,7 +581,7 @@ mod tests {
         };
         assert_eq!(
             flyout_position(work, Some(icon), (W, H)),
-            (1920 - W - 8, 48)
+            (1920 - W - MARGIN, 40 + MARGIN)
         );
     }
 
@@ -538,7 +601,7 @@ mod tests {
         };
         assert_eq!(
             flyout_position(right, Some(icon), (W, H)),
-            (1860 - W - 8, 1080 - H - 8)
+            (1860 - W - MARGIN, 1080 - H - MARGIN)
         );
         let left = Area {
             left: 60,
@@ -552,7 +615,10 @@ mod tests {
             right: 44,
             bottom: 524,
         };
-        assert_eq!(flyout_position(left, Some(icon), (W, H)), (68, 512 - H / 2));
+        assert_eq!(
+            flyout_position(left, Some(icon), (W, H)),
+            (60 + MARGIN, 512 - H / 2)
+        );
     }
 
     #[test]
@@ -627,7 +693,10 @@ mod tests {
             right: 0,
             bottom: 1040,
         };
-        assert_eq!(flyout_position(work, None, (W, H)), (-W - 8, 1040 - H - 8));
+        assert_eq!(
+            flyout_position(work, None, (W, H)),
+            (-W - MARGIN, 1040 - H - MARGIN)
+        );
     }
 
     #[test]
@@ -638,15 +707,16 @@ mod tests {
             right: 1920,
             bottom: 1040,
         };
-        // Bottom-right placement: 8 px from the right and bottom work-area edges.
+        // Bottom-right placement: MARGIN px from the right and bottom work-area edges.
         let card = Area {
-            left: 1920 - 8 - 640,
-            top: 1040 - 8 - 300,
-            right: 1920 - 8,
-            bottom: 1040 - 8,
+            left: 1920 - MARGIN - 640,
+            top: 1040 - MARGIN - 300,
+            right: 1920 - MARGIN,
+            bottom: 1040 - MARGIN,
         };
-        let (win, insets) = with_shadow(card, work, 32);
-        assert_eq!(insets, [32, 8, 8, 32]);
+        let room = [32, 48, 64, 48];
+        let (win, insets) = with_shadow(card, work, room);
+        assert_eq!(insets, [32, MARGIN, MARGIN, 48]);
         assert_eq!(win.right, 1920);
         assert_eq!(win.bottom, 1040);
         // Room in the open: the full pad on every side.
@@ -656,7 +726,7 @@ mod tests {
             right: 1240,
             bottom: 600,
         };
-        assert_eq!(with_shadow(mid, work, 32).1, [32, 32, 32, 32]);
+        assert_eq!(with_shadow(mid, work, room).1, room);
         // A card that somehow overhangs the work area keeps its own edge (inset 0, never negative).
         let over = Area {
             left: -10,
@@ -664,6 +734,6 @@ mod tests {
             right: 630,
             bottom: 600,
         };
-        assert_eq!(with_shadow(over, work, 32).1[3], 0);
+        assert_eq!(with_shadow(over, work, room).1[3], 0);
     }
 }

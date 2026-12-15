@@ -88,3 +88,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · Q-3 · Easier = sheet legend's FF00FF00 (67 rows), all 249 videos, adhoc 158; catalog re-imported, expected facts updated (H-7) · (this commit)
 2026-12-15 · Q-6 · "Start the session timer by itself" removed: at the habit time only the flyout opens (H-3) · (this commit)
 2026-12-15 · P10 · Bundle id com.dsatracker.app (H-8); NSIS per-user installer (`npm run build:installer`); MSIX identity from Partner Center via pack-msix.ps1 parameters; docs/release/WINDOWS.md · (this commit)
+2026-12-15 · P5 · Flyout shadow fits the window (TD-38); 12 px gap to the taskbar; no jump on opening (show waits for the page's insets); version 0.1.1 · (this commit)

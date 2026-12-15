@@ -7,7 +7,8 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
+  /* The desktop window sets a tighter shadow that fits its transparent margin (TD-38). */
+  box-shadow: var(--flyout-shadow, var(--shadow));
   padding: var(--space-6) var(--space-28) var(--space-14);
   display: flex;
   flex-direction: column;

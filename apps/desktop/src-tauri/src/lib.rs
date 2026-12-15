@@ -283,6 +283,12 @@ fn platform_recovery_get(state: tauri::State<RecoveryState>) -> Option<recovery:
     state.0.clone()
 }
 
+/// The page applied the flyout insets `seq` (shell.rs `apply_layout`).
+#[tauri::command]
+fn platform_flyout_insets_applied(app: AppHandle, seq: u64) {
+    shell::insets_applied(&app, seq);
+}
+
 #[tauri::command]
 fn platform_flyout_hide(app: AppHandle) {
     shell::hide_flyout(&app);
@@ -384,6 +390,7 @@ pub fn run() {
             platform_autostart_get,
             platform_autostart_set,
             platform_flyout_hide,
+            platform_flyout_insets_applied,
             platform_recovery_get,
             platform_flyout_height,
             domain_snapshot,

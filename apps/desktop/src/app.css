@@ -8,6 +8,16 @@ body {
   overflow: hidden;
 }
 
+/* The design's --shadow (0 16px 48px) reaches 64 px below the card, but the card sits 12 px above
+   the taskbar, so the window would cut it off in a hard line. On the desktop the card gets a tight
+   shadow in the same colours that has faded out within that gap (TD-38). */
+[data-theme='light'] {
+  --flyout-shadow: 0 2px 12px rgba(20, 30, 50, 0.16);
+}
+[data-theme='dark'] {
+  --flyout-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
 body {
   padding: var(--inset-top, 0) var(--inset-right, 0) var(--inset-bottom, 0) var(--inset-left, 0);
 }
