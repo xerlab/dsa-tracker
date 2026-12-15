@@ -43,6 +43,16 @@ export interface CardProblem {
   resources: Placement['resources'];
 }
 
+/** H-20: one Codeforces submission of the current attempt that wasn't accepted. */
+export interface JudgeTry {
+  /** "Wrong answer on test 4". */
+  text: string;
+  /** Local time it was judged, "19:42". */
+  at: string;
+  /** Compilation error: the code never ran. */
+  compile: boolean;
+}
+
 export interface CardView {
   index: number;
   problem: CardProblem;
@@ -57,6 +67,8 @@ export interface CardView {
   countdown: boolean;
   assisted: boolean;
   verdict: string | null;
+  /** H-20: Codeforces submissions of this attempt that weren't accepted, oldest first (the try trail). */
+  tries?: readonly JudgeTry[];
   /** Started attempts on this problem (the status says "attempt N" from the second one). */
   attempts: number;
   solvePhase: SolvePhase;
@@ -155,6 +167,13 @@ export function buildCardView(
   const rec = tracker.ledger.byProblem.get(item.problemId);
   const attempts = rec ? rec.attempts.filter((a) => a.state.started).length : 0;
   const watchFirst = watchFirstOf(catalog, placement);
+  // H-20: the judge's rejected tries in this attempt; the latest one words the verdict.
+  const tries: JudgeTry[] = (state?.judgeTries ?? []).map((t) => ({
+    text: M.cfVerdict(t.verdict, t.test),
+    at: t.submittedAt.slice(11, 16),
+    compile: t.verdict === 'COMPILATION_ERROR',
+  }));
+  const lastTry = tries.at(-1);
   const sp = sessionProgress(tracker.status, catalog.problems.keys(), today, 0, DAILY_TARGET);
 
   return {
@@ -167,7 +186,8 @@ export function buildCardView(
     targetFromSheet,
     countdown,
     assisted: state?.assisted ?? false,
-    verdict: phase === 'accepted' ? null : (state?.verdict ?? null),
+    verdict: phase === 'accepted' ? null : (state?.verdict ?? (lastTry ? lastTry.text : null)),
+    tries,
     attempts,
     solvePhase: state?.solvePhase ?? 'read',
     phaseSec,

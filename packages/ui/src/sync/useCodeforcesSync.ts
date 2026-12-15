@@ -1,12 +1,14 @@
 /**
  * Codeforces auto-sync (H-17): while the switch is on and a handle is set, reads the public
  * submissions every 10 minutes and whenever the flyout is shown (at most once a minute), and
- * records each new accepted sheet problem. The first sync reads the whole history.
+ * records each new accepted sheet problem. The first sync reads the whole history. H-20: rejected
+ * submissions on the problem being timed join the card's try trail.
  */
 import {
   codeforcesIndex,
   codeforcesUrl,
   newAccepts,
+  newRejections,
   parseCodeforces,
   type Catalog,
   type JudgeAccept,
@@ -82,6 +84,17 @@ export function useCodeforcesSync(opts: {
         throw new Error(S.couldNotReachCodeforces);
       }
       const subs = parseCodeforces(json);
+      // H-20: verdicts first (oldest first), so an Accepted in the same sync still ends the attempt.
+      const timed = t.timedAttempt();
+      if (timed)
+        for (const v of newRejections(
+          index,
+          subs,
+          timed.problemId,
+          timed.sinceMs,
+          t.judgeSubmissionIds('codeforces'),
+        ))
+          await t.verdictFromJudge(v.problemId, { judge: 'codeforces', ...v });
       const found = newAccepts(index, subs, (id) => t.status.done(id), t.judgeSubmissionIds('codeforces'));
       for (const a of found) await rec(a);
       const after = t.settings.judges.codeforces;

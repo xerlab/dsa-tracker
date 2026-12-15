@@ -26,6 +26,7 @@ import {
   shortVideoTitle,
   timerStateOf,
   type CardView,
+  type JudgeTry,
   type MenuKey,
 } from './view';
 import type { LessonVideo } from '@dsa/core';
@@ -416,7 +417,8 @@ export function StatusLine({ v, h, flash }: { v: CardView; h: CardHandlers; flas
     case 'solving':
       if (v.verdict) {
         lead = <Dot color="var(--rose)" />;
-        text = <>{R.stillSolving(<b key="v">{v.verdict}</b>)}</>;
+        // H-20: with the try trail, the pips say "still solving".
+        text = v.tries?.length ? <b>{v.verdict}</b> : <>{R.stillSolving(<b key="v">{v.verdict}</b>)}</>;
       } else if (over > 0) {
         lead = <Dot color="var(--rose)" pulse />;
         text = <>{R.keepGoing(<b key="o">{R.pastTarget(spokenDuration(over))}</b>)}</>;
@@ -448,10 +450,35 @@ export function StatusLine({ v, h, flash }: { v: CardView; h: CardHandlers; flas
       );
       break;
   }
+  const tries = v.phase === 'solving' && v.verdict ? (v.tries ?? []) : [];
   return (
     <span className={c.status} role="status">
       {lead}
       <span className={c.statusText}>{text}</span>
+      {tries.length > 0 && <TryTrail tries={tries} />}
+    </span>
+  );
+}
+
+/**
+ * H-20 try trail: one pip per rejected Codeforces submission of this attempt, oldest first; the latest is
+ * solid, older ones faded, a compilation error hollow. The tooltip lists each try with its time.
+ */
+const TRAIL_MAX = 8;
+function TryTrail({ tries }: { tries: readonly JudgeTry[] }) {
+  const shown = tries.slice(-TRAIL_MAX);
+  const label = tries.map((t) => M.tryAt(t.at, t.text)).join('\n');
+  return (
+    <span className={c.tries} title={label} aria-label={label}>
+      {tries.length > TRAIL_MAX && <span className={c.triesMore}>+{tries.length - TRAIL_MAX}</span>}
+      {shown.map((t, i) => (
+        <span
+          key={i}
+          className={c.try}
+          data-compile={t.compile ? 'true' : undefined}
+          data-last={i === shown.length - 1 ? 'true' : undefined}
+        />
+      ))}
     </span>
   );
 }

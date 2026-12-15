@@ -20,6 +20,8 @@ export interface CfSubmission {
   /** Seconds since the epoch. */
   creationTimeSeconds: number;
   verdict: string | null;
+  /** Tests passed before the verdict (the failing test is the next one); null when not given. */
+  passedTestCount: number | null;
 }
 
 /** The API's answer, or an Error with its message ("handle: User with handle … not found"). */
@@ -40,6 +42,7 @@ export function parseCodeforces(json: unknown): CfSubmission[] {
       index: p.index,
       creationTimeSeconds: x.creationTimeSeconds,
       verdict: typeof x.verdict === 'string' ? x.verdict : null,
+      passedTestCount: typeof x.passedTestCount === 'number' ? x.passedTestCount : null,
     });
   }
   return out;
@@ -100,6 +103,78 @@ export function newAccepts(
       problemId,
       submissionId: s.id,
       submittedAt: formatWall(ms, -new Date(ms).getTimezoneOffset()),
+    });
+  }
+  return out.sort((a, b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt));
+}
+
+/**
+ * H-20: verdicts that end a submission without acceptance. TESTING (still in the queue), OK and an
+ * unknown verdict are left out; the card's copy for each lives in the UI strings.
+ */
+export const CF_REJECTED = [
+  'WRONG_ANSWER',
+  'TIME_LIMIT_EXCEEDED',
+  'MEMORY_LIMIT_EXCEEDED',
+  'RUNTIME_ERROR',
+  'IDLENESS_LIMIT_EXCEEDED',
+  'PRESENTATION_ERROR',
+  'SECURITY_VIOLATED',
+  'COMPILATION_ERROR',
+  'CHALLENGED',
+  'SKIPPED',
+  'REJECTED',
+  'PARTIAL',
+  'FAILED',
+  'CRASHED',
+  'INPUT_PREPARATION_CRASHED',
+] as const;
+export type CfRejected = (typeof CF_REJECTED)[number];
+const REJECTED = new Set<string>(CF_REJECTED);
+
+/** Verdicts that name the test they failed on. */
+export const CF_ON_TEST: ReadonlySet<string> = new Set([
+  'WRONG_ANSWER',
+  'TIME_LIMIT_EXCEEDED',
+  'MEMORY_LIMIT_EXCEEDED',
+  'RUNTIME_ERROR',
+  'IDLENESS_LIMIT_EXCEEDED',
+  'PRESENTATION_ERROR',
+  'SECURITY_VIOLATED',
+]);
+
+export interface JudgeVerdict {
+  problemId: string;
+  submissionId: number;
+  submittedAt: string;
+  verdict: CfRejected;
+  /** The failing test (1-based) for the verdicts in CF_ON_TEST; else null. */
+  test: number | null;
+}
+
+/**
+ * H-20: rejected submissions on one problem made at or after `sinceMs` (the attempt's start) and not
+ * recorded yet. Oldest first.
+ */
+export function newRejections(
+  index: ReadonlyMap<string, string>,
+  subs: readonly CfSubmission[],
+  problemId: string,
+  sinceMs: number,
+  used: ReadonlySet<number>,
+): JudgeVerdict[] {
+  const out: JudgeVerdict[] = [];
+  for (const s of subs) {
+    if (!s.verdict || !REJECTED.has(s.verdict) || used.has(s.id)) continue;
+    if (index.get(`${s.contestId}/${s.index.toUpperCase()}`) !== problemId) continue;
+    const ms = s.creationTimeSeconds * 1000;
+    if (ms < sinceMs) continue;
+    out.push({
+      problemId,
+      submissionId: s.id,
+      submittedAt: formatWall(ms, -new Date(ms).getTimezoneOffset()),
+      verdict: s.verdict as CfRejected,
+      test: CF_ON_TEST.has(s.verdict) && s.passedTestCount !== null ? s.passedTestCount + 1 : null,
     });
   }
   return out.sort((a, b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt));

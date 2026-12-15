@@ -1,7 +1,14 @@
 import { catalogFile } from '@dsa/catalog';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../catalog/load';
-import { codeforcesIndex, codeforcesUrl, newAccepts, parseCodeforces, type CfSubmission } from './codeforces';
+import {
+  codeforcesIndex,
+  codeforcesUrl,
+  newAccepts,
+  newRejections,
+  parseCodeforces,
+  type CfSubmission,
+} from './codeforces';
 import { dayIndex, problemStatus } from './ledger';
 import { ManualClock, MemoryDomainStore } from './store';
 import { Tracker } from './tracker';
@@ -22,12 +29,14 @@ const sub = (
   p: { contestId: number; index: string },
   at: string,
   verdict = 'OK',
+  passedTestCount: number | null = null,
 ): CfSubmission => ({
   id,
   contestId: p.contestId,
   index: p.index,
   creationTimeSeconds: Date.parse(at) / 1000,
   verdict,
+  passedTestCount,
 });
 
 describe('Codeforces API (H-17)', () => {
@@ -47,6 +56,7 @@ describe('Codeforces API (H-17)', () => {
           contestId: 4,
           creationTimeSeconds: 100,
           verdict: 'OK',
+          passedTestCount: 12,
           problem: { contestId: 4, index: 'A' },
         },
         { id: 6, creationTimeSeconds: 101, problem: { contestId: 4, index: 'B' } }, // still judging
@@ -54,8 +64,8 @@ describe('Codeforces API (H-17)', () => {
       ],
     });
     expect(subs).toEqual([
-      { id: 5, contestId: 4, index: 'A', creationTimeSeconds: 100, verdict: 'OK' },
-      { id: 6, contestId: 4, index: 'B', creationTimeSeconds: 101, verdict: null },
+      { id: 5, contestId: 4, index: 'A', creationTimeSeconds: 100, verdict: 'OK', passedTestCount: 12 },
+      { id: 6, contestId: 4, index: 'B', creationTimeSeconds: 101, verdict: null, passedTestCount: null },
     ]);
     expect(() =>
       parseCodeforces({ status: 'FAILED', comment: 'handle: User with handle x not found' }),
@@ -146,5 +156,63 @@ describe('judge acceptances in the tracker (H-17)', () => {
     expect(problemStatus(t.ledger.byProblem.get(b.id))).toBe('accepted');
     expect(t.attemptOf(b.id)!.state.acceptedVia).toBeNull();
     void store;
+  });
+});
+
+describe('judge verdicts (H-20)', () => {
+  async function open() {
+    const store = new MemoryDomainStore(new ManualClock('2026-12-07T10:00:00.000+02:00'));
+    const t = await Tracker.open(store, catalog);
+    return { store, t };
+  }
+
+  it('keeps rejected submissions on the problem since the attempt began, with the failing test', () => {
+    const a = cfProblem(0);
+    const b = cfProblem(1);
+    const since = Date.parse('2026-12-07T19:00:00+02:00');
+    const subs = [
+      sub(1, a, '2026-12-07T18:59:00+02:00', 'WRONG_ANSWER', 3), // before the attempt
+      sub(2, a, '2026-12-07T19:30:00+02:00', 'COMPILATION_ERROR', 0),
+      sub(3, a, '2026-12-07T19:20:00+02:00', 'WRONG_ANSWER', 1),
+      sub(4, a, '2026-12-07T19:40:00+02:00', 'TESTING', 0), // still judging
+      sub(5, b, '2026-12-07T19:41:00+02:00', 'TIME_LIMIT_EXCEEDED', 9), // another problem
+      sub(6, a, '2026-12-07T19:42:00+02:00', 'TIME_LIMIT_EXCEEDED', 11),
+      sub(7, a, '2026-12-07T19:43:00+02:00', 'WRONG_ANSWER', 2), // already recorded
+    ];
+    const got = newRejections(index, subs, a.id, since, new Set([7]));
+    expect(got.map((v) => [v.submissionId, v.verdict, v.test])).toEqual([
+      [3, 'WRONG_ANSWER', 2],
+      [2, 'COMPILATION_ERROR', null],
+      [6, 'TIME_LIMIT_EXCEEDED', 12],
+    ]);
+  });
+
+  it('records a verdict only on the problem being timed, in the try trail; the timer keeps running', async () => {
+    const { store, t } = await open();
+    const a = cfProblem(0);
+    const v = {
+      judge: 'codeforces',
+      submissionId: 21,
+      submittedAt: store.clock.now().wall,
+      verdict: 'WRONG_ANSWER',
+      test: 4,
+    };
+    expect(await t.verdictFromJudge(a.id, v)).toBeNull(); // not started
+    await t.toggle(a.id);
+    store.clock.advance(MIN);
+    expect(t.timedAttempt()?.problemId).toBe(a.id);
+    await t.verdictFromJudge(a.id, v);
+    await t.verdictFromJudge(a.id, { ...v, submissionId: 22, verdict: 'COMPILATION_ERROR', test: null });
+    const s = t.attemptOf(a.id)!.state;
+    expect(s.phase).toBe('running');
+    expect(s.judgeTries.map((x) => [x.verdict, x.test])).toEqual([
+      ['WRONG_ANSWER', 4],
+      ['COMPILATION_ERROR', null],
+    ]);
+    expect(s.verdict).toBeNull();
+    expect(t.activeUndo(store.clock.now())).toBeNull();
+    expect([...t.judgeSubmissionIds('codeforces')]).toEqual([21, 22]);
+    await t.verdict(a.id, 'Wrong answer on test 9'); // an injected one still words itself
+    expect(t.attemptOf(a.id)!.state.verdict).toBe('Wrong answer on test 9');
   });
 });

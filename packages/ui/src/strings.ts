@@ -306,6 +306,28 @@ export const M = {
     `${topic}${level ? ` · ${level}` : ''}: ${done} of ${n}`,
   startChallenge: (title: string) => `Start a challenge: ${title}`,
   topicLevel: (topic: string, level: string | null) => (level ? `${topic} · ${level}` : topic),
+  // H-20: Codeforces verdicts on the card
+  cfVerdict: (code: string, test: number | null) => {
+    const base =
+      (
+        {
+          WRONG_ANSWER: 'Wrong answer',
+          TIME_LIMIT_EXCEEDED: 'Time limit exceeded',
+          MEMORY_LIMIT_EXCEEDED: 'Memory limit exceeded',
+          RUNTIME_ERROR: 'Runtime error',
+          IDLENESS_LIMIT_EXCEEDED: 'Idleness limit exceeded',
+          PRESENTATION_ERROR: 'Presentation error',
+          SECURITY_VIOLATED: 'Security violation',
+          COMPILATION_ERROR: 'Compilation error',
+          CHALLENGED: 'Hacked',
+          SKIPPED: 'Skipped',
+          REJECTED: 'Rejected',
+          PARTIAL: 'Partial result',
+        } as Record<string, string>
+      )[code] ?? 'Judging failed';
+    return test === null ? base : `${base} on test ${test}`;
+  },
+  tryAt: (time: string, verdict: string) => `${time} · ${verdict}`,
   // H-19
   toRevise: (n: number) => `${n} to revise`,
   slowTime: (spent: string, target: string) => `${spent} · target ${target}`,

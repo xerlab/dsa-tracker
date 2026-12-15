@@ -807,3 +807,33 @@
     animation: none;
   }
 }
+
+/* H-20 try trail: rejected Codeforces submissions of this attempt, oldest first */
+.tries {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  margin-inline-start: 2px;
+  padding: 4px 2px;
+}
+.try {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--rose);
+  opacity: 0.45;
+}
+.try[data-last='true'] {
+  opacity: 1;
+}
+.try[data-compile='true'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px var(--rose);
+}
+.triesMore {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--fg3);
+  margin-inline-end: 1px;
+}

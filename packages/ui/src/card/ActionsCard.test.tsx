@@ -209,6 +209,42 @@ describe('Actions Card', () => {
     expect(tracker.status.firstAccepted(ids[0]!)).toBe(TODAY);
   });
 
+  it('H-20: Codeforces verdicts show the latest one with a try trail; the timer keeps running', async () => {
+    const { store, tracker, ids } = await setup();
+    await click(btn(/^Start problem/));
+    await jump(store, 3 * MIN);
+    const at = '2026-12-07T19:02:00.000+02:00';
+    const v = { judge: 'codeforces', submittedAt: at, submissionId: 1, verdict: 'WRONG_ANSWER', test: 2 };
+    await act(async () => {
+      await tracker.verdictFromJudge(ids[0]!, v);
+      await tracker.verdictFromJudge(ids[0]!, {
+        ...v,
+        submissionId: 2,
+        verdict: 'COMPILATION_ERROR',
+        test: null,
+      });
+      await tracker.verdictFromJudge(ids[0]!, {
+        ...v,
+        submissionId: 3,
+        verdict: 'TIME_LIMIT_EXCEEDED',
+        test: 12,
+        submittedAt: '2026-12-07T19:03:00.000+02:00',
+      });
+    });
+    await jump(store, 2000); // past the opening beat
+    expect(status()).toBe('Time limit exceeded on test 12');
+    const trail = screen.getByLabelText(/^19:02 · Wrong answer on test 2/);
+    expect(trail.getAttribute('title')).toBe(
+      '19:02 · Wrong answer on test 2\n19:02 · Compilation error\n19:03 · Time limit exceeded on test 12',
+    );
+    expect(trail.children).toHaveLength(3);
+    expect(trail.children[1]!.getAttribute('data-compile')).toBe('true');
+    expect(trail.children[2]!.getAttribute('data-last')).toBe('true');
+    expect(tracker.attemptOf(ids[0]!)!.state.phase).toBe('running');
+    await click(btn('Mark accepted'));
+    expect(screen.queryByLabelText(/Wrong answer on test 2/)).toBeNull();
+  });
+
   it('G-2: ✓ again on an accepted problem is the same undo', async () => {
     const { store, tracker, ids } = await setup();
     await click(btn(/^Start problem/));

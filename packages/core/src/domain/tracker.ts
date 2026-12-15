@@ -194,13 +194,46 @@ export class Tracker {
     );
   }
 
-  /** H-17: submissions already used for an acceptance (undone ones too, so an Undo sticks). */
+  /**
+   * H-20: a judge rejected a submission on the problem being timed; it joins the card's try trail.
+   * Recorded only while the problem is running or paused.
+   */
+  async verdictFromJudge(
+    problemId: string,
+    v: { judge: string; submissionId: number; submittedAt: string; verdict: string; test: number | null },
+  ): Promise<DomainEvent | null> {
+    if (!this.isTiming(problemId)) return null;
+    return this.emit(problemId, 'verdict', {
+      via: v.judge,
+      submissionId: v.submissionId,
+      submittedAt: v.submittedAt,
+      verdict: v.verdict,
+      test: v.test,
+    });
+  }
+
+  /**
+   * H-17, H-20: submissions already recorded (acceptances, undone ones too, so an Undo sticks; and
+   * verdicts).
+   */
   judgeSubmissionIds(judge: string): Set<number> {
     const out = new Set<number>();
     for (const e of this.events)
-      if (e.type === 'accept' && e.payload?.via === judge && typeof e.payload.submissionId === 'number')
+      if (
+        (e.type === 'accept' || e.type === 'verdict') &&
+        e.payload?.via === judge &&
+        typeof e.payload.submissionId === 'number'
+      )
         out.add(e.payload.submissionId);
     return out;
+  }
+
+  /** H-20: the attempt being timed, if any: its problem and when it began (epoch ms). */
+  timedAttempt(): { problemId: string; sinceMs: number } | null {
+    for (const { attempt, state } of this.ledger.attempts.values())
+      if ((state.phase === 'running' || state.phase === 'paused') && this.isTiming(attempt.problemId))
+        return { problemId: attempt.problemId, sinceMs: Date.parse(attempt.createdAt) };
+    return null;
   }
 
   /** Whether the problem's attempt is running or paused. */

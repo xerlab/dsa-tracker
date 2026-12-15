@@ -24,6 +24,14 @@ interface ResetSnapshot {
   started: boolean;
 }
 
+export interface JudgeTry {
+  submissionId: number;
+  /** Codeforces verdict code ("WRONG_ANSWER"). */
+  verdict: string;
+  test: number | null;
+  submittedAt: string;
+}
+
 export interface AttemptState {
   attemptId: string;
   phase: AttemptPhase;
@@ -44,6 +52,8 @@ export interface AttemptState {
   acceptedAt: Stamp | null;
   /** H-17: the judge that reported that acceptance ("codeforces"), or null when marked by hand. */
   acceptedVia: string | null;
+  /** H-20: rejected judge submissions in this attempt, oldest first (the card's try trail). */
+  judgeTries: JudgeTry[];
   /** H-19: a revision of a problem already solved; it never changes the problem's status or first acceptance. */
   revision: boolean;
   /** Stamps of leave events still in force (for History "deferred"). */
@@ -71,6 +81,7 @@ export function initialAttempt(attemptId: string): AttemptState {
     acceptedAt: null,
     acceptedVia: null,
     revision: false,
+    judgeTries: [],
     leftAt: [],
     wasReset: false,
     seq: 0,
@@ -222,8 +233,20 @@ export function applyEvent(s0: AttemptState, e: DomainEvent): AttemptState {
       if (!canApply(s0, 'help_unmarked')) return s;
       return { ...s, assisted: false, memo: remember(s, e) };
     case 'verdict': {
-      const text = e.payload?.text;
-      if (!canApply(s0, 'verdict') || typeof text !== 'string') return s;
+      if (!canApply(s0, 'verdict')) return s;
+      const p = e.payload;
+      // H-20: a judge's verdict joins the try trail; the card words it (the latest try wins).
+      if (p && typeof p.verdict === 'string' && typeof p.submissionId === 'number') {
+        const tryOf: JudgeTry = {
+          submissionId: p.submissionId,
+          verdict: p.verdict,
+          test: typeof p.test === 'number' ? p.test : null,
+          submittedAt: typeof p.submittedAt === 'string' ? p.submittedAt : e.at.wall,
+        };
+        return { ...s, verdict: null, judgeTries: [...s.judgeTries, tryOf], memo: remember(s, e) };
+      }
+      const text = p?.text;
+      if (typeof text !== 'string') return s;
       return { ...s, verdict: text, memo: remember(s, e) };
     }
     case 'unaccept':

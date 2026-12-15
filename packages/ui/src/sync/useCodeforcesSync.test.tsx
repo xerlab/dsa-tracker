@@ -18,7 +18,7 @@ const [[key, problemId]] = [...codeforcesIndex(catalog).entries()] as [[string, 
 const [contestId, index] = key.split('/') as [string, string];
 const flush = () => act(async () => {});
 
-function ok(...subs: { id: number; verdict?: string; at?: number }[]) {
+function ok(...subs: { id: number; verdict?: string; at?: number; passed?: number }[]) {
   return {
     status: 'OK',
     result: subs.map((s) => ({
@@ -26,14 +26,20 @@ function ok(...subs: { id: number; verdict?: string; at?: number }[]) {
       contestId: Number(contestId),
       creationTimeSeconds: s.at ?? 1_765_000_000,
       verdict: s.verdict ?? 'OK',
+      ...(s.passed !== undefined ? { passedTestCount: s.passed } : {}),
       problem: { contestId: Number(contestId), index },
     })),
   };
 }
 
-async function setup(answer: (url: string) => Promise<unknown>, on = true) {
+async function setup(
+  answer: (url: string) => Promise<unknown>,
+  on = true,
+  prepare?: (t: Tracker) => Promise<void>,
+) {
   const store = new MemoryDomainStore(new ManualClock('2026-12-07T10:00:00.000+02:00'));
   const tracker = await Tracker.open(store, catalog);
+  await prepare?.(tracker);
   await tracker.updateSettings('judges', { codeforces: { handle: 'someone', on, full: false } });
   const urls: string[] = [];
   const accepted: JudgeAccept[] = [];
@@ -102,5 +108,27 @@ describe('Codeforces sync (H-17)', () => {
       state: 'error',
       error: 'Could not reach Codeforces. It will try again in 10 minutes.',
     });
+  });
+});
+
+describe('Codeforces verdicts (H-20)', () => {
+  it('adds rejected tries since the attempt began to the timed problem, keeping it running', async () => {
+    const started = Date.parse('2026-12-07T10:00:00.000+02:00') / 1000;
+    const { tracker } = await setup(
+      async () =>
+        ok(
+          { id: 1, verdict: 'WRONG_ANSWER', at: started - 600, passed: 1 }, // before the attempt
+          { id: 2, verdict: 'WRONG_ANSWER', at: started + 60, passed: 3 },
+          { id: 3, verdict: 'TESTING', at: started + 120 },
+        ),
+      true,
+      async (t) => {
+        await t.toggle(problemId);
+      },
+    );
+    const s = tracker.attemptOf(problemId)!.state;
+    expect(s.phase).toBe('running');
+    expect(s.judgeTries.map((x) => [x.submissionId, x.verdict, x.test])).toEqual([[2, 'WRONG_ANSWER', 4]]);
+    expect(tracker.status.done(problemId)).toBe(false);
   });
 });
