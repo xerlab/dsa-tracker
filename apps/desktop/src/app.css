@@ -1,8 +1,15 @@
-/* The flyout window: the window is the flyout (640 px, decorations off). */
+/* The flyout window is transparent outside the rounded card (platform-integration.md §1). The
+   shell leaves room around the card for its shadow, trimmed at the screen edges, and sends where
+   the card sits as --inset-* (flyout-insets). */
 html,
 body {
   margin: 0;
-  background: var(--card);
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  padding: var(--inset-top, 0) var(--inset-right, 0) var(--inset-bottom, 0) var(--inset-left, 0);
 }
 
 .app {

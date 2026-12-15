@@ -6,11 +6,17 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, PhysicalPosition, Rect, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, Rect, WebviewWindow};
 
 pub const FLYOUT: &str = "flyout";
 pub const TRAY: &str = "main";
 const MARGIN: i32 = 8;
+/// Room around the card for its CSS shadow (`--shadow`: 0 16px 48px), in logical px. The window is
+/// transparent outside the rounded card (platform-integration.md §1); this room is trimmed at the
+/// work-area edges, so it never covers the taskbar.
+const SHADOW_PAD: f64 = 32.0;
+/// The card's width (`--flyout-width`), logical px.
+const CARD_W: f64 = 640.0;
 
 /// Shell state shared between tray and window events.
 #[derive(Default)]
@@ -28,6 +34,18 @@ pub struct ShellState {
     /// The tray state the card reported (idle | running | paused | overtime), kept for the per-state
     /// icon once it is designed.
     pub state: Mutex<String>,
+    /// The card's height the page last reported, logical px (0 until the first report).
+    pub card_h: Mutex<f64>,
+}
+
+/// Where the card sits inside the transparent window, logical px. Sent to the page as
+/// `flyout-insets`, which pads the page by these amounts.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct Insets {
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    pub left: f64,
 }
 
 /// The status the card sends (`TrayStatus` in packages/core/src/platform.ts).
@@ -211,13 +229,15 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
             ));
         }
     }
-    if info.window_positioning_supported {
-        if let Ok(size) = win.outer_size() {
-            if let Some(pos) = place(&win, anchor, size) {
-                let _ = win.set_position(pos);
-            }
-        }
-    }
+    let card_h = *shell.card_h.lock().unwrap();
+    let _ = apply_layout(
+        app,
+        &win,
+        anchor,
+        card_h,
+        info.window_positioning_supported,
+        false,
+    );
     // Test seam, debug builds only: when the show was asked for (tools/e2e/perf.ps1 times it).
     #[cfg(debug_assertions)]
     if let Some(log) = std::env::var_os("DSA_PERF_LOG") {
@@ -248,12 +268,11 @@ pub fn hide_flyout(app: &AppHandle) {
     }
 }
 
-/// Anchor the flyout at the tray: grow away from the taskbar edge, clamp to the work area.
-fn place(
+/// The work area of the monitor holding the anchor (or the primary monitor).
+fn work_area(
     win: &WebviewWindow,
     anchor: Option<(PhysicalPosition<i32>, tauri::PhysicalSize<u32>)>,
-    size: tauri::PhysicalSize<u32>,
-) -> Option<PhysicalPosition<i32>> {
+) -> Option<Area> {
     let monitor = match anchor {
         Some((p, s)) => win
             .monitor_from_point(
@@ -266,20 +285,110 @@ fn place(
     }
     .or_else(|| win.primary_monitor().ok().flatten())?;
     let wa = monitor.work_area();
-    let work = Area {
+    Some(Area {
         left: wa.position.x,
         top: wa.position.y,
         right: wa.position.x + wa.size.width as i32,
         bottom: wa.position.y + wa.size.height as i32,
+    })
+}
+
+/// Sizes and (where the platform allows) places the transparent window for a card `card_h`
+/// logical px tall, anchored at the tray, then tells the page where the card sits. `growing_first`
+/// is for a resize while visible: growing moves before resizing so the tray-side edge never jumps.
+fn apply_layout(
+    app: &AppHandle,
+    win: &WebviewWindow,
+    anchor: Option<(PhysicalPosition<i32>, tauri::PhysicalSize<u32>)>,
+    card_h: f64,
+    positioned: bool,
+    visible_resize: bool,
+) -> tauri::Result<()> {
+    let card_h = if card_h > 0.0 { card_h } else { 200.0 };
+    let scale = win.scale_factor()?;
+    let card = tauri::LogicalSize::new(CARD_W, card_h).to_physical::<u32>(scale);
+    let pad = (SHADOW_PAD * scale).round() as i32;
+    let full = |w: i32, h: i32| Area {
+        left: 0,
+        top: 0,
+        right: w + 2 * pad,
+        bottom: h + 2 * pad,
     };
-    let anchor = anchor.map(|(p, s)| Area {
-        left: p.x,
-        top: p.y,
-        right: p.x + s.width as i32,
-        bottom: p.y + s.height as i32,
-    });
-    let (x, y) = flyout_position(work, anchor, (size.width as i32, size.height as i32));
-    Some(PhysicalPosition::new(x, y))
+    let (window, inset) = match (positioned, work_area(win, anchor)) {
+        (true, Some(work)) => {
+            let anchor = anchor.map(|(p, s)| Area {
+                left: p.x,
+                top: p.y,
+                right: p.x + s.width as i32,
+                bottom: p.y + s.height as i32,
+            });
+            let (w, h) = (card.width as i32, card.height as i32);
+            let (x, y) = flyout_position(work, anchor, (w, h));
+            let card = Area {
+                left: x,
+                top: y,
+                right: x + w,
+                bottom: y + h,
+            };
+            (with_shadow(card, work, pad), true)
+        }
+        // Not placeable (e.g. Wayland): the full shadow room on every side.
+        _ => {
+            let a = full(card.width as i32, card.height as i32);
+            (
+                (
+                    a,
+                    [pad, pad, pad, pad], // top, right, bottom, left
+                ),
+                false,
+            )
+        }
+    };
+    let (area, [t, r, b, l]) = window;
+    let size = tauri::PhysicalSize::new(
+        (area.right - area.left) as u32,
+        (area.bottom - area.top) as u32,
+    );
+    let pos = PhysicalPosition::new(area.left, area.top);
+    let _ = app.emit(
+        "flyout-insets",
+        Insets {
+            top: t as f64 / scale,
+            right: r as f64 / scale,
+            bottom: b as f64 / scale,
+            left: l as f64 / scale,
+        },
+    );
+    let old = win.outer_size()?;
+    if inset && visible_resize && size.height < old.height {
+        win.set_size(size)?;
+        win.set_position(pos)?;
+    } else if inset {
+        win.set_position(pos)?;
+        win.set_size(size)?;
+    } else {
+        win.set_size(size)?;
+    }
+    Ok(())
+}
+
+/// The window rect for a card at `card`: widened by `pad` on every side for the shadow, but kept
+/// inside the work area, so the transparent margin never covers the taskbar or another screen.
+/// Returns the window rect and the card's insets in it (top, right, bottom, left). Pure, tested.
+pub fn with_shadow(card: Area, work: Area, pad: i32) -> (Area, [i32; 4]) {
+    let win = Area {
+        left: (card.left - pad).max(work.left.min(card.left)),
+        top: (card.top - pad).max(work.top.min(card.top)),
+        right: (card.right + pad).min(work.right.max(card.right)),
+        bottom: (card.bottom + pad).min(work.bottom.max(card.bottom)),
+    };
+    let insets = [
+        card.top - win.top,
+        win.right - card.right,
+        win.bottom - card.bottom,
+        card.left - win.left,
+    ];
+    (win, insets)
 }
 
 /// A rectangle in physical pixels.
@@ -324,36 +433,27 @@ pub fn flyout_position(work: Area, icon: Option<Area>, (w, h): (i32, i32)) -> (i
     }
 }
 
-/// The card's height changed (platform-integration.md §2): resize to `px` logical pixels, keeping
-/// the tray-side edge where it is, so the flyout grows away from the taskbar.
+/// The card's height changed (platform-integration.md §2): resize to fit `px` logical pixels of
+/// card plus the shadow room, keeping the tray-side edge where it is, so the flyout grows away from
+/// the taskbar.
 pub fn resize(app: &AppHandle, px: f64) -> tauri::Result<()> {
     let Some(win) = flyout(app) else {
         return Ok(());
     };
-    let scale = win.scale_factor()?;
-    let size = tauri::LogicalSize::new(640.0, px).to_physical::<u32>(scale);
-    let old = win.outer_size()?;
+    let shell = app.state::<ShellState>();
+    {
+        let mut h = shell.card_h.lock().unwrap();
+        if (*h - px).abs() < 0.5 {
+            return Ok(());
+        }
+        *h = px;
+    }
+    let anchor = *shell.anchor.lock().unwrap();
     let positioned = crate::platform::current()
         .info()
-        .window_positioning_supported;
-    if positioned && win.is_visible()? && old.height != size.height {
-        let anchor = *app.state::<ShellState>().anchor.lock().unwrap();
-        // Growing: move first, so the tray-side edge never jumps; shrinking: resize first.
-        let pos = place(&win, anchor, size);
-        if size.height > old.height {
-            if let Some(p) = pos {
-                win.set_position(p)?;
-            }
-            win.set_size(size)?;
-        } else {
-            win.set_size(size)?;
-            if let Some(p) = pos {
-                win.set_position(p)?;
-            }
-        }
-        return Ok(());
-    }
-    win.set_size(size)
+        .window_positioning_supported
+        && win.is_visible()?;
+    apply_layout(app, &win, anchor, px, positioned, true)
 }
 
 pub fn on_blur(app: &AppHandle) {
@@ -528,5 +628,42 @@ mod tests {
             bottom: 1040,
         };
         assert_eq!(flyout_position(work, None, (W, H)), (-W - 8, 1040 - H - 8));
+    }
+
+    #[test]
+    fn shadow_room_is_trimmed_at_the_work_area_so_it_never_covers_the_taskbar() {
+        let work = Area {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1040,
+        };
+        // Bottom-right placement: 8 px from the right and bottom work-area edges.
+        let card = Area {
+            left: 1920 - 8 - 640,
+            top: 1040 - 8 - 300,
+            right: 1920 - 8,
+            bottom: 1040 - 8,
+        };
+        let (win, insets) = with_shadow(card, work, 32);
+        assert_eq!(insets, [32, 8, 8, 32]);
+        assert_eq!(win.right, 1920);
+        assert_eq!(win.bottom, 1040);
+        // Room in the open: the full pad on every side.
+        let mid = Area {
+            left: 600,
+            top: 300,
+            right: 1240,
+            bottom: 600,
+        };
+        assert_eq!(with_shadow(mid, work, 32).1, [32, 32, 32, 32]);
+        // A card that somehow overhangs the work area keeps its own edge (inset 0, never negative).
+        let over = Area {
+            left: -10,
+            top: 300,
+            right: 630,
+            bottom: 600,
+        };
+        assert_eq!(with_shadow(over, work, 32).1[3], 0);
     }
 }

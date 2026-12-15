@@ -42,6 +42,22 @@ const on = (event: string): Subscribe | undefined =>
       }
     : undefined;
 
+// Where the card sits in the transparent window (shell.rs `apply_layout`); a click in the shadow room
+// around it is a click outside the flyout, so it hides like one.
+const platform = createPlatform();
+if (isTauri()) {
+  void listen<Record<'top' | 'right' | 'bottom' | 'left', number>>('flyout-insets', (e) => {
+    for (const [side, px] of Object.entries(e.payload)) {
+      document.documentElement.style.setProperty(`--inset-${side}`, `${px}px`);
+    }
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (e.target === document.body || e.target === document.documentElement) {
+      void platform.flyout.hide();
+    }
+  });
+}
+
 const onTrayToggle = on('tray-toggle');
 const onReload = on('domain-reload');
 const onOpenSettings = on('open-settings');
@@ -50,7 +66,7 @@ createRoot(root).render(
   <StrictMode>
     <App
       store={store}
-      platform={createPlatform()}
+      platform={platform}
       {...(onTrayToggle ? { onTrayToggle } : {})}
       {...(onReload ? { onReload } : {})}
       {...(onOpenSettings ? { onOpenSettings } : {})}

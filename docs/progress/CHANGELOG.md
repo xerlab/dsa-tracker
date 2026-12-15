@@ -78,3 +78,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-14 · P10.4 · Escalated release identity, signing, Partner Center, icons and an install test machine (Q-10) · 3f798ee
 2026-12-14 · P10.5 · Final acceptance run: CI exit 0, E2E 2/2, parity at 125/150/200 %; tracker reconciled (BR-7, G-16 tests); PHASE-10.md, FINAL_REPORT.md · 69a1a83, (this commit)
 2026-12-15 · P9.2 · 8 h Windows soak passed: 0 ms/h drift, 256 ms lost at the kill (inside the 1 s heartbeat window); recorded in PHASE-9/10, FINAL_REPORT, tracker · (this commit)
+2026-12-15 · P5 · Flyout corners: transparent window, room for the CSS shadow trimmed at the taskbar, margin click hides (TD-37); seen rounded on Windows 10 · (this commit)
