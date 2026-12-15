@@ -1,6 +1,6 @@
 [package]
 name = "dsa-tracker"
-version = "0.1.5"
+version = "0.1.6"
 description = "DSA Tracker: a calm, local-first tray companion for the Junior Training Sheet"
 edition = "2021"
 rust-version = "1.85"
