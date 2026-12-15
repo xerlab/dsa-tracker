@@ -19,6 +19,8 @@ fn config_home() -> Result<PathBuf, String> {
     }
 }
 
+// time_t and c_long are i64 on 64-bit Linux but i32 on 32-bit targets: the casts are needed there.
+#[allow(clippy::unnecessary_cast)]
 fn clock_ms(id: libc::clockid_t) -> i64 {
     let mut ts = libc::timespec {
         tv_sec: 0,
