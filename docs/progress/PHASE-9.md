@@ -4,7 +4,7 @@
 |---|---|
 | Dates | 2026-12-14 → 2026-12-14 |
 | Commits | 87808f0, 5cc5c73, ad0f5f1, 554fdf1, ada7d8c, df338f8, e354cce, 4d29964, 6659d75, and the docs commit (10) |
-| Result | Complete with exceptions. Accessibility, performance, resilience, strings and both-engine visual regression pass on Windows, with evidence. The exceptions: three design-caused accessibility findings (Q-8); idle private memory over the "ideally under 150 MB" target, because of the WebView2 runtime; the 8-hour soak still running at the time of writing; Linux not run (Q-1/Q-2). |
+| Result | Complete with exceptions. Accessibility, performance, resilience, strings and both-engine visual regression pass on Windows, with evidence. The exceptions: three design-caused accessibility findings (Q-8); idle private memory over the "ideally under 150 MB" target, because of the WebView2 runtime; Linux not run (Q-1/Q-2). |
 
 ## Built
 
@@ -45,7 +45,7 @@ It found and fixed four code problems:
 | ID | Test(s) | Evidence |
 |---|---|---|
 | NFR-4 | `tools/e2e/perf.ps1` | `evidence/phase-9/perf.json`: idle CPU 0.22 % hidden / 0.34 % shown (of 8 cores); open from show median 58 ms, max 85 ms; private memory 204 MB (over the 150 MB "ideally" target, see below) |
-| NFR-5 | `tests/soak.rs` (ignored; run by hand); `tests/kill_recover.rs` | 20 s trial: 461 ms lost at the kill, inside the 1 s budget. The 8-hour run's line is to be added below when it finishes. |
+| NFR-5 | `tests/soak.rs` (ignored; run by hand); `tests/kill_recover.rs` | 20 s trial: 461 ms lost at the kill, inside the 1 s budget. 8 h soak (Windows, 21:20–05:20): ran 8.00 h, recorded 28,799,746 of 28,800,002 ms, 256 ms short, which is the kill's heartbeat window; 0 ms per hour drift; no sleep. |
 | NFR-6 | `a11y.spec.ts` "reduced motion" (3 engines); `motion.spec.ts` | Nothing moves under reduced motion |
 | NFR-7 | `a11y.spec.ts` (axe, keyboard walk, targets), component axe tests | `test-results/a11y/*.json` per run; design-caused findings listed and escalated (Q-8) |
 | NFR-8 | `parity.spec.ts`, `upper.spec.ts`, `flyout.spec.ts` in Chromium, WebKit and Edge | 0 px in all three engines, both themes |
@@ -58,7 +58,7 @@ It found and fixed four code problems:
 | Criterion (ROADMAP) | Met? | Evidence |
 |---|---|---|
 | P9.1 a11y: axe, keyboard, focus, names, contrast, reduced motion | Yes, with Q-8 | `a11y.spec.ts` in 3 engines × 2 themes |
-| P9.2 idle CPU, memory, open < 150 ms; 8 h soak < 1 s/h | CPU and open time: yes. Memory: no (204 MB private). Soak: running | `perf.json`; soak log pending |
+| P9.2 idle CPU, memory, open < 150 ms; 8 h soak < 1 s/h | CPU and open time: yes. Memory: no (204 MB private). Soak: yes, 0 ms/h | `perf.json`; `test-results/soak/soak.err.log` |
 | P9.3 corrupt DB, backup rotation, disk full, clock change, DST, midnight | Yes | Rust store tests; core time tests; real-app launch on a damaged file |
 | P9.4 strings externalised; no mock or harness in release builds | Yes | Guard test; `check:bundle` |
 | P9.5 visual regression in both engines; tolerances documented | WebView2 (Edge) and Chromium: yes. WebKitGTK: only through Playwright WebKit (Q-2) | `tools/visual/README.md` |
@@ -91,7 +91,6 @@ TD-32 (the WebView rests while hidden), TD-33 (damaged-database recovery), TD-34
 ## Not verified
 - **Memory target.** The app's own process uses 6 MB, but the WebView2 runtime's processes bring the total to about 204 MB private. That's over the "ideally under 150 MB" of NFR-4. Getting under it would need a different UI technology.
 - **The measurements came from a debug build.** The release build hasn't been measured; it should be lighter, if anything.
-- **The 8-hour soak result.** It was running at the time of writing (started 21:20, due about 05:20). The result line goes here when it finishes.
 - **Linux:** WebKitGTK rendering, the a11y pass and the soak have not run on Linux (Q-1/Q-2). Playwright's WebKit stands in for WebKitGTK.
 - **Screen readers:** no NVDA or Orca pass. axe and the accessible names are checked; actual speech output isn't.
 - **A real full disk and a real clock change on the machine.** These are simulated: `max_page_count` for the disk, and the fake clock's wall shift for the clock.

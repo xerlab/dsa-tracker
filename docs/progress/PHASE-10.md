@@ -44,7 +44,7 @@
 | Visual regression matches the references, light and dark | Yes, against the prototype's own components and pages (TD-14, TD-28), in Chromium, WebKit and Edge | `tools/visual/README.md` |
 | CI green on Windows and Ubuntu | Windows (local): yes. Ubuntu: no runner (Q-1) | `npm run ci` exit 0 |
 | Release candidates installed, launched, upgraded and uninstalled | **No** | MSIX built only. Install needs admin or Developer Mode (Q-10); Linux packages need Linux (Q-2). |
-| 8-hour soak and kill-and-recover pass | Kill-and-recover: yes. Soak: running at the time of writing | `tests/kill_recover.rs`; Windows E2E; soak log |
+| 8-hour soak and kill-and-recover pass | Kill-and-recover: yes. Soak: yes on Windows, 0 ms/h over 8 h | `tests/kill_recover.rs`; Windows E2E; soak log |
 | `docs/` describes the product as built; no unresolved blocking questions | Docs: yes. Questions: Q-1…Q-10 open | `QUESTIONS.md` |
 | `FINAL_REPORT.md` | Yes | `docs/progress/FINAL_REPORT.md` |
 

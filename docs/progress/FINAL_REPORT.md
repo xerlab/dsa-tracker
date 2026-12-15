@@ -42,7 +42,7 @@ Ten questions are open in `QUESTIONS.md`. None blocks the code, but several bloc
   - hidden idle CPU: 0.22 % of 8 cores;
   - open time from show: median 58 ms (target < 150 ms);
   - private memory: 204 MB. That's **over** the "ideally < 150 MB" target; it is the WebView2 runtime, as the app's own process uses 6 MB.
-- **Soak.** The 8-hour drift soak started at 21:20 and was still running when this was written. Its result line goes into PHASE-9.md.
+- **Soak.** Passed on Windows: 8 h soak (Windows, 21:20–05:20): ran 8.00 h, recorded 28,799,746 of 28,800,002 ms, 256 ms short, which is the kill's heartbeat window; 0 ms per hour drift; no sleep.
 
 ## Known limitations
 - **Linux** has not been built, run or tested anywhere (Q-1/Q-2).
