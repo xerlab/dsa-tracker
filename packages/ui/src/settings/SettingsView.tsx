@@ -37,6 +37,7 @@ import {
   leftText,
   newChallenge,
   newChallengePreview,
+  peekBackup,
   shortDate,
   type ChallengeData,
   type FinishWithin,
@@ -703,27 +704,6 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 /* ---------------- Your data (Q-9, H-18) ---------------- */
 
 type DataNote = { tone: 'ok' | 'rose'; text: string } | null;
-
-/** The local date a backup was made, from its wall time. */
-const backupDate = (exportedAt: string) => shortDate(exportedAt.slice(0, 10));
-
-/** Reads a chosen file as a backup: its date and attempt count, or null if it isn't one. */
-function peekBackup(text: string): { date: string; attempts: number } | null {
-  try {
-    const b = JSON.parse(text) as {
-      format?: unknown;
-      exportedAt?: unknown;
-      tables?: { attempt?: unknown };
-    };
-    if (b.format !== 'dsa-tracker-backup' || typeof b.exportedAt !== 'string') return null;
-    return {
-      date: backupDate(b.exportedAt),
-      attempts: Array.isArray(b.tables?.attempt) ? b.tables.attempt.length : 0,
-    };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The last recovery (Q-9) and, H-18, backup, restore and CSV. A restore asks in place (no dialog)

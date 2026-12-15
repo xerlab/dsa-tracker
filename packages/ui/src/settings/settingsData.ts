@@ -277,3 +277,26 @@ export function newChallenge(
     due: dueDate(today, weeks),
   };
 }
+
+/* ---------------- Your data (H-18) ---------------- */
+
+/** The local date a backup was made, from its wall time. */
+export const backupDate = (exportedAt: string) => shortDate(exportedAt.slice(0, 10));
+
+/** Reads a chosen file as a backup: its date and attempt count, or null if it isn't one. */
+export function peekBackup(text: string): { date: string; attempts: number } | null {
+  try {
+    const b = JSON.parse(text) as {
+      format?: unknown;
+      exportedAt?: unknown;
+      tables?: { attempt?: unknown };
+    };
+    if (b.format !== 'dsa-tracker-backup' || typeof b.exportedAt !== 'string') return null;
+    return {
+      date: backupDate(b.exportedAt),
+      attempts: Array.isArray(b.tables?.attempt) ? b.tables.attempt.length : 0,
+    };
+  } catch {
+    return null;
+  }
+}
