@@ -31,6 +31,8 @@ export interface ProblemRow {
   status: ProblemStatus;
   /** Whole minutes of practice on this problem, all attempts. */
   minutes: number;
+  /** H-17: the judge that reported the acceptance ("codeforces"), or null. */
+  via: string | null;
 }
 
 /** Rows in sheet order from the catalog, the status index and the ledger (BR-15: one source of progress). */
@@ -41,9 +43,12 @@ export function problemRows(
   now: Stamp | null,
 ): ProblemRow[] {
   const minutes = new Map<string, number>();
+  const via = new Map<string, string>();
   for (const rec of ledger.byProblem.values()) {
     const ms = rec.attempts.reduce((a, x) => a + runningMs(x.state, now), 0);
     minutes.set(rec.problemId, Math.floor(ms / 60_000));
+    const judged = rec.attempts.find((x) => x.state.phase === 'accepted' && x.state.acceptedVia);
+    if (judged) via.set(rec.problemId, judged.state.acceptedVia!);
   }
   return catalog.placements.map((p) => {
     const prob = catalog.problem(p.problemId);
@@ -57,6 +62,7 @@ export function problemRows(
       subs: prob.subtopics,
       status: status.status(p.problemId),
       minutes: minutes.get(p.problemId) ?? 0,
+      via: via.get(p.problemId) ?? null,
     };
   });
 }

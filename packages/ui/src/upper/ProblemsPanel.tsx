@@ -398,6 +398,7 @@ export function ProblemsPanel({
             <span>
               {focus.status === 'helped' ? S.withHelp : STATUS_LABEL[focus.status]}
               {focus.minutes ? ` · ${hm(focus.minutes)}` : ''}
+              {focus.via ? ` · ${S.viaCodeforces}` : ''}
             </span>
           </div>
         ) : (
@@ -488,7 +489,7 @@ function Grid({
     >
       <div className={u.pgrid}>
         {rows.map((r) => {
-          const tip = `${r.name} · ${showLevel ? r.level : label(r.topic)} · ${STATUS_LABEL[r.status]}`;
+          const tip = `${r.name} · ${showLevel ? r.level : label(r.topic)} · ${STATUS_LABEL[r.status]}${r.via ? ` · ${S.viaCodeforces}` : ''}`;
           return (
             <button
               key={r.i}

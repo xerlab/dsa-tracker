@@ -23,6 +23,7 @@ import {
   UpperArea,
   useActionsCard,
   usePageVisible,
+  useCodeforcesSync,
   useSettings,
   useUpperArea,
   type ChallengeScope,
@@ -47,9 +48,14 @@ interface Props {
   onOpenSettings?: Subscribe;
   /** New challenge ids; the test mode passes fixed ones. */
   newId?: () => string;
+  /** GET + JSON for Codeforces sync (H-17); tests pass a fake. */
+  fetchJson?: (url: string) => Promise<unknown>;
 }
 
-export function App({ store, platform, onTrayToggle, onReload, onOpenSettings, newId }: Props) {
+/** The WebView's own fetch: the only network use besides opening links (H-17, opt-in). */
+const webFetchJson = async (url: string): Promise<unknown> => (await fetch(url)).json();
+
+export function App({ store, platform, onTrayToggle, onReload, onOpenSettings, newId, fetchJson }: Props) {
   const [ready, setReady] = useState<{ tracker: Tracker; clock: LiveClock } | { error: string } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -73,6 +79,7 @@ export function App({ store, platform, onTrayToggle, onReload, onOpenSettings, n
       {...(onReload ? { onReload } : {})}
       {...(onOpenSettings ? { onOpenSettings } : {})}
       {...(newId ? { newId } : {})}
+      fetchJson={fetchJson ?? webFetchJson}
     />
   );
 }
@@ -86,6 +93,7 @@ function Card({
   onReload,
   onOpenSettings,
   newId,
+  fetchJson,
 }: {
   tracker: Tracker;
   clock: LiveClock;
@@ -95,10 +103,20 @@ function Card({
   onReload?: Subscribe;
   onOpenSettings?: Subscribe;
   newId?: () => string;
+  fetchJson: (url: string) => Promise<unknown>;
 }) {
   // The card's controller lives here, not in ActionsCard, so opening Settings and coming back keeps the
   // card's state (AC-50).
-  const { view, flash, handlers } = useActionsCard({ tracker, catalog, platform, clock });
+  const { view, flash, handlers, judgeAccept } = useActionsCard({ tracker, catalog, platform, clock });
+  // H-17: Codeforces sync runs whenever it is on, flyout shown or not.
+  const pageVisible = usePageVisible();
+  const cfSync = useCodeforcesSync({
+    tracker,
+    catalog,
+    fetchJson,
+    accept: judgeAccept,
+    visible: pageVisible,
+  });
   const upperData = useUpperArea({ tracker, catalog, clock });
   const settingsData = useSettings({
     tracker,
@@ -246,6 +264,21 @@ function Card({
             signIn={signInOn === null ? undefined : { on: signInOn, onChange: onSignIn }}
             recovery={recovery}
             yourData={yourData}
+            codeforces={{
+              handle: tracker.settings.judges.codeforces.handle,
+              on: tracker.settings.judges.codeforces.on,
+              status: cfSync.status,
+              onChange: (handle, on) => {
+                const cf = tracker.settings.judges.codeforces;
+                // A new handle reads its whole history again.
+                void tracker.updateSettings('judges', {
+                  ...tracker.settings.judges,
+                  codeforces: { handle, on, full: handle === cf.handle && cf.full },
+                });
+              },
+              onSyncNow: cfSync.syncNow,
+              now: Date.now,
+            }}
             {...(newId ? { newId } : {})}
           />
         ) : view ? (

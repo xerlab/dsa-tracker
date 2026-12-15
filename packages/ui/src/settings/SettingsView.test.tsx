@@ -11,6 +11,7 @@ import { useSyncExternalStore } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { challengeTopics, habitSummary, newChallengePreview, challengeData } from './settingsData';
 import { SettingsView } from './SettingsView';
+import type { SyncStatus } from '../sync/useCodeforcesSync';
 import { useSettings } from './useSettings';
 
 const catalog = loadCatalog(catalogFile);
@@ -542,5 +543,63 @@ describe('Your data: backup, restore and CSV (H-18)', () => {
     await choose(backup(2));
     const res = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } });
     expect(res.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+describe('Codeforces (H-17)', () => {
+  const NOW = Date.parse('2026-12-07T19:42:00+02:00');
+  async function open(init: { handle: string; on: boolean }, status: Partial<SyncStatus> = {}) {
+    const changes: [string, boolean][] = [];
+    let synced = 0;
+    const clock = new ManualClock(`${TODAY}T19:42:00.000+02:00`);
+    const tracker = await Tracker.open(new MemoryDomainStore(clock), catalog);
+    function WithCf() {
+      const props = useSettings({ tracker, catalog, clock, topicLabel });
+      return (
+        <SettingsView
+          {...props}
+          onClose={() => {}}
+          codeforces={{
+            ...init,
+            status: { state: 'off', at: null, added: 0, error: null, ...status },
+            onChange: (h, on) => changes.push([h, on]),
+            onSyncNow: () => synced++,
+            now: () => NOW,
+          }}
+        />
+      );
+    }
+    render(<WithCf />);
+    await flush();
+    await tab('Session');
+    return { changes, synced: () => synced };
+  }
+
+  it('saves the handle on Enter or when the field is left, and switches sync on', async () => {
+    const { changes } = await open({ handle: '', on: false });
+    const field = screen.getByRole('textbox', { name: 'Your Codeforces handle' });
+    await act(async () => {
+      fireEvent.change(field, { target: { value: '  tourist ' } });
+      fireEvent.keyDown(field, { key: 'Enter' });
+    });
+    expect(changes).toEqual([['tourist', false]]);
+    await click(screen.getByRole('switch', { name: 'Sync accepted solutions from Codeforces' }));
+    expect(changes.at(-1)).toEqual(['tourist', true]);
+    expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull(); // only once it is on
+  });
+
+  it('shows when it last synced and what it found, or the error, and syncs on request', async () => {
+    const a = await open({ handle: 'tourist', on: true }, { state: 'ok', at: NOW - 5 * 60_000, added: 2 });
+    expect(screen.getByRole('status').textContent).toBe('Synced 5 min ago · 2 problems accepted');
+    await click(screen.getByRole('button', { name: 'Sync now' }));
+    expect(a.synced()).toBe(1);
+    cleanup();
+    await open(
+      { handle: 'tourist', on: true },
+      { state: 'error', at: NOW, error: 'handle: User with handle tourist not found' },
+    );
+    const st = screen.getByRole('status');
+    expect(st.textContent).toBe('handle: User with handle tourist not found');
+    expect(st.getAttribute('data-tone')).toBe('rose');
   });
 });

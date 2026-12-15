@@ -62,5 +62,11 @@ The bundle identifier (for example `dev.<owner>.dsatracker`) is **[OPEN]**: choo
 ## 9. Global shortcut (optional) [RECOMMENDED]
 Toggle the flyout, for example with Ctrl+Alt+D (the key is [OPEN]). On Wayland, global shortcuts need the XDG Desktop Portal `GlobalShortcuts` interface (support varies), so the tray menu is the fallback.
 
-## 10. Online judge sync (later) [OPEN OQ-13]
-Use the Codeforces public API (`user.status`) with the user's handle, polled at a modest interval while an attempt is open. Map verdicts to `verdict` events, and an `OK` verdict to an "AC detected" suggestion. Whether it auto-accepts is OQ-13. Other judges stay manual.
+## 10. Online judge sync [DECIDED H-17]
+Codeforces only; other judges stay manual. Opt-in in Settings → Codeforces (handle plus switch, off by default).
+- **Client:** `packages/ui/src/sync/useCodeforcesSync.ts` reads `https://codeforces.com/api/user.status?handle=…` through the WebView's `fetch` (the CSP `connect-src` allows only that origin). The first sync after turning it on reads the whole history (`count=100000`), later ones the latest 200.
+- **When:** on switching on or changing the handle, every 10 min while the app runs, and when the flyout is shown or focused if the last sync is at least a minute old. "Sync now" runs one at once.
+- **Matching:** `packages/core/src/domain/codeforces.ts` maps a submission to a sheet problem by `contestId/INDEX`, taken from the placement URLs or the CF code. Only `OK` verdicts on problems not yet done count.
+- **Recording:** each one is an `accept` event with `{via:'codeforces', submissionId, submittedAt}`; the acceptance is dated to the submission. If it is the problem being timed, the card plays the accept beat ("Accepted on Codeforces") with Undo; otherwise no session is created. A submission once applied is never applied again, so Undo sticks. Manual records are never removed.
+- The Problems grid tooltip and hover line add "CF" to a problem accepted this way.
+- Errors show in the group's status line ("Couldn't reach Codeforces"); nothing else is interrupted.

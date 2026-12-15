@@ -8,9 +8,11 @@ import {
   runningMs,
   Tracker,
   type FakePlatform,
+  type JudgeAccept,
 } from '@dsa/core';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
+import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActionsCard } from './ActionsCard';
 import { useActionsCard } from './useActionsCard';
@@ -29,15 +31,21 @@ function Harness({
   platform: FakePlatform;
   store: MemoryDomainStore;
 }) {
-  const { view, flash, handlers } = useActionsCard({
+  const { view, flash, handlers, judgeAccept } = useActionsCard({
     tracker,
     catalog,
     platform,
     clock: { now: () => store.clock.now() },
   });
+  useEffect(() => {
+    judgeRef.current = judgeAccept;
+  });
   if (!view) return <p>No problems today</p>;
   return <ActionsCard view={view} flash={flash} handlers={handlers} theme="light" onToggleTheme={() => {}} />;
 }
+
+/** The controller's Codeforces entry point (H-17), from the last render. */
+const judgeRef: { current: ((a: JudgeAccept) => Promise<void>) | null } = { current: null };
 
 async function setup(prepare?: (s: MemoryDomainStore) => void) {
   const store = new MemoryDomainStore(new ManualClock('2026-12-07T19:00:00.000+02:00'));
@@ -140,6 +148,39 @@ describe('Actions Card', () => {
     expect(screen.getAllByText(names[0]!).length).toBeGreaterThan(0);
     expect(tracker.attemptOf(ids[0]!)!.state.phase).toBe('paused');
     expect(tracker.status.done(ids[0]!)).toBe(false);
+  });
+
+  it('H-17: a Codeforces AC for the problem being timed plays the accept beat, with Undo', async () => {
+    const { store, tracker, ids, names } = await setup();
+    await click(btn(/^Start problem/));
+    await jump(store, 9 * MIN);
+    await act(async () => {
+      await judgeRef.current!({ problemId: ids[0]!, submissionId: 77, submittedAt: store.clock.now().wall });
+    });
+    expect(status()).toBe(`${names[0]} accepted on Codeforces · 9 minUndo`);
+    expect(tracker.attemptOf(ids[0]!)!.state.acceptedVia).toBe('codeforces');
+    await act(async () => {
+      vi.advanceTimersByTime(650);
+    });
+    expect(screen.getByText(names[1]!)).toBeInTheDocument();
+    await click(btn('Undo'));
+    expect(tracker.status.done(ids[0]!)).toBe(false);
+  });
+
+  it('H-17: a Codeforces AC for another problem is recorded quietly', async () => {
+    const { store, tracker, ids, names } = await setup();
+    await click(btn(/^Start problem/));
+    await jump(store, MIN);
+    await act(async () => {
+      await judgeRef.current!({
+        problemId: ids[2]!,
+        submissionId: 5,
+        submittedAt: '2026-12-01T20:00:00.000+02:00',
+      });
+    });
+    expect(tracker.status.firstAccepted(ids[2]!)).toBe('2026-12-01');
+    expect(status()).toBe('Solving'); // the card is untouched
+    expect(screen.getAllByText(names[0]!).length).toBeGreaterThan(0);
   });
 
   it('G-2: ✓ again on an accepted problem is the same undo', async () => {

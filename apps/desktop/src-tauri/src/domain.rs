@@ -26,7 +26,7 @@ pub const EVENT_TYPES: &[&str] = &[
     "undo",
 ];
 
-pub const SETTINGS_KEYS: &[&str] = &["habit", "session", "appearance", "ui"];
+pub const SETTINGS_KEYS: &[&str] = &["habit", "session", "appearance", "ui", "judges"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

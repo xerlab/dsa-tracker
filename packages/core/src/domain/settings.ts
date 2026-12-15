@@ -42,11 +42,21 @@ export interface UiSettings {
   historyMetric: 'solved' | 'time';
 }
 
+/** H-17: judge accounts. Codeforces sync is off until the user turns it on. */
+export interface JudgeSettings {
+  codeforces: {
+    handle: string;
+    on: boolean;
+    /** The first full read of the history is done. */ full: boolean;
+  };
+}
+
 export interface Settings {
   habit: HabitSettings;
   session: SessionSettings;
   appearance: AppearanceSettings;
   ui: UiSettings;
+  judges: JudgeSettings;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +80,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // G-17: light on first launch, then the user's choice persists.
   appearance: { theme: 'light', palette: 'teal' },
   ui: { expanded: true, problemsMode: 'level', level: 'C1', historyMetric: 'solved' },
+  judges: { codeforces: { handle: '', on: false, full: false } },
 };
 
 export type SettingsKey = keyof Settings;

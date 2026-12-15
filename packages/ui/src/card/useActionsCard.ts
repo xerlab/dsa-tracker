@@ -13,6 +13,8 @@ import {
   localDate,
   spokenDuration,
   type Catalog,
+  type DomainEvent,
+  type JudgeAccept,
   type LessonVideo,
   type PlatformServices,
   type SolvePhase,
@@ -45,6 +47,8 @@ export interface ActionsCardController {
   view: CardView | null;
   flash: Flash | null;
   handlers: CardHandlers;
+  /** H-17: record a Codeforces acceptance (with the accept beat when it is the card's problem). */
+  judgeAccept(a: JudgeAccept): Promise<void>;
 }
 
 export function useActionsCard(opts: {
@@ -119,9 +123,48 @@ export function useActionsCard(opts: {
     setFlash(null);
   }, []);
 
-  const handlers = useMemo<CardHandlers>(() => {
+  const { handlers, judgeAccept } = useMemo(() => {
     const cur = () => buildCardView(tracker, catalog, clock.now(), index);
     const plan = () => tracker.plan(localDate(clock.now().wall));
+    /**
+     * The accept beat for the card's problem (FR-13): flash with Undo, then the next problem in
+     * Ready. `viaJudge`: a Codeforces AC did it (H-17).
+     */
+    const acceptCurrent = async (v: CardView, accept: () => Promise<DomainEvent>, viaJudge: boolean) => {
+      const from = v.index;
+      const hasNext = from < plan().length - 1;
+      const e = await accept();
+      const time = spokenDuration(Math.floor(v.elapsedMs / 1000));
+      showFlash({
+        text: viaJudge
+          ? hasNext
+            ? M.acceptedOnCodeforces(v.problem.name, time)
+            : M.acceptedOnCodeforcesLast(time)
+          : hasNext
+            ? M.acceptedIn(v.problem.name, time)
+            : M.acceptedLast(time),
+
+        tone: 'ok',
+        icon: 'check',
+        action: {
+          label: 'Undo',
+          run: () => {
+            window.clearTimeout(advanceTimer.current);
+            void tracker.undo(e.seq);
+            setIndex(from);
+            clearFlash();
+          },
+        },
+      });
+      // Auto-advance after the beat: the next problem in Ready, its timer NOT started (BR-6).
+      if (hasNext) {
+        window.clearTimeout(advanceTimer.current);
+        advanceTimer.current = window.setTimeout(
+          () => setIndex((i) => (i === from ? from + 1 : i)),
+          reducedMotion() ? 0 : ACCEPT_BEAT_MS,
+        );
+      }
+    };
 
     /** `problem`: the problem itself, after which the flyout comes back into view (H-11). */
     const open = async (url: string | null, judge: string, problem = false) => {
@@ -202,7 +245,7 @@ export function useActionsCard(opts: {
       });
     };
 
-    return {
+    const handlers: CardHandlers = {
       onTimer: () => {
         void (async () => {
           const v = cur();
@@ -224,32 +267,7 @@ export function useActionsCard(opts: {
             clearFlash();
             return;
           }
-          const from = v.index;
-          const hasNext = from < plan().length - 1;
-          const e = await tracker.accept(v.problem.problemId);
-          const time = spokenDuration(Math.floor(v.elapsedMs / 1000));
-          showFlash({
-            text: hasNext ? M.acceptedIn(v.problem.name, time) : M.acceptedLast(time),
-            tone: 'ok',
-            icon: 'check',
-            action: {
-              label: 'Undo',
-              run: () => {
-                window.clearTimeout(advanceTimer.current);
-                void tracker.undo(e.seq);
-                setIndex(from);
-                clearFlash();
-              },
-            },
-          });
-          // Auto-advance after the beat: the next problem in Ready, its timer NOT started (BR-6).
-          if (hasNext) {
-            window.clearTimeout(advanceTimer.current);
-            advanceTimer.current = window.setTimeout(
-              () => setIndex((i) => (i === from ? from + 1 : i)),
-              reducedMotion() ? 0 : ACCEPT_BEAT_MS,
-            );
-          }
+          await acceptCurrent(v, () => tracker.accept(v.problem.problemId), false);
         })();
       },
       onVideo: () => {
@@ -338,6 +356,18 @@ export function useActionsCard(opts: {
       onOpenVideo: (vd: LessonVideo) => void open(vd.url, S.theVideo),
       onMarkWatched: (vd: LessonVideo) => void tracker.setWatched(vd.id, true),
     };
+
+    /** H-17: an accepted submission from Codeforces; the card's own problem gets the accept beat. */
+    const judgeAccept = async (a: JudgeAccept) => {
+      const accept = () => tracker.acceptFromJudge(a.problemId, { judge: 'codeforces', ...a });
+      const v = cur();
+      if (v && v.problem.problemId === a.problemId && v.phase !== 'accepted') {
+        clearFlash();
+        await acceptCurrent(v, accept, true);
+      } else await accept();
+    };
+
+    return { handlers, judgeAccept };
   }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);
 
   // Keys 1–4 pick the solving phase; ignored outside an attempt and in text fields / Selects (EC-20).
@@ -362,5 +392,5 @@ export function useActionsCard(opts: {
     return () => window.removeEventListener('keydown', onKey);
   }, [handlers]);
 
-  return { view, flash, handlers };
+  return { view, flash, handlers, judgeAccept };
 }

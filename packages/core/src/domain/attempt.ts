@@ -42,6 +42,8 @@ export interface AttemptState {
   lastStartAt: Stamp | null;
   /** Stamp of the earliest acceptance still in force. */
   acceptedAt: Stamp | null;
+  /** H-17: the judge that reported that acceptance ("codeforces"), or null when marked by hand. */
+  acceptedVia: string | null;
   /** Stamps of leave events still in force (for History "deferred"). */
   leftAt: Stamp[];
   /** True after a reset that hasn't been undone: the attempt's time is void. */
@@ -65,6 +67,7 @@ export function initialAttempt(attemptId: string): AttemptState {
     started: false,
     lastStartAt: null,
     acceptedAt: null,
+    acceptedVia: null,
     leftAt: [],
     wasReset: false,
     seq: 0,
@@ -167,11 +170,13 @@ export function applyEvent(s0: AttemptState, e: DomainEvent): AttemptState {
     case 'accept': {
       if (!canApply(s0, 'accept')) return s;
       const c = close(s, e.at);
+      const via = typeof e.payload?.via === 'string' ? e.payload.via : null;
       return {
         ...c,
         phase: 'accepted',
         verdict: null,
-        acceptedAt: s0.acceptedAt ?? e.at,
+        acceptedAt: s0.acceptedAt ?? acceptStamp(e),
+        acceptedVia: s0.acceptedAt ? s0.acceptedVia : via,
         memo: remember(s, e, { prevPhase: s0.phase }),
       };
     }
@@ -220,7 +225,7 @@ export function applyEvent(s0: AttemptState, e: DomainEvent): AttemptState {
     }
     case 'unaccept':
       if (!canApply(s0, 'unaccept')) return s;
-      return { ...s, phase: 'paused', acceptedAt: null, memo: remember(s, e) };
+      return { ...s, phase: 'paused', acceptedAt: null, acceptedVia: null, memo: remember(s, e) };
     case 'undo':
       return undo(s, e);
   }
@@ -236,7 +241,7 @@ function undo(s: AttemptState, e: DomainEvent): AttemptState {
   switch (m.type) {
     case 'accept':
       // FR-14: back to the problem paused, or Ready if it was never started. Time after the accept is not counted.
-      return { ...base, phase: s.started ? 'paused' : 'ready', acceptedAt: null };
+      return { ...base, phase: s.started ? 'paused' : 'ready', acceptedAt: null, acceptedVia: null };
     case 'leave':
       // state-management §2: Undo of a defer goes back and resumes solving.
       return { ...open(base, e), phase: 'running', leftAt: s.leftAt.slice(0, -1) };
@@ -261,6 +266,17 @@ function undo(s: AttemptState, e: DomainEvent): AttemptState {
     default:
       return s;
   }
+}
+
+/**
+ * When an acceptance happened: the judge's submission time (H-17) when the event carries one that
+ * is not in the future, else the event's own stamp. Only the wall time is used for acceptances.
+ */
+function acceptStamp(e: DomainEvent): Stamp {
+  const at = e.payload?.submittedAt;
+  if (typeof at !== 'string') return e.at;
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) && ms <= Date.parse(e.at.wall) ? { ...e.at, wall: at } : e.at;
 }
 
 /** Replay an attempt's events (in seq order). */

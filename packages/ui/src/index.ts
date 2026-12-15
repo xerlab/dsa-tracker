@@ -15,6 +15,7 @@ export * from './upper/UpperArea';
 export * from './settings/settingsData';
 export * from './settings/SettingsView';
 export * from './settings/useSettings';
+export * from './sync/useCodeforcesSync';
 
 /** Ready status copy (AC-15, F-8): "(sheet pace)" only when "Adjust by difficulty" is on. */
 export function readyStatus(targetSec: number, sheetPace: boolean): string {

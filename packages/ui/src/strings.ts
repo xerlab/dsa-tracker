@@ -147,6 +147,17 @@ export const S = {
   exportCsv: 'Export CSV',
   replace: 'Replace',
   notABackup: 'This file is not a DSA Tracker backup.',
+  // H-17: Codeforces auto-sync
+  codeforces: 'Codeforces',
+  viaCodeforces: 'CF',
+  syncCodeforces: 'Sync accepted solutions from Codeforces',
+  handle: 'Handle',
+  handleHint: 'Your public submissions are read every 10 minutes; no password',
+  yourHandle: 'Your Codeforces handle',
+  syncNow: 'Sync now',
+  syncing: 'Syncing…',
+  notSyncedYet: 'Not synced yet',
+  couldNotReachCodeforces: 'Could not reach Codeforces. It will try again in 10 minutes.',
   startTime: 'Start time',
   staysInTheSheet: 'Stays in the sheet',
   stopwatchSwitchToCountdown: 'Stopwatch — switch to countdown',
@@ -205,6 +216,10 @@ export const M = {
   keptAs: (kept: string) => `The damaged file was kept beside it as ${kept}.`,
   // H-18
   savedTo: (path: string) => `Saved to ${path}`,
+  // H-17
+  /** `since` is a spoken duration, or null for under a minute. */
+  syncedAgo: (since: string | null, added: number) =>
+    `Synced ${since === null ? 'just now' : `${since} ago`}${added ? ` · ${added} problem${added === 1 ? '' : 's'} accepted` : ''}`,
   replaceWith: (date: string, attempts: number) =>
     `Replace all progress here with the backup of ${date} (${attempts} attempt${attempts === 1 ? '' : 's'})?`,
   restoredBackupOf: (date: string) => `Restored the backup of ${date}.`,
@@ -256,6 +271,9 @@ export const M = {
   couldNotOpen: (what: string) => `Couldn’t open ${what}`,
   deferredKept: (name: string, kept: string) => `${name} deferred · ${kept} kept`,
   acceptedIn: (name: string, time: string) => `${name} accepted · ${time}`,
+  // H-17
+  acceptedOnCodeforces: (name: string, time: string) => `${name} accepted on Codeforces · ${time}`,
+  acceptedOnCodeforcesLast: (time: string) => `Accepted on Codeforces · ${time} · last problem today`,
   pausedTip: (name: string) => `Paused · ${name}`,
   idleTip: (done: number, target: number) => `${done}/${target} today`,
   // Settings (more)

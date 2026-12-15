@@ -168,6 +168,37 @@ export class Tracker {
     return this.emit(problemId, 'accept');
   }
 
+  /**
+   * H-17: a judge reported an accepted submission. Accepts the problem's attempt (the running one
+   * stops) or a new one, dated at the submission. Old acceptances start no practice session.
+   */
+  acceptFromJudge(problemId: string, a: { judge: string; submissionId: number; submittedAt: string }) {
+    return this.emit(
+      problemId,
+      'accept',
+      { via: a.judge, submissionId: a.submissionId, submittedAt: a.submittedAt },
+      // Only an acceptance of the problem being timed replaces the card's Undo (H-17).
+      { session: this.isTiming(problemId), undoable: this.isTiming(problemId) },
+    );
+  }
+
+  /** H-17: submissions already used for an acceptance (undone ones too, so an Undo sticks). */
+  judgeSubmissionIds(judge: string): Set<number> {
+    const out = new Set<number>();
+    for (const e of this.events)
+      if (e.type === 'accept' && e.payload?.via === judge && typeof e.payload.submissionId === 'number')
+        out.add(e.payload.submissionId);
+    return out;
+  }
+
+  /** Whether the problem's attempt is running or paused. */
+  isTiming(problemId: string): boolean {
+    const cur = this.attemptOf(problemId);
+    return (
+      !!cur && !this.isFresh(cur.state) && (cur.state.phase === 'running' || cur.state.phase === 'paused')
+    );
+  }
+
   /** ‹ › away from an attempt with time defers it (FR-15). */
   leave(problemId: string) {
     return this.emit(problemId, 'leave');
@@ -276,12 +307,16 @@ export class Tracker {
     problemId: string,
     type: Exclude<EventType, 'undo'>,
     payload: Record<string, unknown> | null = null,
+    opts: { session?: boolean; undoable?: boolean } = {},
   ) {
     const cur = this.attemptOf(problemId);
     const reuse = cur && !this.isFresh(cur.state) ? cur : undefined;
     const probe = reuse?.state ?? initialAttempt('');
     if (!canApply(probe, type)) throw new GuardError(`${type} not allowed while ${probe.phase}`);
-    if (type === 'start' || type === 'accept' || (type === 'resume' && this.newDay()))
+    if (
+      opts.session !== false &&
+      (type === 'start' || type === 'accept' || (type === 'resume' && this.newDay()))
+    )
       await this.ensureSession();
     const attempt = reuse?.attempt;
     if (!attempt) {
@@ -301,14 +336,17 @@ export class Tracker {
         },
         probe,
       );
-      return this.after(e);
+      return this.after(e, opts.undoable !== false);
     }
     const e = await this.append(attempt, type, payload, null);
-    return this.after(e);
+    return this.after(e, opts.undoable !== false);
   }
 
-  private async after(e: DomainEvent): Promise<DomainEvent> {
-    if (e.type === 'accept' || e.type === 'leave' || e.type === 'reset' || e.type === 'help_marked') {
+  /** `undoable`: false for changes the user didn't make here (a judge's background acceptance). */
+  private async after(e: DomainEvent, undoable = true): Promise<DomainEvent> {
+    if (!undoable) {
+      // Leaves the card's flash and Undo as they are.
+    } else if (e.type === 'accept' || e.type === 'leave' || e.type === 'reset' || e.type === 'help_marked') {
       const a = this.ledger.attempts.get(e.attemptId)!;
       this.undoable = {
         kind: e.type,

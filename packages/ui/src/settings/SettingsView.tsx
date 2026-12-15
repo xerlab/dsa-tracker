@@ -42,6 +42,7 @@ import {
   type ChallengeData,
   type FinishWithin,
 } from './settingsData';
+import type { SyncStatus } from '../sync/useCodeforcesSync';
 import s from './settings.module.css';
 import { S, M, R } from '../strings';
 
@@ -72,6 +73,20 @@ export interface SettingsViewProps {
   recovery?: RecoveryInfo | null | undefined;
   /** Backup, restore and CSV (H-18); the group is hidden without it. */
   yourData?: YourDataActions | undefined;
+  /** Codeforces auto-sync (H-17); the group is hidden without it. */
+  codeforces?: CodeforcesProps | undefined;
+}
+
+/** H-17: the Codeforces group's state and actions. */
+export interface CodeforcesProps {
+  handle: string;
+  on: boolean;
+  status: SyncStatus;
+  /** A new handle (saved when the field is left or Enter is pressed) or switch state. */
+  onChange(handle: string, on: boolean): void;
+  onSyncNow(): void;
+  /** Epoch ms now, for "Synced 2 min ago". */
+  now(): number;
 }
 
 /** H-18: what the "Your data" group does; each returns the saved file's path or an error. */
@@ -112,7 +127,12 @@ export function SettingsView(p: SettingsViewProps) {
       </div>
       <div className={s.body} key={tab}>
         {tab === 'habit' && <HabitTab h={p.habit} onChange={p.onHabit} signIn={p.signIn} />}
-        {tab === 'session' && <SessionTab c={p.session} onChange={p.onSession} />}
+        {tab === 'session' && (
+          <>
+            <SessionTab c={p.session} onChange={p.onSession} />
+            {p.codeforces && <CodeforcesGroup cf={p.codeforces} />}
+          </>
+        )}
         {tab === 'challenges' && (
           <ChallengesTab
             list={p.challenges}
@@ -352,6 +372,68 @@ function SessionTab({ c, onChange }: { c: SessionSettings; onChange: (v: Session
         </SettingRow>
       </Group>
     </>
+  );
+}
+
+/* ---------------- Codeforces (H-17) ---------------- */
+
+function syncLine(st: SyncStatus, now: number): { text: string; tone: 'ok' | 'rose' | 'muted' } {
+  if (st.state === 'syncing') return { text: S.syncing, tone: 'muted' };
+  if (st.state === 'error') return { text: st.error ?? '', tone: 'rose' };
+  if (st.state === 'ok' && st.at !== null) {
+    const min = Math.floor((now - st.at) / 60_000);
+    return { text: M.syncedAgo(min < 1 ? null : hm(min), st.added), tone: 'muted' };
+  }
+  return { text: S.notSyncedYet, tone: 'muted' };
+}
+
+function CodeforcesGroup({ cf }: { cf: CodeforcesProps }) {
+  const [draft, setDraft] = useState(cf.handle);
+  const commit = () => {
+    const h = draft.trim();
+    if (h !== cf.handle) cf.onChange(h, cf.on);
+  };
+  const line = syncLine(cf.status, cf.now());
+  return (
+    <Group
+      title={S.codeforces}
+      icon="link"
+      added="h17-codeforces"
+      aside={
+        <Switch checked={cf.on} onChange={(on) => cf.onChange(draft.trim(), on)} label={S.syncCodeforces} />
+      }
+    >
+      <SettingRow label={S.handle} hint={S.handleHint}>
+        <input
+          className={s.textInput}
+          type="text"
+          value={draft}
+          spellCheck={false}
+          autoComplete="off"
+          aria-label={S.yourHandle}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit();
+          }}
+        />
+      </SettingRow>
+      {cf.on && cf.handle && (
+        <div className={s.syncRow}>
+          <span className={s.dataNote} data-tone={line.tone} role="status">
+            {line.text}
+          </span>
+          <button
+            type="button"
+            className={s.ghostBtn}
+            disabled={cf.status.state === 'syncing'}
+            onClick={cf.onSyncNow}
+          >
+            {S.syncNow}
+          </button>
+        </div>
+      )}
+    </Group>
   );
 }
 
