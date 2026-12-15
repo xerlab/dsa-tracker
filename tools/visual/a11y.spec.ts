@@ -88,6 +88,16 @@ for (const theme of ['light', 'dark'] as const) {
       await step(page);
       await page.mouse.move(2, 2);
       await page.waitForTimeout(150);
+      // Opacity fades are kept under reduced motion; measure contrast after they end (a slower engine,
+      // as WebKitGTK on CI, is still mid-fade after 150 ms).
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       report[name] = await axe(page);
     }
     mkdirSync(OUT, { recursive: true });
