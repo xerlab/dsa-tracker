@@ -10,11 +10,22 @@
   The package is unsigned: the Store signs on upload; a sideload build needs a certificate (Q-10).
 .PARAMETER SkipBuild
   Use the existing target/release/dsa-tracker.exe.
+.PARAMETER IdentityName
+  Package/Identity/Name from Partner Center (Product identity), e.g. 12345Publisher.DSATracker.
+.PARAMETER Publisher
+  Package/Identity/Publisher from Partner Center, e.g. CN=01234567-89AB-CDEF-0123-456789ABCDEF.
+.PARAMETER PublisherDisplayName
+  Package/Properties/PublisherDisplayName from Partner Center.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/release/pack-msix.ps1
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File tools/release/pack-msix.ps1 -IdentityName 12345Publisher.DSATracker -Publisher "CN=…" -PublisherDisplayName "Publisher"
 #>
 param(
   [ValidateSet('x64', 'arm64')][string]$Arch = 'x64',
+  [string]$IdentityName = 'DSATracker.Development',
+  [string]$Publisher = 'CN=DSA Tracker Development',
+  [string]$PublisherDisplayName = 'DSA Tracker (development build)',
   [switch]$SkipBuild,
   [string]$Out = "$PSScriptRoot\..\..\test-results\msix"
 )
@@ -48,7 +59,10 @@ foreach ($a in 'StoreLogo.png', 'Square150x150Logo.png', 'Square44x44Logo.png') 
   Copy-Item (Join-Path $tauri "icons\$a") (Join-Path $stage 'Assets')
 }
 $manifest = (Get-Content (Join-Path $root 'apps\desktop\msix\AppxManifest.xml') -Raw).
-  Replace('{{VERSION}}', $version).Replace('{{ARCH}}', $Arch)
+  Replace('{{VERSION}}', $version).Replace('{{ARCH}}', $Arch).
+  Replace('{{NAME}}', [Security.SecurityElement]::Escape($IdentityName)).
+  Replace('{{PUBLISHER}}', [Security.SecurityElement]::Escape($Publisher)).
+  Replace('{{PUBLISHER_DISPLAY_NAME}}', [Security.SecurityElement]::Escape($PublisherDisplayName))
 [IO.File]::WriteAllText((Join-Path $stage 'AppxManifest.xml'), $manifest, (New-Object Text.UTF8Encoding $false))
 
 $msix = Join-Path $Out "DSATracker_${version}_$Arch.msix"

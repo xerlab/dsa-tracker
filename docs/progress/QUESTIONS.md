@@ -176,6 +176,7 @@ The product owner answers inline under **Answer**. On the next session, apply th
   3. Ship direct-download builds first (signed MSIX or MSI) with a purchased code-signing certificate.
 - **Recommendation:** option 1 for the release itself, plus a test VM (option 2) so the install tests and WACK become repeatable.
 - **Answer:** _(product owner)_
+- **Progress (2026-12-15):** bundle id decided as `com.dsatracker.app` (H-8). The product owner is creating the Partner Center product; `pack-msix.ps1 -IdentityName -Publisher -PublisherDisplayName` builds the Store package from its identity (docs/release/WINDOWS.md). Still open: icons, signing for the `.exe` installer (optional), the install test machine.
 
 ---
 

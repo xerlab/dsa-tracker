@@ -3,8 +3,9 @@
   MSIX manifest for DSA Tracker (P10.1; cross-platform-and-packaging.md §4).
   tools/release/pack-msix.ps1 fills the {{…}} values and packs the staged folder with makeappx.
 
-  OPEN: G-17 / Q-10: the release identity. Name, Publisher and PublisherDisplayName below are
-  development placeholders; the Store values come from the Partner Center reservation.
+  Identity: pack-msix.ps1 fills {{NAME}}, {{PUBLISHER}} and {{PUBLISHER_DISPLAY_NAME}} from the
+  Partner Center reservation (Product management > Product identity), or with development
+  placeholders when none are given (Q-10).
   OPEN: icons. Assets/* are the neutral placeholders from src-tauri/icons (no app icon is designed).
 -->
 <Package
@@ -15,14 +16,14 @@
   IgnorableNamespaces="uap desktop rescap">
 
   <Identity
-    Name="DSATracker.Development"
-    Publisher="CN=DSA Tracker Development"
+    Name="{{NAME}}"
+    Publisher="{{PUBLISHER}}"
     Version="{{VERSION}}"
     ProcessorArchitecture="{{ARCH}}" />
 
   <Properties>
     <DisplayName>DSA Tracker</DisplayName>
-    <PublisherDisplayName>DSA Tracker (development build)</PublisherDisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 

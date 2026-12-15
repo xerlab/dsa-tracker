@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   AppStream metadata (P10.2; cross-platform-and-packaging.md §5), installed by the .deb and .rpm
-  to /usr/share/metainfo. The id is the development bundle id (G-17).
-  OPEN: Q-10: the release id, the developer name, the homepage and screenshots.
+  to /usr/share/metainfo. The id is the release bundle id (H-8).
+  OPEN: Q-10: the developer name, the homepage and screenshots.
 -->
 <component type="desktop-application">
-  <id>local.dsatracker.dev</id>
+  <id>com.dsatracker.app</id>
   <metadata_license>CC0-1.0</metadata_license>
   <name>DSA Tracker</name>
   <summary>Daily practice companion for the Junior Training Sheet</summary>
