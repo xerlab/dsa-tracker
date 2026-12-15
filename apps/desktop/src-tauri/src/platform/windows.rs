@@ -60,12 +60,24 @@ impl PlatformServices for WindowsPlatform {
         Ok(run_key::get(RUN_KEY, app.name)?.is_some())
     }
 
-    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
-        // Silent (FR-80); Focus Assist / Do not disturb is applied by Windows itself.
+    fn notify(
+        &self,
+        app: &AppIdentity,
+        title: &str,
+        body: &str,
+        on_click: super::OnClick,
+    ) -> Result<(), String> {
+        // A native Windows toast (Q-7), silent (FR-80); Focus Assist / Do not disturb is applied
+        // by Windows itself. A click while the app runs calls `on_click`; a click from the Action
+        // Center later launches the app, whose single instance then shows the flyout (EC-19).
         tauri_winrt_notification::Toast::new(&Self::toast_app_id(app))
             .title(title)
             .text1(body)
             .sound(None)
+            .on_activated(move |_| {
+                on_click();
+                Ok(())
+            })
             .show()
             .map_err(|e| e.to_string())
     }
@@ -356,7 +368,12 @@ mod toast_tests {
         };
         assert!(!packaged());
         WindowsPlatform
-            .notify(&app, "DSA Tracker", "Practice starts at 8:00 PM.")
+            .notify(
+                &app,
+                "DSA Tracker",
+                "Practice starts at 7:00 AM.",
+                Box::new(|| eprintln!("toast clicked")),
+            )
             .unwrap();
     }
 }

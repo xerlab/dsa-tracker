@@ -10,6 +10,7 @@ import {
   Tracker,
   type DomainStore,
   type PlatformServices,
+  type RecoveryInfo,
   type UiSettings,
 } from '@dsa/core';
 import { Flyout } from '@dsa/design-system';
@@ -112,6 +113,26 @@ function Card({
     [],
   );
   const closeSettings = useCallback(() => setSettings(null), []);
+  // Launch at sign-in (Q-5) and the last recovery (Q-9), read from the shell when Settings opens.
+  const [signInOn, setSignInOn] = useState<boolean | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryInfo | null>(null);
+  const settingsOpen = settings !== null;
+  useEffect(() => {
+    if (!settingsOpen) return;
+    let live = true;
+    void platform.autostart.isEnabled().then((r) => live && setSignInOn(r.ok ? r.value : null));
+    void platform.recovery().then((r) => live && setRecovery(r.ok ? r.value : null));
+    return () => {
+      live = false;
+    };
+  }, [platform, settingsOpen]);
+  const onSignIn = useCallback(
+    (on: boolean) =>
+      void platform.autostart.setEnabled(on).then((r) => {
+        if (r.ok) setSignInOn(on);
+      }),
+    [platform],
+  );
   const { appearance, ui } = tracker.settings;
   // View choices persist across launches (UiSettings); each change merges into the latest value.
   const setUi = useCallback(
@@ -210,6 +231,8 @@ function Card({
             {...settingsData}
             openChallenge={settings.scope}
             onClose={closeSettings}
+            signIn={signInOn === null ? undefined : { on: signInOn, onChange: onSignIn }}
+            recovery={recovery}
             {...(newId ? { newId } : {})}
           />
         ) : view ? (

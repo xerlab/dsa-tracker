@@ -64,15 +64,31 @@ impl PlatformServices for LinuxPlatform {
             .map_err(|e| e.to_string())
     }
 
-    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
-        notify_rust::Notification::new()
+    fn notify(
+        &self,
+        app: &AppIdentity,
+        title: &str,
+        body: &str,
+        on_click: super::OnClick,
+    ) -> Result<(), String> {
+        let handle = notify_rust::Notification::new()
             .appname(app.name)
             .summary(title)
             .body(body)
+            .action("default", app.name)
             .hint(notify_rust::Hint::SuppressSound(true))
             .show()
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?;
+        // A click on the notification body is the "default" action (Q-7: open the flyout).
+        // Waiting blocks until it closes, so it gets its own thread.
+        std::thread::spawn(move || {
+            handle.wait_for_action(|action| {
+                if action == "default" {
+                    on_click();
+                }
+            })
+        });
+        Ok(())
     }
 
     fn boot_id(&self) -> String {

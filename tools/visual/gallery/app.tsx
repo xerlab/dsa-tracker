@@ -47,6 +47,8 @@ async function seed(): Promise<MemoryDomainStore> {
     }
   }
   await t.updateSettings('session', session);
+  // The reference screenshots predate Q-6's 7:00 AM default: keep their 8:00 PM.
+  await t.updateSettings('habit', { ...t.settings.habit, time: '20:00' });
   clock.advance(Date.parse(NOW) - Date.parse(clock.now().wall));
   const plan: PlanItem[] = PLAN_CODES.map((code, seq) => {
     const p = catalog.problem(idOf.get(code)!);

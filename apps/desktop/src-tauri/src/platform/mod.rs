@@ -48,7 +48,14 @@ pub trait PlatformServices: Send + Sync {
     fn set_autostart(&self, app: &AppIdentity, enabled: bool) -> Result<(), String>;
     /// Shows a desktop notification, always without a sound (FR-80): a toast on Windows,
     /// `org.freedesktop.Notifications` on Linux (platform-integration.md §4).
-    fn notify(&self, app: &AppIdentity, title: &str, body: &str) -> Result<(), String>;
+    /// `on_click` runs when the user clicks it (Q-7: the reminder opens the flyout).
+    fn notify(
+        &self,
+        app: &AppIdentity,
+        title: &str,
+        body: &str,
+        on_click: OnClick,
+    ) -> Result<(), String>;
 }
 
 /// Hint the WebView to keep its memory low while the flyout is hidden (NFR-4).
@@ -76,6 +83,9 @@ pub fn current() -> &'static dyn PlatformServices {
         );
     }
 }
+
+/// What a notification click does.
+pub type OnClick = Box<dyn Fn() + Send + Sync + 'static>;
 
 /// A controllable platform for tests.
 #[derive(Debug)]
@@ -143,7 +153,7 @@ impl PlatformServices for FakePlatform {
             .store(enabled, std::sync::atomic::Ordering::SeqCst);
         Ok(())
     }
-    fn notify(&self, _: &AppIdentity, title: &str, body: &str) -> Result<(), String> {
+    fn notify(&self, _: &AppIdentity, title: &str, body: &str, _: OnClick) -> Result<(), String> {
         self.notified
             .lock()
             .unwrap()

@@ -39,6 +39,15 @@ export function sessionAccepted(
   return ids.size;
 }
 
+/**
+ * Q-4 (answered 2026-12-15): an open-ended session (the stopwatch case: no time or problem count to
+ * reach) ends when the local day changes, and today starts from 0. A session with its own end
+ * condition ("After a time", "After N problems") keeps counting down across midnight (G-12).
+ */
+export function sessionOutlivedItsDay(cfg: SessionSettings, startedAtWall: string, nowWall: string): boolean {
+  return cfg.ends === 'open' && localDate(startedAtWall) !== localDate(nowWall);
+}
+
 /** The configured end condition (session settings `ends`); an open-ended session never ends by itself. */
 export function sessionEnded(cfg: SessionSettings, ms: number, accepted: number): boolean {
   if (cfg.ends === 'open') return false;

@@ -4,7 +4,7 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { PlatformInfo, PlatformServices, PowerEvent, Result } from '@dsa/core';
+import type { PlatformInfo, PlatformServices, PowerEvent, RecoveryInfo, Result } from '@dsa/core';
 
 async function call<T = void>(cmd: string, args?: Record<string, unknown>): Promise<Result<T>> {
   try {
@@ -44,6 +44,8 @@ export function createTauriPlatform(): PlatformServices {
     scheduleHabit: (habit) => call('platform_set_habit', { habit }),
     // Off by default (G-6): HKCU Run (unpackaged Windows) or XDG autostart (Linux); the MSIX
     // StartupTask arrives with the package (Phase 10).
+    // Q-9: a note the shell keeps beside the database when it had to recover it.
+    recovery: () => call<RecoveryInfo | null>('platform_recovery_get'),
     autostart: {
       isEnabled: () => call<boolean>('platform_autostart_get'),
       setEnabled: (enabled) => call('platform_autostart_set', { enabled }),

@@ -51,7 +51,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   habit: {
     on: true,
-    time: '20:00',
+    time: '07:00',
     minutes: 60,
     days: [true, true, true, true, true, true, false],
     remind: '10',

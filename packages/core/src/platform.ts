@@ -43,6 +43,16 @@ export interface NotifyRequest {
 
 export type PowerEvent = 'suspend' | 'resume';
 
+/** The last time the database had to be recovered (NFR-10), shown in Settings (Q-9). */
+export interface RecoveryInfo {
+  /** Local date of the recovery, "YYYY-MM-DD". */
+  on: string;
+  /** Date of the backup restored, or null when none could be read and the app started empty. */
+  backup: string | null;
+  /** File name the damaged database was kept under, beside the new one. */
+  kept: string;
+}
+
 export type Unsubscribe = () => void;
 
 export interface PlatformInfo {
@@ -89,6 +99,9 @@ export interface PlatformServices {
   };
 
   onPower(listener: (event: PowerEvent) => void): Unsubscribe;
+
+  /** The last database recovery, or null if there was none (Q-9). */
+  recovery(): Promise<Result<RecoveryInfo | null>>;
 }
 
 /** A recording fake for tests and the web build. */
@@ -97,6 +110,8 @@ export interface FakePlatform extends PlatformServices {
   /** Make openUrl fail, to exercise EC-1. */
   failOpenUrl: boolean;
   emitPower(event: PowerEvent): void;
+  /** What `recovery()` returns (null: none). */
+  lastRecovery: RecoveryInfo | null;
 }
 
 export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatform {
@@ -160,6 +175,10 @@ export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatfo
     },
     emitPower(event) {
       powerListeners.forEach((l) => l(event));
+    },
+    lastRecovery: null,
+    async recovery() {
+      return ok(fake.lastRecovery);
     },
   };
   return fake;

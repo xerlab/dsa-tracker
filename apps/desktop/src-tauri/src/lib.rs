@@ -4,6 +4,7 @@ pub mod clock;
 pub mod domain;
 pub mod heartbeat;
 pub mod platform;
+pub mod recovery;
 pub mod scheduler;
 mod shell;
 pub mod skeleton;
@@ -233,16 +234,25 @@ fn notify(app: &AppHandle, title: &str, body: &str) -> Result<(), String> {
             .map_err(err)?;
         return writeln!(f, "{title} | {body}").map_err(err);
     }
-    with_identity(app, |a| platform::current().notify(a, title, body))
+    // Q-7: clicking the notification opens the flyout.
+    let handle = app.clone();
+    let on_click: platform::OnClick = Box::new(move || shell::show_flyout(&handle, None));
+    with_identity(app, |a| {
+        platform::current().notify(a, title, body, on_click)
+    })
 }
 
 /// The habit reminder (FR-81), checked on every heartbeat tick in local wall time.
 fn check_reminder(app: &AppHandle) {
     let now = chrono::Local::now().naive_local();
-    let due = match app.state::<Mutex<scheduler::Scheduler>>().lock() {
-        Ok(mut s) => s.take_due(now),
-        Err(_) => None,
+    let (due, start) = match app.state::<Mutex<scheduler::Scheduler>>().lock() {
+        Ok(mut s) => (s.take_due(now), s.take_start(now)),
+        Err(_) => (None, false),
     };
+    // Q-6: at the habit start the flyout opens, ready for the session.
+    if start {
+        shell::show_flyout(app, None);
+    }
     if let Some(r) = due {
         let name = app
             .config()
@@ -263,6 +273,14 @@ fn check_reminder(app: &AppHandle) {
 #[tauri::command]
 fn platform_tray_status(app: AppHandle, status: shell::TrayStatus) -> Result<(), String> {
     shell::set_status(&app, status).map_err(err)
+}
+
+/// The last database recovery, for Settings (Q-9).
+struct RecoveryState(Option<recovery::RecoveryNote>);
+
+#[tauri::command]
+fn platform_recovery_get(state: tauri::State<RecoveryState>) -> Option<recovery::RecoveryNote> {
+    state.0.clone()
 }
 
 #[tauri::command]
@@ -313,12 +331,17 @@ pub fn run() {
             let dir = data_dir(app)?;
             std::fs::create_dir_all(&dir)?;
             // NFR-10: a damaged database is kept aside and the newest good backup restored.
-            // OPEN: Q-9 whether and how to tell the user; for now it is logged only.
+            // Q-9: Settings tells the user, from a note kept beside the database.
             let (store, recovery) =
                 store::Store::open_or_recover(&dir.join("dsa-tracker.sqlite3"))?;
-            if recovery != store::Recovery::None {
+            let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+            if let Some(note) = recovery::note(&recovery, &today) {
                 eprintln!("database recovery: {recovery:?}");
+                if let Err(e) = recovery::write(&dir, &note) {
+                    eprintln!("recovery note not written: {e}");
+                }
             }
+            app.manage(RecoveryState(recovery::read(&dir)));
             let clock = Arc::new(SystemClock::new(platform::current()));
             let core: Core = Arc::new(Mutex::new(Skeleton::new(store, clock)?));
             app.manage(core.clone());
@@ -361,6 +384,7 @@ pub fn run() {
             platform_autostart_get,
             platform_autostart_set,
             platform_flyout_hide,
+            platform_recovery_get,
             platform_flyout_height,
             domain_snapshot,
             domain_now,

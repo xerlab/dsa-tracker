@@ -129,6 +129,12 @@ export const S = {
   startChallenge: 'Start challenge',
   startChallenge2: 'Start challenge ·',
   startTheSessionTimerAt: 'Start the session timer at the habit time',
+  // Q-5: launch at sign-in (G-6, off by default)
+  openWhenISignIn: 'Open DSA Tracker when I sign in',
+  itWaitsInTheTray: 'It waits in the tray, so the habit time and reminder can reach you',
+  // Q-9: the last database recovery
+  yourData: 'Your data',
+  restoredFromABackup: 'Restored from a backup',
   startTheSessionTimerBy: 'Start the session timer by itself',
   startTime: 'Start time',
   staysInTheSheet: 'Stays in the sheet',
@@ -181,6 +187,12 @@ export type StringKey = keyof typeof S;
 // ---- Composed messages (hand-written; kept by the generator) ----
 /** Copy with values in it: one function per message, so a locale can reorder the words. */
 export const M = {
+  // Settings › Appearance › Your data (Q-9)
+  restoredFrom: (on: string, backup: string) =>
+    `On ${on} the data file could not be read, so the backup of ${backup} was restored.`,
+  startedEmpty: (on: string) =>
+    `On ${on} the data file could not be read and no backup worked, so the app started empty.`,
+  keptAs: (kept: string) => `The damaged file was kept beside it as ${kept}.`,
   // Card
   sessionLabel: (done: number, target: number, complete: boolean, minutes: number) =>
     `Session: ${done} of ${target} accepted${complete ? ' — target reached' : ''}, ${minutes} min practised`,

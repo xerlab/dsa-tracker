@@ -66,7 +66,7 @@ const STATES: [string, (p: Page) => Promise<void>][] = [
 ];
 
 /**
- * Findings caused by approved design values, escalated as Q-8 (not changed, CLAUDE.md §4):
+ * Findings caused by approved design values, accepted as designed by the product owner (Q-8 → H-5, 2026-12-15):
  * - color-contrast: `--faint` text copied from the prototype (History/Problems info rest line
  *   `.infoRest`, the clock's hundredths `.subInline`, the new-challenge preview `em`), and the rose
  *   pace chip (4.48:1 in light);

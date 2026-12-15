@@ -6,8 +6,10 @@
 //! from N minutes before the start time until the start time; a reminder missed entirely (the app
 //! was not running, or the machine slept through it) is skipped, never shown late.
 //!
-//! What happens *at* the start time (open the tray, start the session timer) is OQ-25 and is not
-//! built; neither is the session-ended summary (OQ-27).
+//! At the start time itself the flyout opens (Q-6: "The tray opens and the session is ready at this
+//! time"), once per habit day, within a minute of the start; a start missed while the app was not
+//! running is skipped. What "Start the session timer by itself" does is still open (Q-6 follow-up);
+//! the session-ended summary is OQ-27.
 
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime};
 use serde::Deserialize;
@@ -66,14 +68,31 @@ impl Habit {
     }
 }
 
+impl Habit {
+    /// The habit day whose start time is now (within its first minute), unless already opened.
+    pub fn start_due(&self, now: NaiveDateTime, opened: Option<NaiveDate>) -> Option<NaiveDate> {
+        if !self.on {
+            return None;
+        }
+        let time = self.start_time()?;
+        let day = now.date();
+        let start = day.and_time(time);
+        (self.days[habit_index(day)]
+            && opened != Some(day)
+            && start <= now
+            && now < start + Duration::minutes(1))
+        .then_some(day)
+    }
+}
+
 /// "8:00 PM", as the Settings view writes times (`formatTime12`).
 pub fn time12(t: NaiveDateTime) -> String {
     t.format("%-I:%M %p").to_string()
 }
 
 /// The reminder's text.
-// OPEN: OQ-26 — the notification copy is not designed. Neutral placeholder: the app name as the
-// title and the start time as the body; silent (FR-80).
+// Q-7 (answered 2026-12-15): a native notification, the app name as the title and the start time
+// as the body; silent (FR-80); a click opens the flyout.
 pub fn text(app_name: &str, r: &Reminder) -> (String, String) {
     (
         app_name.to_string(),
@@ -86,6 +105,7 @@ pub fn text(app_name: &str, r: &Reminder) -> (String, String) {
 pub struct Scheduler {
     habit: Option<Habit>,
     fired: Option<NaiveDate>,
+    opened: Option<NaiveDate>,
 }
 
 impl Scheduler {
@@ -98,6 +118,19 @@ impl Scheduler {
         let r = self.habit.as_ref()?.due(now, self.fired)?;
         self.fired = Some(r.day);
         Some(r)
+    }
+
+    /// Whether the flyout should open now for the habit start; it is marked as done for the day.
+    pub fn take_start(&mut self, now: NaiveDateTime) -> bool {
+        let Some(day) = self
+            .habit
+            .as_ref()
+            .and_then(|h| h.start_due(now, self.opened))
+        else {
+            return false;
+        };
+        self.opened = Some(day);
+        true
     }
 }
 
@@ -206,5 +239,28 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(h, habit("20:00", "10"));
+    }
+
+    #[test]
+    fn the_flyout_opens_at_the_start_time_once_per_habit_day_and_never_late() {
+        // Tuesday 15 Dec 2026, habit at 07:00 (the default since Q-6).
+        let mut s = Scheduler::default();
+        s.set_habit(habit("07:00", "10"));
+        assert!(!s.take_start(at("2026-12-15 06:59:59")));
+        assert!(s.take_start(at("2026-12-15 07:00:00")));
+        assert!(!s.take_start(at("2026-12-15 07:00:30")), "once per day");
+        // Missed entirely (the app started at 07:05): skipped, never late.
+        let mut late = Scheduler::default();
+        late.set_habit(habit("07:00", "10"));
+        assert!(!late.take_start(at("2026-12-15 07:05:00")));
+        // Friday is off in the default days (Sa–Th).
+        assert!(!s.take_start(at("2026-12-18 07:00:00")));
+        // Habit off: nothing.
+        let mut off = Scheduler::default();
+        off.set_habit(Habit {
+            on: false,
+            ..habit("07:00", "10")
+        });
+        assert!(!off.take_start(at("2026-12-15 07:00:00")));
     }
 }

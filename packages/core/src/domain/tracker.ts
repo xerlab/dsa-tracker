@@ -8,7 +8,7 @@ import { applyEvent, canApply, canUndo, initialAttempt, isRunning, type AttemptS
 import { buildLedger, currentAttempt, type Ledger } from './ledger';
 import { buildPlan, removeFromPlan, type PlanItem } from './plan';
 import { statusIndex, type Challenge, type StatusIndex } from './progress';
-import { openSession, sessionAccepted, sessionEnded, sessionMs } from './session';
+import { openSession, sessionAccepted, sessionEnded, sessionMs, sessionOutlivedItsDay } from './session';
 import { mergeSettings, targetFor, type Settings, type SettingsKey } from './settings';
 import type { DomainStore } from './store';
 import { intervalMs, localDate } from './time';
@@ -281,7 +281,8 @@ export class Tracker {
     const reuse = cur && !this.isFresh(cur.state) ? cur : undefined;
     const probe = reuse?.state ?? initialAttempt('');
     if (!canApply(probe, type)) throw new GuardError(`${type} not allowed while ${probe.phase}`);
-    if (type === 'start' || type === 'accept') await this.ensureSession();
+    if (type === 'start' || type === 'accept' || (type === 'resume' && this.newDay()))
+      await this.ensureSession();
     const attempt = reuse?.attempt;
     if (!attempt) {
       const prob = this.catalog.problem(problemId);
@@ -360,6 +361,12 @@ export class Tracker {
     return res.event;
   }
 
+  /** Q-4: the last session began on an earlier local day, so time recorded now opens today's. */
+  private newDay(): boolean {
+    const last = this.sessionsList.at(-1);
+    return !!last && last.endedAt !== null && localDate(last.startedAt) !== localDate(this.lastNow.wall);
+  }
+
   private async ensureSession() {
     if (!this.currentSession()) this.sessionsList = [...this.sessionsList, await this.store.startSession()];
   }
@@ -367,12 +374,21 @@ export class Tracker {
   private async checkSessionEnd(now: Stamp) {
     const s = this.currentSession();
     if (!s) return;
-    const ms = sessionMs(this.ledger, s.id, now);
-    const accepted = sessionAccepted(this.ledger, s.id, this.events);
-    if (!sessionEnded(this.settings.session, ms, accepted)) return;
+    const dayOver = sessionOutlivedItsDay(this.settings.session, s.startedAt, now.wall);
+    if (!dayOver) {
+      const ms = sessionMs(this.ledger, s.id, now);
+      const accepted = sessionAccepted(this.ledger, s.id, this.events);
+      if (!sessionEnded(this.settings.session, ms, accepted)) return;
+    }
     const ended = await this.store.endSession(s.id);
     this.sessionsList = this.sessionsList.map((x) => (x.id === s.id ? ended : x));
     for (const fn of this.sessionEndedListeners) fn(ended);
+    // Q-4: at the day's end an open-ended session stops: a running timer pauses (the session has
+    // ended, so this pause belongs to none, and the next ▶ starts today's session from 0).
+    if (dayOver) {
+      for (const { attempt, state } of this.ledger.attempts.values())
+        if (state.phase === 'running') await this.emit(attempt.problemId, 'pause', { reason: 'day_end' });
+    }
   }
 
   /** Call periodically while running so a time-based session end is noticed (G-12, G-16). */

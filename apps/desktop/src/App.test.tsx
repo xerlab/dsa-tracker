@@ -196,7 +196,7 @@ describe('the habit reminder (P8.2)', () => {
     expect(sent()).toEqual([
       {
         on: true,
-        time: '20:00',
+        time: '07:00', // Q-6
         minutes: 60,
         days: [true, true, true, true, true, true, false],
         remind: '10',

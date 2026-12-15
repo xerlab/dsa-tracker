@@ -241,20 +241,61 @@ describe('Tracker: the card flow', () => {
     expect(t.settings.session.problemMin).toBe(35);
   });
 
-  it('never ends an open-ended session by itself (FR-72)', async () => {
+  it('never ends an open-ended session by itself within the day (FR-72)', async () => {
     const { t, clock, p } = await setup((s) => {
       s.settings.session = { ...DEFAULT_SETTINGS.session, ends: 'open', onEnd: 'quiet' };
     });
     let ended = 0;
     t.onSessionEnded(() => ended++);
     await t.toggle(p[0]!);
-    clock.advance(600 * MIN);
+    clock.advance(299 * MIN); // 19:00 → 23:59
     await t.tick();
     await t.accept(p[0]!);
     await t.accept(p[1]!);
     await t.accept(p[2]!);
     expect(ended).toBe(0);
     expect(t.currentSession()).not.toBeNull();
+  });
+
+  it('Q-4: an open-ended session stops at the day change: the timer pauses, today starts from 0', async () => {
+    const { t, clock, p } = await setup((s) => {
+      s.settings.session = { ...DEFAULT_SETTINGS.session, ends: 'open', onEnd: 'quiet' };
+    });
+    const ended: string[] = [];
+    t.onSessionEnded((s) => ended.push(s.id));
+    await t.toggle(p[0]!); // 19:00
+    const first = t.currentSession()!.id;
+    clock.advance(299 * MIN + 59_000); // 23:59:59
+    await t.tick();
+    expect(ended).toEqual([]);
+    clock.advance(2_000); // 00:00:01, the next day
+    await t.tick();
+    expect(ended).toEqual([first]);
+    expect(t.currentSession()).toBeNull();
+    expect(t.attemptOf(p[0]!)!.state.phase).toBe('paused');
+    expect(t.log.at(-1)).toMatchObject({ type: 'pause', payload: { reason: 'day_end' }, sessionId: null });
+    // ▶ again starts a new session whose time starts at 0.
+    await t.toggle(p[0]!);
+    const next = t.currentSession()!;
+    expect(next.id).not.toBe(first);
+    expect(t.sessionRunningMs(await t.refreshNow())).toBe(0);
+  });
+
+  it('Q-4: a session with its own end keeps counting down across midnight (G-12)', async () => {
+    const { t, clock, p } = await setup();
+    let ended = 0;
+    t.onSessionEnded(() => ended++);
+    await t.toggle(p[0]!); // 19:00, a 90 min session
+    clock.advance(60 * MIN);
+    await t.toggle(p[0]!); // pause at 20:00 with 60 min done
+    clock.advance(5 * 60 * MIN); // 01:00 the next day
+    await t.tick();
+    expect(ended).toBe(0);
+    expect(t.sessionRunningMs(await t.refreshNow())).toBe(60 * MIN);
+    await t.toggle(p[0]!); // resume: the same session, 30 min to go
+    clock.advance(30 * MIN);
+    await t.tick();
+    expect(ended).toBe(1);
   });
 
   it('"Remove from today" drops only the plan item and can be restored (G-10)', async () => {

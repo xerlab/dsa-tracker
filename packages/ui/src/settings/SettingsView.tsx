@@ -4,7 +4,14 @@
  * CSS follow prototype/src/explore/Settings.tsx. Presentational: values, progress and callbacks come from
  * the caller; only the open tab, the opened challenge and the new-challenge form live here.
  */
-import { hm, type Challenge, type HabitSettings, type LevelId, type SessionSettings } from '@dsa/core';
+import {
+  hm,
+  type Challenge,
+  type HabitSettings,
+  type LevelId,
+  type RecoveryInfo,
+  type SessionSettings,
+} from '@dsa/core';
 import {
   Icon,
   SegmentedControl,
@@ -55,6 +62,10 @@ export interface SettingsViewProps {
   openChallenge?: ChallengeScope | undefined;
   /** New challenge ids (tests pass a fixed one). */
   newId?: () => string;
+  /** Launch at sign-in (G-6, Q-5); the row is hidden when the platform can't tell. */
+  signIn?: { on: boolean; onChange: (on: boolean) => void } | undefined;
+  /** The last database recovery (Q-9); the line shows only after one happened. */
+  recovery?: RecoveryInfo | null | undefined;
 }
 
 export function SettingsView(p: SettingsViewProps) {
@@ -87,7 +98,7 @@ export function SettingsView(p: SettingsViewProps) {
         />
       </div>
       <div className={s.body} key={tab}>
-        {tab === 'habit' && <HabitTab h={p.habit} onChange={p.onHabit} />}
+        {tab === 'habit' && <HabitTab h={p.habit} onChange={p.onHabit} signIn={p.signIn} />}
         {tab === 'session' && <SessionTab c={p.session} onChange={p.onSession} />}
         {tab === 'challenges' && (
           <ChallengesTab
@@ -101,7 +112,10 @@ export function SettingsView(p: SettingsViewProps) {
           />
         )}
         {tab === 'appearance' && (
-          <AppearanceTab palette={p.palette} onPalette={p.onPalette} theme={p.theme} onTheme={p.onTheme} />
+          <>
+            <AppearanceTab palette={p.palette} onPalette={p.onPalette} theme={p.theme} onTheme={p.onTheme} />
+            {p.recovery && <RecoveryNote r={p.recovery} />}
+          </>
         )}
       </div>
     </section>
@@ -140,7 +154,15 @@ const REMIND = [
   { value: '15', label: '15 min' },
 ];
 
-function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettings) => void }) {
+function HabitTab({
+  h,
+  onChange,
+  signIn,
+}: {
+  h: HabitSettings;
+  onChange: (v: HabitSettings) => void;
+  signIn: SettingsViewProps['signIn'];
+}) {
   const sum = habitSummary(h);
   return (
     <>
@@ -152,7 +174,8 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
         }
       >
         <div className={s.dim} data-off={!h.on ? 'true' : undefined}>
-          {/* OPEN: OQ-25 — what happens at the habit time is not decided; the settings are only stored. */}
+          {/* Q-6: at the start time the flyout opens (scheduler.rs). OPEN: what "Start the session
+              timer by itself" does at that time; it is stored only. */}
           <SettingRow label={S.startAt} hint={S.theTrayOpensAndThe}>
             <TimeSelect label={S.startTime} value={h.time} onChange={(time) => onChange({ ...h, time })} />
           </SettingRow>
@@ -202,6 +225,14 @@ function HabitTab({ h, onChange }: { h: HabitSettings; onChange: (v: HabitSettin
             />
           </SettingRow>
         </div>
+        {/* Q-5: not dimmed with the habit; it is about the app, and serves the habit. */}
+        {signIn && (
+          <div data-added="q5-sign-in">
+            <SettingRow label={S.openWhenISignIn} hint={S.itWaitsInTheTray}>
+              <Switch checked={signIn.on} onChange={signIn.onChange} label={S.openWhenISignIn} />
+            </SettingRow>
+          </div>
+        )}
       </Group>
       <div className={s.summaryLine}>
         {sum ? (
@@ -628,6 +659,20 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       </span>
       {children}
     </div>
+  );
+}
+
+/* ---------------- Your data (Q-9) ---------------- */
+
+/** After a recovery (NFR-10): what happened, from the note the shell keeps. */
+function RecoveryNote({ r }: { r: RecoveryInfo }) {
+  return (
+    <Group title={S.yourData} icon="warning">
+      <SettingRow
+        label={S.restoredFromABackup}
+        hint={`${r.backup ? M.restoredFrom(shortDate(r.on), shortDate(r.backup)) : M.startedEmpty(shortDate(r.on))} ${M.keptAs(r.kept)}`}
+      />
+    </Group>
   );
 }
 

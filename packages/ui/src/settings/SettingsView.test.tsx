@@ -52,21 +52,21 @@ describe('Daily habit (FR-71)', () => {
     expect(screen.getByRole('switch', { name: 'Daily practice habit' }).getAttribute('aria-checked')).toBe(
       'true',
     );
-    expect(document.body.textContent).toContain('Every Sat, Sun, Mon, Tue, Wed, Thu at 8:00 PM for 1 h.');
+    expect(document.body.textContent).toContain('Every Sat, Sun, Mon, Tue, Wed, Thu at 7:00 AM for 1 h.');
     await click(screen.getByRole('button', { name: 'Increase habit length' }));
     expect(store.settings.habit).toMatchObject({ minutes: 75 });
     await click(
       within(screen.getByRole('group', { name: 'Practice days' })).getByRole('button', { name: 'Fr' }),
     );
-    expect(document.body.textContent).toContain('Every every day at 8:00 PM for 1 h 15 min.');
+    expect(document.body.textContent).toContain('Every every day at 7:00 AM for 1 h 15 min.');
     await click(screen.getByRole('switch', { name: 'Daily practice habit' }));
     expect(document.body.textContent).toContain('Habit is off.');
     expect(store.settings.habit).toMatchObject({ on: false, minutes: 75 });
   });
 
-  it('AC-51: the time picker has hour, minute (5-min steps) and AM/PM; 30 sets 8:30 PM; Esc and outside clicks close it', async () => {
+  it('AC-51: the time picker has hour, minute (5-min steps) and AM/PM; 30 sets 7:30 AM (Q-6 default 7:00 AM); Esc and outside clicks close it', async () => {
     const { store } = await setup();
-    await click(screen.getByRole('button', { name: 'Start time: 8:00 PM' }));
+    await click(screen.getByRole('button', { name: 'Start time: 7:00 AM' }));
     const dlg = screen.getByRole('dialog', { name: 'Start time' });
     const minutes = within(within(dlg).getByRole('listbox', { name: 'Minute' })).getAllByRole('option');
     expect(minutes.map((o) => o.textContent)).toEqual([
@@ -85,17 +85,45 @@ describe('Daily habit (FR-71)', () => {
     ]);
     expect(within(dlg).getByRole('listbox', { name: 'AM or PM' })).toBeTruthy();
     await click(within(dlg).getByRole('option', { name: '30' }));
-    expect(screen.getByRole('button', { name: 'Start time: 8:30 PM' })).toBeTruthy();
-    expect(store.settings.habit).toMatchObject({ time: '20:30' });
+    expect(screen.getByRole('button', { name: 'Start time: 7:30 AM' })).toBeTruthy();
+    expect(store.settings.habit).toMatchObject({ time: '07:30' });
     await act(async () => {
       fireEvent.keyDown(document, { key: 'Escape' });
     });
     expect(screen.queryByRole('dialog')).toBeNull();
-    await click(screen.getByRole('button', { name: 'Start time: 8:30 PM' }));
+    await click(screen.getByRole('button', { name: 'Start time: 7:30 AM' }));
     await act(async () => {
       fireEvent.mouseDown(document.body);
     });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Q-5: "Open DSA Tracker when I sign in" sits under the habit and is not dimmed with it', async () => {
+    const changes: boolean[] = [];
+    const clock = new ManualClock(`${TODAY}T19:42:00.000+02:00`);
+    const tracker = await Tracker.open(new MemoryDomainStore(clock), catalog);
+    function WithSignIn() {
+      const props = useSettings({ tracker, catalog, clock, topicLabel });
+      return (
+        <SettingsView
+          {...props}
+          onClose={() => {}}
+          signIn={{ on: false, onChange: (on) => changes.push(on) }}
+        />
+      );
+    }
+    render(<WithSignIn />);
+    await flush();
+    const sw = screen.getByRole('switch', { name: 'Open DSA Tracker when I sign in' });
+    expect(sw.getAttribute('aria-checked')).toBe('false'); // G-6: off by default
+    expect(sw.closest('[data-off]')).toBeNull(); // not dimmed with the habit
+    await click(sw);
+    expect(changes).toEqual([true]);
+  });
+
+  it('Q-5: the row is hidden when the platform cannot tell', async () => {
+    await setup();
+    expect(screen.queryByRole('switch', { name: 'Open DSA Tracker when I sign in' })).toBeNull();
   });
 
   it('formats the summary for any set of days', () => {
@@ -346,4 +374,43 @@ describe('Settings accessibility', () => {
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
     },
   );
+});
+
+describe('Your data (Q-9)', () => {
+  const view = (recovery: Parameters<typeof SettingsView>[0]['recovery']) => {
+    const clock = new ManualClock(`${TODAY}T19:42:00.000+02:00`);
+    return Tracker.open(new MemoryDomainStore(clock), catalog).then((tracker) => {
+      function WithRecovery() {
+        const props = useSettings({ tracker, catalog, clock, topicLabel });
+        return <SettingsView {...props} onClose={() => {}} recovery={recovery} />;
+      }
+      render(<WithRecovery />);
+    });
+  };
+
+  it('shows the last restore under Appearance, with the kept file', async () => {
+    await view({
+      on: '2026-12-15',
+      backup: '2026-12-14',
+      kept: 'dsa-tracker.corrupt-20261215-071500.sqlite3',
+    });
+    await flush();
+    await tab('Appearance');
+    expect(document.body.textContent).toContain(
+      'On Tue 15 Dec the data file could not be read, so the backup of Mon 14 Dec was restored.',
+    );
+    expect(document.body.textContent).toContain('dsa-tracker.corrupt-20261215-071500.sqlite3');
+  });
+
+  it('says when no backup worked, and shows nothing without a recovery', async () => {
+    await view({ on: '2026-12-15', backup: null, kept: 'k.sqlite3' });
+    await flush();
+    await tab('Appearance');
+    expect(document.body.textContent).toContain('no backup worked, so the app started empty');
+    cleanup();
+    await view(null);
+    await flush();
+    await tab('Appearance');
+    expect(screen.queryByText('Your data')).toBeNull();
+  });
 });
