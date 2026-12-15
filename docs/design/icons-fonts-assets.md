@@ -91,6 +91,8 @@
 | Problems info popup | `info` |
 | Back (Settings) | `back` (arrow-left) |
 | Delete challenge | `trash` |
+| Settings → Your data (H-18) | `database` |
+| Problems block: Revision tab (H-19) | `revision` (Fluent `arrow_repeat_all`) |
 
 ## Fonts (bundled locally, no CDN at runtime)
 | Font | Package | Use | Licence |

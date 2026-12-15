@@ -114,8 +114,20 @@ export class Tracker {
   watched(videoId: string): boolean {
     return this.watchedSet.has(videoId);
   }
+  /** The attempt the card works on; none while a revision is due and not begun (H-19). */
   attemptOf(problemId: string): { attempt: Attempt; state: AttemptState } | undefined {
+    if (this.revisionDue(problemId)) return undefined;
     return currentAttempt(this.ledger.byProblem.get(problemId));
+  }
+  /**
+   * H-19: the problem was chosen for revision today, it is solved, and no revision attempt has begun:
+   * the card shows it in Ready and the next start (or ✓) opens a new revision attempt.
+   */
+  revisionDue(problemId: string): boolean {
+    const today = this.plan(localDate(this.lastNow.wall));
+    if (!today.some((x) => x.problemId === problemId && x.origin === 'revision')) return false;
+    const latest = currentAttempt(this.ledger.byProblem.get(problemId));
+    return !!latest && !latest.state.revision && this.status.done(problemId);
   }
   /** The attempt running now, if any (only one runs at a time). */
   running(): { attempt: Attempt; state: AttemptState } | undefined {
@@ -238,6 +250,27 @@ export class Tracker {
     return e;
   }
 
+  /**
+   * H-19: put a problem from the Revision tab on today's card. A problem already in today's plan
+   * keeps its place (marked for revision when solved); otherwise it is added at the end.
+   * Returns its index in today's plan.
+   */
+  async revise(date: string, problemId: string): Promise<number> {
+    const plan = [...(await this.ensurePlan(date))];
+    const origin = this.status.done(problemId) ? 'revision' : 'resume';
+    const at = plan.findIndex((x) => x.problemId === problemId);
+    if (at >= 0) {
+      if (origin === 'revision' && plan[at]!.origin !== 'revision') {
+        plan[at] = { ...plan[at]!, origin };
+        await this.savePlan(date, plan);
+      }
+      return at;
+    }
+    const globalSeq = this.catalog.problem(problemId).placements[0]!.globalSeq;
+    await this.savePlan(date, [...plan, { seq: plan.length, problemId, globalSeq, origin }]);
+    return plan.length;
+  }
+
   /** "Remove from today" (G-10): drops today's item, keeps every attempt. Returns the previous plan for Undo. */
   async removeFromToday(date: string, problemId: string): Promise<PlanItem[]> {
     const before = [...this.plan(date)];
@@ -319,6 +352,8 @@ export class Tracker {
     )
       await this.ensureSession();
     const attempt = reuse?.attempt;
+    // H-19: a new attempt on a solved problem is a revision.
+    if (!attempt && this.status.done(problemId)) payload = { ...payload, revision: true };
     if (!attempt) {
       const prob = this.catalog.problem(problemId);
       const { targetSec, source } = targetFor(this.settings.session, this.catalog.pacing, prob.difficulty);

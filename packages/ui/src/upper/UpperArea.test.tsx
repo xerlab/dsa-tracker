@@ -14,10 +14,12 @@ function Harness({
   tracker,
   store,
   onChallenge,
+  onRevise,
 }: {
   tracker: Tracker;
   store: MemoryDomainStore;
   onChallenge?: (s: ChallengeScope) => void;
+  onRevise?: (id: string) => void;
 }) {
   const data = useUpperArea({ tracker, catalog, clock: { now: () => store.clock.now() } });
   return (
@@ -29,6 +31,7 @@ function Harness({
       level="C1"
       historyMetric="solved"
       {...(onChallenge ? { onChallenge } : {})}
+      {...(onRevise ? { onRevise } : {})}
     />
   );
 }
@@ -206,6 +209,48 @@ describe('Problems · Learning', () => {
       'Start challenge · Finish Graph',
     );
     expect(problems().queryByRole('button', { name: 'What the colours mean' })).toBeNull();
+  });
+});
+
+describe('Problems · Revision (H-19)', () => {
+  it('lists deferred and helped problems with reason filters; a row puts its problem on the card', async () => {
+    const store = new MemoryDomainStore(new ManualClock('2026-12-07T19:00:00.000+02:00'));
+    const tracker = await Tracker.open(store, catalog);
+    const onRevise = vi.fn();
+    const [a, b, c] = tracker.plan('2026-12-07').map((x) => x.problemId) as [string, string, string];
+    await tracker.toggle(a);
+    store.clock.advance(MIN);
+    await tracker.leave(a);
+    await tracker.toggle(b);
+    store.clock.advance(MIN);
+    await tracker.markHelp(b);
+    await tracker.accept(b);
+    await tracker.toggle(c);
+    store.clock.advance(MIN);
+    await tracker.accept(c); // quick and on its own: not listed
+    render(<Harness tracker={tracker} store={store} onRevise={onRevise} />);
+    await flush();
+    fireEvent.click(problems().getByRole('radio', { name: 'Revision' }));
+    expect(problems().getByText('2 to revise')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Revision' });
+    const rows = within(list).getAllByRole('button');
+    expect(rows.map((r) => r.textContent?.replace(/^\S+/, ''))).toEqual([
+      expect.stringMatching(/Deferred$/),
+      expect.stringMatching(/Solved with help$/),
+    ]);
+    const reasons = within(screen.getByRole('complementary', { name: 'Why to revise' }));
+    expect(reasons.getByRole('button', { name: /^Solved slowly/ })).toBeDisabled();
+    fireEvent.click(reasons.getByRole('button', { name: /^Solved with help/ }));
+    const only = within(screen.getByRole('list', { name: 'Revision' })).getAllByRole('button');
+    expect(only).toHaveLength(1);
+    expect(only[0]!.textContent).toMatch(/1 min$/);
+    fireEvent.click(only[0]!);
+    expect(onRevise).toHaveBeenCalledWith(b);
+    vi.useRealTimers();
+    const res = await axe.run(screen.getByRole('region', { name: 'Problems' }), {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(res.violations).toEqual([]);
   });
 });
 

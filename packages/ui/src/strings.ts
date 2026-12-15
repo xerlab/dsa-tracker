@@ -201,6 +201,16 @@ export const S = {
     'Use the sheet’s pacing instead: 20 min for the easiest up to 90 min for the hardest',
   stopwatchSuffix: ' · stopwatch',
   todaysTargetReached: 'Today’s target reached',
+  // H-19
+  revision: 'Revision',
+  revisionReasons: 'Why to revise',
+  allToRevise: 'All',
+  reasonDeferred: 'Deferred',
+  reasonHelped: 'Solved with help',
+  reasonSlow: 'Solved slowly',
+  revisionHint: 'Choose a problem to put it on the card',
+  nothingToRevise: 'Nothing to revise: no deferred, helped or slow problems',
+  onTheCard: 'On the card',
 } as const;
 
 export type StringKey = keyof typeof S;
@@ -296,6 +306,11 @@ export const M = {
     `${topic}${level ? ` · ${level}` : ''}: ${done} of ${n}`,
   startChallenge: (title: string) => `Start a challenge: ${title}`,
   topicLevel: (topic: string, level: string | null) => (level ? `${topic} · ${level}` : topic),
+  // H-19
+  toRevise: (n: number) => `${n} to revise`,
+  slowTime: (spent: string, target: string) => `${spent} · target ${target}`,
+  revisedN: (n: number) => (n === 1 ? 'revised once' : `revised ${n} times`),
+  reviseTip: (name: string) => `Put ${name} on the card`,
 } as const;
 
 /**

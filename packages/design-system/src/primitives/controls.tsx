@@ -146,7 +146,8 @@ export interface IconSwitchProps<T extends string> {
   label: string;
   value: T;
   onChange: (v: T) => void;
-  items: readonly { value: T; icon: IconName; title: string }[];
+  /** `added`: marks an item added after the reference screenshots (data-added, hidden in parity runs). */
+  items: readonly { value: T; icon: IconName; title: string; added?: string }[];
 }
 
 export function IconSwitch<T extends string>({ label, value, onChange, items }: IconSwitchProps<T>) {
@@ -170,6 +171,7 @@ export function IconSwitch<T extends string>({ label, value, onChange, items }: 
           tabIndex={value === it.value || (i === 0 && !items.some((x) => x.value === value)) ? 0 : -1}
           aria-label={it.title}
           title={it.title}
+          data-added={it.added}
           onClick={() => onChange(it.value)}
         >
           <Icon name={it.icon} size={16} />

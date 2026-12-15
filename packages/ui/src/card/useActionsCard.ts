@@ -49,6 +49,8 @@ export interface ActionsCardController {
   handlers: CardHandlers;
   /** H-17: record a Codeforces acceptance (with the accept beat when it is the card's problem). */
   judgeAccept(a: JudgeAccept): Promise<void>;
+  /** H-19: put a problem from the Revision tab on the card (moving away defers a running attempt). */
+  revise(problemId: string): Promise<void>;
 }
 
 export function useActionsCard(opts: {
@@ -123,7 +125,7 @@ export function useActionsCard(opts: {
     setFlash(null);
   }, []);
 
-  const { handlers, judgeAccept } = useMemo(() => {
+  const { handlers, judgeAccept, revise } = useMemo(() => {
     const cur = () => buildCardView(tracker, catalog, clock.now(), index);
     const plan = () => tracker.plan(localDate(clock.now().wall));
     /**
@@ -367,7 +369,12 @@ export function useActionsCard(opts: {
       } else await accept();
     };
 
-    return { handlers, judgeAccept };
+    const revise = async (problemId: string) => {
+      const to = await tracker.revise(localDate(clock.now().wall), problemId);
+      await move(to);
+    };
+
+    return { handlers, judgeAccept, revise };
   }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);
 
   // Keys 1–4 pick the solving phase; ignored outside an attempt and in text fields / Selects (EC-20).
@@ -392,5 +399,5 @@ export function useActionsCard(opts: {
     return () => window.removeEventListener('keydown', onKey);
   }, [handlers]);
 
-  return { view, flash, handlers, judgeAccept };
+  return { view, flash, handlers, judgeAccept, revise };
 }

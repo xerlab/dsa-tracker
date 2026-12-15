@@ -1,15 +1,17 @@
 /**
- * Problems block (FR-50…59a, FR-66…69b): Learning and Practicing (by level / by topic), the sheet as boxes,
+ * Problems block (FR-50…59a, FR-66…69b): Learning, Practicing (by level / by topic) and Revision (H-19), the sheet as boxes,
  * the ⓘ status popup and the challenge button. Markup and copy follow prototype/src/explore/Problems.tsx.
  * Presentational: rows, challenges and callbacks come from the caller; only view state lives here.
  */
-import { hm, subtopicLabel, type LevelId, type ProblemStatus } from '@dsa/core';
+import { hm, subtopicLabel, type LevelId, type ProblemStatus, type RevisionReason } from '@dsa/core';
 import { Icon, IconSwitch, SegmentedControl, type Palette } from '@dsa/design-system';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import {
   challengeTitle,
   learnTopics as learnTopicsOf,
   LEVELS,
+  REASON_LABEL,
+  REASONS,
   sameScope,
   splitSubs,
   STATUS_L,
@@ -22,13 +24,14 @@ import {
   UNTAGGED,
   type ChallengeScope,
   type ProblemRow,
+  type RevisionRow,
   type Stat,
 } from './problemsData';
 import u from './upper.module.css';
 import { S, M, R } from '../strings';
 
 export type ProblemsMode = 'level' | 'topic';
-export type ProblemsArea = 'learn' | 'practice';
+export type ProblemsArea = 'learn' | 'practice' | 'revise';
 
 const SIDE_W = 232;
 const ROWS = 12;
@@ -48,6 +51,9 @@ export interface ProblemsPanelProps {
   onLevelChange?: (level: LevelId) => void;
   /** Start or open a challenge for this scope (FR-56; Settings → Challenges is Phase 7). */
   onChallenge?: (scope: ChallengeScope) => void;
+  /** H-19: the Revision tab's problems, and putting one on the card. */
+  revision?: readonly RevisionRow[];
+  onRevise?: (problemId: string) => void;
 }
 
 export function ProblemsPanel({
@@ -62,6 +68,8 @@ export function ProblemsPanel({
   onModeChange,
   onLevelChange,
   onChallenge,
+  revision = [],
+  onRevise,
 }: ProblemsPanelProps) {
   const label = (t: string) => topicLabel(t);
   const [area, setArea] = useState<ProblemsArea>(initialArea);
@@ -82,6 +90,10 @@ export function ProblemsPanel({
   const [hovered, setHovered] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [listEnd, setListEnd] = useState(false);
+  // Revision (H-19): null = every reason
+  const [reason, setReason] = useState<RevisionReason | null>(null);
+  const [reviseEnd, setReviseEnd] = useState(false);
+  const revShown = reason ? revision.filter((r) => r.reason === reason) : revision;
 
   const byI = useMemo(() => new Map(all.map((r) => [r.i, r])), [all]);
   const inLevel = useMemo(() => all.filter((r) => r.level === level), [all, level]);
@@ -154,7 +166,13 @@ export function ProblemsPanel({
   return (
     <div className={u.panel} data-pal={palette} aria-label={S.problems} role="region">
       <div className={u.head}>
-        {area === 'learn' ? (
+        {area === 'revise' ? (
+          <span className={u.headStat}>
+            <Icon name="revision" size={16} />
+            <span className={u.headName}>{S.revision}</span>
+            <span>{M.toRevise(revision.length)}</span>
+          </span>
+        ) : area === 'learn' ? (
           <span className={u.headStat} title={M.learnStarted(learnStarted, learnSubs.length, learnCovered)}>
             <MiniRing f={learnSubs.length ? learnStarted / learnSubs.length : 0} size={16} />
             <span className={u.headName}>{label(learnTopic)}</span>
@@ -222,12 +240,92 @@ export function ProblemsPanel({
           items={[
             { value: 'learn', icon: 'bookBulb', title: 'Learning' },
             { value: 'practice', icon: 'practicing', title: 'Practicing' },
+            { value: 'revise', icon: 'revision', title: S.revision, added: 'h19-revision' },
           ]}
         />
       </div>
 
       <div className={u.gridBlock}>
-        {area === 'learn' ? (
+        {area === 'revise' ? (
+          <div className={u.sideGrid}>
+            <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label={S.revisionReasons}>
+              {([null, ...REASONS] as const).map((k) => {
+                const n = k ? revision.filter((r) => r.reason === k).length : revision.length;
+                return (
+                  <button
+                    key={k ?? 'all'}
+                    type="button"
+                    className={u.topic}
+                    aria-pressed={reason === k}
+                    disabled={k !== null && n === 0}
+                    onClick={() => {
+                      setReason(k);
+                      setReviseEnd(false);
+                    }}
+                  >
+                    <span className={u.topicName}>{k ? REASON_LABEL[k] : S.allToRevise}</span>
+                    <span className={u.topicCount}>{n}</span>
+                  </button>
+                );
+              })}
+            </aside>
+            <div className={`${u.gridCol} ${u.learnCol}`}>
+              <div className={u.pathHead}>{S.revisionHint}</div>
+              {revShown.length === 0 ? (
+                <span className={u.none}>{S.nothingToRevise}</span>
+              ) : (
+                <ol
+                  className={u.path}
+                  key={reason ?? 'all'}
+                  data-end={reviseEnd ? 'true' : undefined}
+                  aria-label={S.revision}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    setReviseEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 2);
+                  }}
+                >
+                  {revShown.map((r) => {
+                    const onCard = r.problemId === currentProblemId;
+                    const time =
+                      r.reason === 'slow' && r.targetMin !== null
+                        ? M.slowTime(hm(r.minutes), hm(r.targetMin))
+                        : r.minutes
+                          ? hm(r.minutes)
+                          : '';
+                    const tip = [
+                      r.name,
+                      r.level,
+                      label(r.topic),
+                      REASON_LABEL[r.reason],
+                      time,
+                      r.revisions ? M.revisedN(r.revisions) : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ');
+                    return (
+                      <li key={r.problemId}>
+                        <button
+                          type="button"
+                          className={`${u.pathRow} ${u.reviseRow}`}
+                          data-today={onCard ? 'true' : undefined}
+                          title={onCard ? tip : `${tip}\n${M.reviseTip(r.name)}`}
+                          aria-label={tip}
+                          onClick={() => onRevise?.(r.problemId)}
+                        >
+                          <span className={u.pathLv}>{r.level}</span>
+                          <span className={u.pathName}>{r.name}</span>
+                          <span className={u.pathCt}>
+                            {onCard ? S.onTheCard : reason ? time : REASON_LABEL[r.reason]}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          </div>
+        ) : area === 'learn' ? (
           <div className={u.sideGrid}>
             <aside className={u.topicCol} style={{ width: SIDE_W }} aria-label={S.topics}>
               <div
@@ -387,7 +485,7 @@ export function ProblemsPanel({
       </div>
 
       <div className={`${u.below} ${u.belowFixed}`}>
-        {focus && area === 'practice' ? (
+        {area === 'revise' ? null : focus && area === 'practice' ? (
           <div className={`${u.summary} ${u.hoverLine}`}>
             <span className={u.hoverName}>{focus.name}</span>
             <span className={u.sep} />

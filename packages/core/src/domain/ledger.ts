@@ -57,20 +57,22 @@ export function currentAttempt(rec: ProblemRecord | undefined) {
  */
 export function problemStatus(rec: ProblemRecord | undefined, now: Stamp | null = null): ProblemStatus {
   if (!rec) return 'todo';
-  const accepted = rec.attempts.filter((x) => x.state.phase === 'accepted');
+  // H-19: revision attempts leave the status as it was.
+  const own = rec.attempts.filter((x) => !x.state.revision);
+  const accepted = own.filter((x) => x.state.phase === 'accepted');
   if (accepted.length) return accepted.some((x) => x.state.assisted) ? 'helped' : 'accepted';
-  const withTime = [...rec.attempts].reverse().find((x) => runningMs(x.state, now) > 0);
+  const withTime = [...own].reverse().find((x) => runningMs(x.state, now) > 0);
   return withTime ? 'deferred' : 'todo';
 }
 
 export const isDone = (st: ProblemStatus) => st === 'accepted' || st === 'helped';
 
-/** Earliest acceptance still in force for a done problem. */
+/** Earliest acceptance still in force for a done problem (revisions don't count, H-19). */
 export function firstAcceptance(rec: ProblemRecord | undefined): Stamp | null {
   if (!rec) return null;
   let best: Stamp | null = null;
   for (const x of rec.attempts) {
-    const at = x.state.phase === 'accepted' ? x.state.acceptedAt : null;
+    const at = x.state.phase === 'accepted' && !x.state.revision ? x.state.acceptedAt : null;
     if (at && (!best || Date.parse(at.wall) < Date.parse(best.wall))) best = at;
   }
   return best;

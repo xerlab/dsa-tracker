@@ -775,3 +775,21 @@
     animation: none;
   }
 }
+
+/* Revision tab (H-19): each row puts its problem on the card */
+.reviseRow {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+.reviseRow[data-today='true'] {
+  background: var(--hover);
+  font-weight: 500;
+}
+.reviseRow[data-today='true'] .pathCt {
+  color: var(--acc);
+}

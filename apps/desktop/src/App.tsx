@@ -107,7 +107,12 @@ function Card({
 }) {
   // The card's controller lives here, not in ActionsCard, so opening Settings and coming back keeps the
   // card's state (AC-50).
-  const { view, flash, handlers, judgeAccept } = useActionsCard({ tracker, catalog, platform, clock });
+  const { view, flash, handlers, judgeAccept, revise } = useActionsCard({
+    tracker,
+    catalog,
+    platform,
+    clock,
+  });
   // H-17: Codeforces sync runs whenever it is on, flyout shown or not.
   const pageVisible = usePageVisible();
   const cfSync = useCodeforcesSync({
@@ -132,6 +137,8 @@ function Card({
     (scope: ChallengeScope) => setSettings((o) => ({ n: (o?.n ?? 0) + 1, scope })),
     [],
   );
+  // H-19: a problem chosen in the Revision tab goes on the card.
+  const onRevise = useCallback((id: string) => void revise(id), [revise]);
   const closeSettings = useCallback(() => setSettings(null), []);
   // Launch at sign-in (Q-5) and the last recovery (Q-9), read from the shell when Settings opens.
   const [signInOn, setSignInOn] = useState<boolean | null>(null);
@@ -308,6 +315,7 @@ function Card({
                 onLevelChange={onLevelChange}
                 onMetricChange={onMetricChange}
                 onChallenge={onChallenge}
+                onRevise={onRevise}
               />
             }
             // OPEN: OQ-7 — Blind mode (FR-25, G-15) stays behind the card's `blind` prop until its entry

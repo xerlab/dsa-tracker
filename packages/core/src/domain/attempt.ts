@@ -44,6 +44,8 @@ export interface AttemptState {
   acceptedAt: Stamp | null;
   /** H-17: the judge that reported that acceptance ("codeforces"), or null when marked by hand. */
   acceptedVia: string | null;
+  /** H-19: a revision of a problem already solved; it never changes the problem's status or first acceptance. */
+  revision: boolean;
   /** Stamps of leave events still in force (for History "deferred"). */
   leftAt: Stamp[];
   /** True after a reset that hasn't been undone: the attempt's time is void. */
@@ -68,6 +70,7 @@ export function initialAttempt(attemptId: string): AttemptState {
     lastStartAt: null,
     acceptedAt: null,
     acceptedVia: null,
+    revision: false,
     leftAt: [],
     wasReset: false,
     seq: 0,
@@ -156,7 +159,7 @@ function remember(
 
 /** Apply one event. Events the guards reject are ignored, so replaying any log is total and deterministic. */
 export function applyEvent(s0: AttemptState, e: DomainEvent): AttemptState {
-  const s: AttemptState = { ...s0, seq: e.seq };
+  const s: AttemptState = { ...s0, seq: e.seq, revision: s0.revision || e.payload?.revision === true };
   switch (e.type) {
     case 'start':
       if (!canApply(s0, 'start')) return s;

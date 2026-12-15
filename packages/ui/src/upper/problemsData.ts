@@ -4,8 +4,10 @@
  * the catalog and the ledger here (problemRows), or from a fixture in the parity gallery.
  */
 import {
+  revisionList,
   runningMs,
   type Catalog,
+  type RevisionReason,
   type Ledger,
   type LevelId,
   type ProblemStatus,
@@ -202,4 +204,49 @@ export function challengeTitle(c: ChallengeScope, topicLabel: (id: string) => st
     : c.kind === 'topic'
       ? M.finishTopic(topicLabel(c.topic ?? ''))
       : M.topicInLevel(topicLabel(c.topic ?? ''), c.level ?? '');
+}
+
+/* ---------------- Revision (H-19) ---------------- */
+
+export interface RevisionRow {
+  problemId: string;
+  name: string;
+  level: LevelId;
+  topic: string;
+  reason: RevisionReason;
+  /** Whole minutes on the problem's own attempts. */
+  minutes: number;
+  /** Target in whole minutes, or null. */
+  targetMin: number | null;
+  revisions: number;
+}
+
+export const REASONS: readonly RevisionReason[] = ['deferred', 'helped', 'slow'];
+export const REASON_LABEL: Record<RevisionReason, string> = {
+  deferred: S.reasonDeferred,
+  helped: S.reasonHelped,
+  slow: S.reasonSlow,
+};
+
+/** The Revision tab's rows (sheet order), from the ledger; `targetOf` fills in a stopwatch attempt's target. */
+export function revisionRows(
+  catalog: Catalog,
+  ledger: Ledger,
+  now: Stamp | null,
+  targetOf?: (problemId: string) => number | null,
+): RevisionRow[] {
+  return revisionList(catalog, ledger, now, targetOf).map((x) => {
+    const prob = catalog.problem(x.problemId);
+    const pl = prob.placements[0]!;
+    return {
+      problemId: x.problemId,
+      name: pl.name,
+      level: pl.level,
+      topic: prob.family,
+      reason: x.reason,
+      minutes: Math.floor(x.ms / 60_000),
+      targetMin: x.targetSec === null ? null : Math.round(x.targetSec / 60),
+      revisions: x.revisions,
+    };
+  });
 }

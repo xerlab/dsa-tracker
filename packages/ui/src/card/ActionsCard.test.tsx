@@ -31,7 +31,7 @@ function Harness({
   platform: FakePlatform;
   store: MemoryDomainStore;
 }) {
-  const { view, flash, handlers, judgeAccept } = useActionsCard({
+  const { view, flash, handlers, judgeAccept, revise } = useActionsCard({
     tracker,
     catalog,
     platform,
@@ -39,6 +39,7 @@ function Harness({
   });
   useEffect(() => {
     judgeRef.current = judgeAccept;
+    reviseRef.current = revise;
   });
   if (!view) return <p>No problems today</p>;
   return <ActionsCard view={view} flash={flash} handlers={handlers} theme="light" onToggleTheme={() => {}} />;
@@ -46,6 +47,8 @@ function Harness({
 
 /** The controller's Codeforces entry point (H-17), from the last render. */
 const judgeRef: { current: ((a: JudgeAccept) => Promise<void>) | null } = { current: null };
+/** The Revision tab's entry point (H-19). */
+const reviseRef: { current: ((problemId: string) => Promise<void>) | null } = { current: null };
 
 async function setup(prepare?: (s: MemoryDomainStore) => void) {
   const store = new MemoryDomainStore(new ManualClock('2026-12-07T19:00:00.000+02:00'));
@@ -181,6 +184,29 @@ describe('Actions Card', () => {
     expect(tracker.status.firstAccepted(ids[2]!)).toBe('2026-12-01');
     expect(status()).toBe('Solving'); // the card is untouched
     expect(screen.getAllByText(names[0]!).length).toBeGreaterThan(0);
+  });
+
+  it('H-19: revising a solved problem defers the running one and shows it in Ready; ▶ starts a revision', async () => {
+    const { store, tracker, ids, names } = await setup();
+    await click(btn(/^Start problem/));
+    await jump(store, 2 * MIN);
+    await click(btn('Mark accepted'));
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+    });
+    await click(btn(/^Start problem/)); // the second problem
+    await jump(store, MIN);
+    await act(async () => {
+      await reviseRef.current!(ids[0]!);
+    });
+    await flush();
+    expect(tracker.attemptOf(ids[1]!)!.state.phase).toBe('deferred');
+    expect(screen.getAllByText(names[0]!).length).toBeGreaterThan(0);
+    await click(btn(/^Start problem/));
+    const rev = tracker.attemptOf(ids[0]!)!;
+    expect(rev.state.revision).toBe(true);
+    expect(tracker.ledger.byProblem.get(ids[0]!)!.attempts).toHaveLength(2);
+    expect(tracker.status.firstAccepted(ids[0]!)).toBe(TODAY);
   });
 
   it('G-2: ✓ again on an accepted problem is the same undo', async () => {

@@ -15,7 +15,11 @@ export interface PlanItem {
   problemId: string;
   /** Global sheet order of the placement that put it in the plan. */
   globalSeq: number;
-  origin: 'sheet';
+  /**
+   * sheet: today's plan from the sheet. H-19, chosen in the Revision tab: revision (a solved problem,
+   * revised in a new attempt) or resume (an unfinished one, continued).
+   */
+  origin: 'sheet' | 'revision' | 'resume';
 }
 
 /**

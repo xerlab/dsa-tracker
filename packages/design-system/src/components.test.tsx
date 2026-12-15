@@ -34,7 +34,7 @@ import {
 
 describe('Icon', () => {
   it('has the 61 Fluent icons of the prototype registry, the v2 additions, and database (H-18)', () => {
-    expect(Object.keys(icons)).toHaveLength(62);
+    expect(Object.keys(icons)).toHaveLength(63);
     for (const name of ['byTopic', 'byLevel', 'practicing', 'bookBulb'] as const)
       expect(icons[name]).toMatch(/^data:image\/svg\+xml|\.svg$/);
   });

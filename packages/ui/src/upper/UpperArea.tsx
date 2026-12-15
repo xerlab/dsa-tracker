@@ -20,7 +20,13 @@ import { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore }
 import { HistoryPanel } from './HistoryPanel';
 import type { DayCounts, DaySource } from './historyData';
 import { ProblemsPanel, type ProblemsMode } from './ProblemsPanel';
-import { problemRows, type ChallengeScope, type ProblemRow } from './problemsData';
+import {
+  problemRows,
+  revisionRows,
+  type ChallengeScope,
+  type ProblemRow,
+  type RevisionRow,
+} from './problemsData';
 import u from './upper.module.css';
 
 export interface UpperAreaProps {
@@ -38,6 +44,9 @@ export interface UpperAreaProps {
   onLevelChange?: (l: LevelId) => void;
   onMetricChange?: (m: HistoryMetric) => void;
   onChallenge?: (scope: ChallengeScope) => void;
+  /** H-19 */
+  revision?: readonly RevisionRow[];
+  onRevise?: (problemId: string) => void;
 }
 
 export const UpperArea = memo(function UpperArea(p: UpperAreaProps) {
@@ -54,6 +63,8 @@ export const UpperArea = memo(function UpperArea(p: UpperAreaProps) {
         {...(p.onModeChange ? { onModeChange: p.onModeChange } : {})}
         {...(p.onLevelChange ? { onLevelChange: p.onLevelChange } : {})}
         {...(p.onChallenge ? { onChallenge: p.onChallenge } : {})}
+        {...(p.revision ? { revision: p.revision } : {})}
+        {...(p.onRevise ? { onRevise: p.onRevise } : {})}
       />
       <div className={u.divider} />
       <HistoryPanel
@@ -94,11 +105,12 @@ const MINUTE = 60_000;
  * Data for the upper area. Rebuilt when the tracker changes and once a minute (running time adds minutes),
  * not on every clock frame.
  */
-export function useUpperArea(opts: {
-  tracker: Tracker;
-  catalog: Catalog;
-  clock: { now(): Stamp };
-}): Pick<UpperAreaProps, 'rows' | 'topicLabel' | 'challenges' | 'today' | 'day'> {
+export function useUpperArea(opts: { tracker: Tracker; catalog: Catalog; clock: { now(): Stamp } }): Pick<
+  UpperAreaProps,
+  'rows' | 'topicLabel' | 'challenges' | 'today' | 'day'
+> & {
+  revision: readonly RevisionRow[];
+} {
   const { tracker, catalog, clock } = opts;
   const version = useSyncExternalStore(
     useCallback((fn: () => void) => tracker.subscribe(fn), [tracker]),
@@ -120,6 +132,7 @@ export function useUpperArea(opts: {
     const index = historyIndex(tracker.ledger, now);
     return {
       rows: problemRows(catalog, tracker.status, tracker.ledger, now),
+      revision: revisionRows(catalog, tracker.ledger, now),
       topicLabel,
       challenges: tracker.challenges.map((c: Challenge) => ({
         kind: c.kind,

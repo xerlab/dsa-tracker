@@ -11,6 +11,7 @@ export * from './domain/settings';
 export * from './domain/progress';
 export * from './domain/exportCsv';
 export * from './domain/codeforces';
+export * from './domain/revision';
 export * from './domain/plan';
 export * from './domain/session';
 export * from './domain/store';

@@ -76,3 +76,4 @@ Owner: product owner. When one is answered, record it in `decision-log.md` and u
 | OQ-36 | **Covered rule** for a subtopic: all problems solved (current), or a threshold such as 50%? | **Prototype does:** all solved. |
 | OQ-37 | **Level filter in Learning** (e.g. "subtopics up to C1")? | **Prototype does:** none — whole sheet. |
 | OQ-38 | **Clicking a subtopic** in the learning path: should it jump to Practicing filtered to that subtopic? | **Prototype does:** nothing (tooltip only). |
+| OQ-39 | **Revision tab details (H-19)**, implemented provisionally: (1) a problem leaves the list once a revision is accepted without help within 2× its target; (2) an unfinished (deferred) problem chosen there continues its own attempt and is not a revision; (3) the list is in sheet order with reason filters (All · Deferred · Solved with help · Solved slowly); (4) a chosen problem not in today's plan is added at its end. Change any of these? | **App does:** as listed. |

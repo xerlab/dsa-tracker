@@ -8,7 +8,7 @@
 import { catalogFile } from '@dsa/catalog';
 import { loadCatalog, type LevelId, type ProblemStatus } from '@dsa/core';
 import { Flyout } from '@dsa/design-system';
-import { UpperArea, type DayCounts, type ProblemRow } from '@dsa/ui';
+import { UpperArea, type DayCounts, type ProblemRow, type RevisionRow } from '@dsa/ui';
 import { createRoot } from 'react-dom/client';
 import { history, PLAN_CODES } from './fixtureHistory';
 import { sheetProblems } from '../../../prototype/src/data/problems';
@@ -55,8 +55,40 @@ function ourRows(): ProblemRow[] {
       subs: prob.subtopics,
       status: s?.o ?? 'todo',
       minutes: s?.m ?? 0,
+      via: null,
     };
   });
+}
+
+/* H-19: the Revision tab from the same sample (not in the reference screenshots): deferred and helped
+   rows, plus accepted ones that took over twice a 30 min target. */
+function ourRevision(rows: readonly ProblemRow[]): RevisionRow[] {
+  const seen = new Set<string>();
+  const out: RevisionRow[] = [];
+  for (const r of rows) {
+    if (seen.has(r.problemId)) continue;
+    seen.add(r.problemId);
+    const reason =
+      r.status === 'deferred'
+        ? 'deferred'
+        : r.status === 'helped'
+          ? 'helped'
+          : r.minutes > 60
+            ? 'slow'
+            : null;
+    if (!reason) continue;
+    out.push({
+      problemId: r.problemId,
+      name: r.name,
+      level: r.level,
+      topic: r.topic,
+      reason,
+      minutes: r.minutes,
+      targetMin: 30,
+      revisions: 0,
+    });
+  }
+  return out;
 }
 
 const byDay = new Map(history.map((d) => [d.d, d.i]));
@@ -74,9 +106,11 @@ const day = (key: string): DayCounts => {
 function Ours() {
   const catalog = loadCatalog(catalogFile);
   const labels = new Map(catalog.topics.map((t) => [t.id, t.label]));
+  const rows = ourRows();
   return (
     <UpperArea
-      rows={ourRows()}
+      rows={rows}
+      revision={ourRevision(rows)}
       topicLabel={(id) => labels.get(id) ?? id}
       currentProblemId={
         catalog.placements.find((p) => catalog.problem(p.problemId).code === CURRENT_CODE)!.problemId

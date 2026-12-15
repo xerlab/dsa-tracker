@@ -34,7 +34,7 @@ export function sessionAccepted(
   for (const e of events) {
     if (e.type !== 'accept' || e.sessionId !== sessionId) continue;
     const a = ledger.attempts.get(e.attemptId);
-    if (a && a.state.phase === 'accepted') ids.add(a.attempt.problemId);
+    if (a && a.state.phase === 'accepted' && !a.state.revision) ids.add(a.attempt.problemId);
   }
   return ids.size;
 }

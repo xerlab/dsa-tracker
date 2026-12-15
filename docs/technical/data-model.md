@@ -89,7 +89,7 @@ CREATE TABLE attempt_event (
   undoes_seq INTEGER                  -- compensating event for Undo
 );
 CREATE TABLE heartbeat (attempt_id TEXT PRIMARY KEY, at_wall TEXT, at_mono_ms INTEGER, boot_id TEXT); -- ≥1 Hz while running
-CREATE TABLE plan_item (date TEXT, seq INT, problem_id TEXT, origin TEXT, PRIMARY KEY(date, seq));    -- OQ-1
+CREATE TABLE plan_item (date TEXT, seq INT, problem_id TEXT, origin TEXT, PRIMARY KEY(date, seq));    -- OQ-1; origin: sheet | revision | resume (H-19)
 CREATE TABLE lesson_watched (video_id TEXT PRIMARY KEY, watched_at TEXT);
 CREATE TABLE challenge (
   id TEXT PRIMARY KEY, kind TEXT CHECK (kind IN ('level','topic','topicLevel')),
@@ -121,6 +121,7 @@ CREATE TABLE schema_migrations (version INT PRIMARY KEY, applied_at TEXT);
 | Subtopic progress (Learning) | Per (family, tag): n = problems with the tag, done = done problems; first = global sheet order of its first problem → level of first appearance; state per FR-69; main list per FR-69a. Must match `prototype/src/explore/Problems.tsx` `subtopicsOf()` / `splitSubs()`. |
 | Challenge | See BR-11…13 and `prototype/src/explore/Settings.tsx` `progressOf()`. |
 | Habit "kept" (removed from the UI) | Not needed. |
+| Revision (H-19) | A new attempt on a problem that is already done is a **revision**: its first event carries `{revision: true}`. Revision attempts are left out of the problem status, the first acceptance, the session's accepted count and the daily target; their running time still counts in History. The Revision list (`revisionList` in `packages/core/src/domain/revision.ts`) holds problems that are deferred, helped, or accepted after more than 2× the attempt's target; one leaves it when a revision is accepted without help within 2× its target (or, if unfinished, when it is accepted). |
 
 ## 5. Persistence requirements
 

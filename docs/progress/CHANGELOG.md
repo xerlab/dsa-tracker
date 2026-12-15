@@ -98,3 +98,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · P0/P10 · CI workflow: packages job (Linux deb/AppImage/rpm with content checks, Windows installer); Q-1 on hold, Q-2 via the Ubuntu runner · (this commit)
 2026-12-15 · Later · Backup (JSON of every table), restore (in-place confirm, database copied first) and CSV export in Settings → Your data (H-18); H-17 and H-19 recorded · (this commit)
 2026-12-15 · Later · Codeforces auto-sync (H-17): handle and switch in Settings, sync every 10 min and on show, accepts dated to the submission, auto-accept of the timed problem with Undo, "CF" mark in the Problems grid · (this commit)
+2026-12-15 · Later · Revision tab (H-19): deferred, helped and slow problems with reason filters; choosing one puts it on the card; revision attempts keep the status and first acceptance; OQ-39 lists the provisional details · (this commit)
