@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
+import { PROTOTYPE_PO_CHANGES } from './poChanges';
 
 const DIFF_DIR = join(import.meta.dirname, '../../test-results/visual/flyout-diffs');
 const EVIDENCE = process.env.DSA_EVIDENCE_DIR;
@@ -157,6 +158,7 @@ for (const theme of ['light', 'dark'] as const) {
       // H-3 (Q-6, 2026-12-15) removed the design's "Start the session timer by itself" row from the app,
       // so "Remind me" is the last row there (no divider): hide the row here and drop that divider too.
       const autoStart = 'button[aria-label="Start the session timer at the habit time"]';
+      await proto.addStyleTag({ content: PROTOTYPE_PO_CHANGES });
       await proto.addStyleTag({
         content: [
           `[class*="settingRow"]:has(${autoStart}) { display: none !important; }`,

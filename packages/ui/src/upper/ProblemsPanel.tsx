@@ -386,7 +386,7 @@ export function ProblemsPanel({
         )}
       </div>
 
-      <div className={u.below}>
+      <div className={`${u.below} ${u.belowFixed}`}>
         {focus && area === 'practice' ? (
           <div className={`${u.summary} ${u.hoverLine}`}>
             <span className={u.hoverName}>{focus.name}</span>

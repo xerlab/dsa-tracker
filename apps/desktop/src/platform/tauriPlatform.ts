@@ -21,7 +21,8 @@ export function createTauriPlatform(): PlatformServices {
       if (r.ok) return r.value;
       return { os: 'windows', trayClickSupported: true, windowPositioningSupported: true };
     },
-    openUrl: (url) => call('platform_open_url', { url }),
+    openUrl: (url, options) =>
+      call('platform_open_url', { url, returnToFlyout: options?.returnToFlyout ?? false }),
     // The WebView's async clipboard API: the click that asks for it is the required user gesture.
     async copyText(text) {
       try {

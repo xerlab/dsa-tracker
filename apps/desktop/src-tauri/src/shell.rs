@@ -45,6 +45,32 @@ pub struct ShellState {
     pub insets: Mutex<Option<([i32; 4], u64)>>,
     /// A show waiting for the page to apply insets `seq` (so the card never appears misplaced).
     pub show_pending: Mutex<Option<u64>>,
+    /// H-11: until then, losing focus (to the browser that is opening the problem) does not hide
+    /// the flyout; it takes the focus back so the running timer stays in view.
+    pub keep_until: Mutex<Option<Instant>>,
+}
+
+/// How long after opening a problem the flyout stays up through the browser taking focus.
+const KEEP_AFTER_OPEN: Duration = Duration::from_secs(4);
+/// The pause before taking the focus back, so the browser has finished activating.
+const REFOCUS_AFTER: Duration = Duration::from_millis(350);
+
+/// A problem is being opened in the browser (H-11): keep the flyout up, showing it if hidden, and
+/// take the focus back once the browser has come up. No hide and re-show, so nothing flashes.
+pub fn keep_open_after_link(app: &AppHandle) {
+    let Some(win) = flyout(app) else { return };
+    *app.state::<ShellState>().keep_until.lock().unwrap() = Some(Instant::now() + KEEP_AFTER_OPEN);
+    if !win.is_visible().unwrap_or(false) {
+        show_flyout(app, None);
+    }
+}
+
+fn keeping(app: &AppHandle) -> bool {
+    app.state::<ShellState>()
+        .keep_until
+        .lock()
+        .unwrap()
+        .is_some_and(|t| Instant::now() < t)
 }
 
 /// Where the card sits inside the transparent window, logical px. Sent to the page as
@@ -308,6 +334,7 @@ fn reveal(win: &WebviewWindow) {
 
 /// Hides the flyout (timers keep running, FR-35) and lets the WebView use less memory meanwhile.
 pub fn hide_flyout(app: &AppHandle) {
+    *app.state::<ShellState>().keep_until.lock().unwrap() = None;
     if let Some(win) = flyout(app) {
         let _ = win.hide();
         crate::platform::webview_memory_low(&win, true);
@@ -520,6 +547,18 @@ pub fn resize(app: &AppHandle, px: f64) -> tauri::Result<()> {
 }
 
 pub fn on_blur(app: &AppHandle) {
+    if keeping(app) {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(REFOCUS_AFTER);
+            if let Some(win) = flyout(&app) {
+                if win.is_visible().unwrap_or(false) {
+                    let _ = win.set_focus();
+                }
+            }
+        });
+        return;
+    }
     if let Some(win) = flyout(app) {
         *app.state::<ShellState>().hidden_on_blur.lock().unwrap() = Some(Instant::now());
         let _ = win.hide();

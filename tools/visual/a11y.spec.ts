@@ -134,7 +134,9 @@ test('keyboard only: every control is reachable with Tab and shows a focus ring'
         const cs = getComputedStyle(el);
         const ring =
           (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) ||
-          /0px 0px 0px [123]/.test(cs.boxShadow);
+          /0px 0px 0px [123]/.test(cs.boxShadow) ||
+          // H-9: a grid box shows focus by a tint over its colour instead of a ring.
+          (/_cell_/.test(el.className) && cs.backgroundImage.includes('gradient'));
         return {
           key: el.getAttribute('aria-label') ?? el.textContent?.trim().slice(0, 40) ?? el.tagName,
           ring,

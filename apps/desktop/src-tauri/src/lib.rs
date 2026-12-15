@@ -143,8 +143,17 @@ fn platform_info() -> platform::PlatformInfo {
 }
 
 #[tauri::command]
-fn platform_open_url(app: AppHandle, url: String) -> Result<(), String> {
-    open_url(&app, &url)
+fn platform_open_url(
+    app: AppHandle,
+    url: String,
+    return_to_flyout: Option<bool>,
+) -> Result<(), String> {
+    open_url(&app, &url)?;
+    // H-11: after opening a problem, the flyout comes back into view with its timer running.
+    if return_to_flyout == Some(true) {
+        shell::keep_open_after_link(&app);
+    }
+    Ok(())
 }
 
 /// Opens a web link in the default browser (FR-11, FR-18; never embeds the judge).

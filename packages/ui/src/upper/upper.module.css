@@ -127,20 +127,30 @@
   width: var(--c);
   height: var(--c);
 }
-button.cell:hover:not(:disabled) {
-  box-shadow:
-    0 0 0 1px var(--card),
-    0 0 0 2px var(--fg3);
+/* H-9: hover and keyboard focus tint the box instead of drawing a ring around it. The tint lies over
+   the box's own colour (background-image), so the today and selected rings stay as they are. */
+.panel button.cell:hover:not(:disabled) {
+  background-image: linear-gradient(var(--cell-tint), var(--cell-tint));
+}
+.panel button.cell:focus-visible {
+  background-image: linear-gradient(var(--cell-tint-focus), var(--cell-tint-focus));
+  box-shadow: none;
+}
+.panel {
+  --cell-tint: color-mix(in srgb, var(--fg1) 16%, transparent);
+  --cell-tint-focus: color-mix(in srgb, var(--fg1) 28%, transparent);
 }
 .cell[data-future='true'] {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--line2);
   cursor: default;
 }
-.cell[data-today='true'] {
+.cell[data-today='true'],
+.panel button.cell[data-today='true']:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--acc);
 }
-.cell[aria-pressed='true'] {
+.cell[aria-pressed='true'],
+.panel button.cell[aria-pressed='true']:focus-visible {
   box-shadow:
     0 0 0 1px var(--card),
     0 0 0 2.5px var(--fg1);
@@ -150,6 +160,11 @@ button.cell:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+/* H-10: the Problems block's bottom row keeps the challenge button's height (28 px) when the hover
+   line replaces the button, so the block (and the window) no longer changes height on hover. */
+.belowFixed {
+  height: 28px;
 }
 .legend {
   display: flex;

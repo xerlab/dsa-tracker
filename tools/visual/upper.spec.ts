@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
+import { PROTOTYPE_PO_CHANGES } from './poChanges';
 
 const DIFF_DIR = join(import.meta.dirname, '../../test-results/visual/upper-diffs');
 const EVIDENCE = process.env.DSA_EVIDENCE_DIR;
@@ -65,6 +66,7 @@ async function open(page: Page, theme: string, impl: 'ours' | 'proto') {
   await page.goto(`/upper.html?theme=${theme}&impl=${impl}`);
   await page.locator('[data-impl]').waitFor();
   await page.evaluate(() => document.fonts.ready);
+  if (impl === 'proto') await page.addStyleTag({ content: PROTOTYPE_PO_CHANGES });
 }
 
 for (const theme of ['light', 'dark'] as const) {

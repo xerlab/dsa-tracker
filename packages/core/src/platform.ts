@@ -43,6 +43,11 @@ export interface NotifyRequest {
 
 export type PowerEvent = 'suspend' | 'resume';
 
+export interface OpenUrlOptions {
+  /** H-11: keep the flyout in view (and focused again) once the browser has opened the link. */
+  returnToFlyout?: boolean;
+}
+
 /** The last time the database had to be recovered (NFR-10), shown in Settings (Q-9). */
 export interface RecoveryInfo {
   /** Local date of the recovery, "YYYY-MM-DD". */
@@ -68,7 +73,7 @@ export interface PlatformServices {
   info(): Promise<PlatformInfo>;
 
   /** Open a URL in the default browser (FR-11, FR-18). Never embeds the judge. */
-  openUrl(url: string): Promise<Result>;
+  openUrl(url: string, options?: OpenUrlOptions): Promise<Result>;
 
   /** Copy text to the clipboard ("Copy problem link", EC-1 "Copy link"). */
   copyText(text: string): Promise<Result>;

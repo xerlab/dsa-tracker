@@ -123,9 +123,10 @@ export function useActionsCard(opts: {
     const cur = () => buildCardView(tracker, catalog, clock.now(), index);
     const plan = () => tracker.plan(localDate(clock.now().wall));
 
-    const open = async (url: string | null, judge: string) => {
+    /** `problem`: the problem itself, after which the flyout comes back into view (H-11). */
+    const open = async (url: string | null, judge: string, problem = false) => {
       if (!url) return;
-      const r = await platform.openUrl(url);
+      const r = await platform.openUrl(url, problem ? { returnToFlyout: true } : undefined);
       if (!r.ok) {
         // EC-1: tracking stays started; a quiet error with "Copy link", no retry loop.
         // OPEN: EC-1 wording is [RECOMMENDED]; this copy is a neutral placeholder.
@@ -209,7 +210,7 @@ export function useActionsCard(opts: {
           clearFlash();
           const opening = v.phase === 'untouched' || v.phase === 'deferred';
           await tracker.toggle(v.problem.problemId);
-          if (opening) await open(v.problem.url, v.problem.judge);
+          if (opening) await open(v.problem.url, v.problem.judge, true);
         })();
       },
       onAccept: () => {
@@ -274,7 +275,7 @@ export function useActionsCard(opts: {
       },
       onOpenTitle: () => {
         const v = cur();
-        if (v) void open(v.problem.url, v.problem.judge); // never changes timing (FR-18)
+        if (v) void open(v.problem.url, v.problem.judge, true); // never changes timing (FR-18)
       },
       onPrev: () => void move((cur()?.index ?? 0) - 1),
       onNext: () => void move((cur()?.index ?? 0) + 1),
