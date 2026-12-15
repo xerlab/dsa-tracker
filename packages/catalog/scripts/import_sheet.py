@@ -33,9 +33,9 @@ CATALOG_VERSION = "jts-7.0"
 LEVELS = ["A", "B", "C1", "C2", "D1", "D2", "D3"]
 HYPERLINK = re.compile(r'HYPERLINK\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)', re.I)
 
-# Row colour -> kind (FR-3). The mapping documented in data-model.md §1.1.
-# OPEN: Q-3 — the sheet's own Info legend (rows 59–62) shows FF00FF00 as "easier"; see QUESTIONS.md.
-KIND_BY_FILL = {"FFEAD1DC": "knowledge", "FFD5A6BD": "knowledge_hard", "FFD9EAD3": "easier"}
+# Row colour -> kind (FR-3), as the sheet's own Info legend (rows 59–62) defines it (Q-3 → H-7):
+# bright green FF00FF00 = "easier level than the current sheet page". FFD9EAD3 has no meaning.
+KIND_BY_FILL = {"FFEAD1DC": "knowledge", "FFD5A6BD": "knowledge_hard", "FF00FF00": "easier"}
 
 # Topic family aliases (ROADMAP P1.1; prototype gen_problems.py).
 FAMILY_ALIAS = {"impl": "implementation", "bf": "brute force", "datastructures": "data structures", "adhock": "adhoc"}

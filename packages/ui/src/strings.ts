@@ -128,14 +128,12 @@ export const S = {
   startAt: 'Start at',
   startChallenge: 'Start challenge',
   startChallenge2: 'Start challenge ·',
-  startTheSessionTimerAt: 'Start the session timer at the habit time',
   // Q-5: launch at sign-in (G-6, off by default)
   openWhenISignIn: 'Open DSA Tracker when I sign in',
   itWaitsInTheTray: 'It waits in the tray, so the habit time and reminder can reach you',
   // Q-9: the last database recovery
   yourData: 'Your data',
   restoredFromABackup: 'Restored from a backup',
-  startTheSessionTimerBy: 'Start the session timer by itself',
   startTime: 'Start time',
   staysInTheSheet: 'Stays in the sheet',
   stopwatchSwitchToCountdown: 'Stopwatch — switch to countdown',
@@ -172,7 +170,6 @@ export const S = {
   theTrayOpensAndThe: 'The tray opens and the session is ready at this time',
   howLongTheHabitSession: 'How long the habit session lasts',
   aQuietNotificationNeverA: 'A quiet notification, never a sound',
-  otherwiseItWaitsForYou: 'Otherwise it waits for you to press ▶',
   theCountdownStartsFromThis: 'The countdown starts from this for every problem',
   youCanStillSwitchPer: 'You can still switch per problem from the top row',
   historyAlwaysStaysSkySo: 'History always stays Sky, so the two blocks look different',

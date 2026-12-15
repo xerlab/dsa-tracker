@@ -26,7 +26,15 @@ function bucketRows(key: (p: RawPlacement) => string): Map<string, string[]> {
   return out;
 }
 
-const pending = new Map(facts.pendingDeltas.map((d) => [d.fact, d]));
+/** A fact the sheet does not reproduce yet, with the escalation that owns it (none open since H-7). */
+interface PendingDelta {
+  fact: string;
+  question: string;
+  documented: number;
+  observed: number;
+  rows: string[];
+}
+const pending = new Map((facts.pendingDeltas as PendingDelta[]).map((d) => [d.fact, d]));
 
 /** Expected value for a fact, honouring a pending escalation that documents the observed delta. */
 function expectedOf(fact: string, documented: number): number {
@@ -96,12 +104,11 @@ describe('jts-7.0 matches the documented facts', () => {
     expect(c.placements.find((p) => p.code === 'SRM149-D1-500')?.name).toBe('MessageMess');
   });
 
-  it('has 213 formula videos; extra plain-hyperlink videos are exactly the Q-3 rows', () => {
+  it('has 249 videos: 213 HYPERLINK formulas and 36 plain cell hyperlinks (H-7)', () => {
     const formula = c.placements.filter((p) => p.videoSource === 'formula').map(ref);
     const hyperlink = c.placements.filter((p) => p.videoSource === 'hyperlink').map(ref);
-    expect(formula.length).toBe(facts.videoRows);
-    const delta = pending.get('videoRows');
-    expect(hyperlink, 'videos from plain cell hyperlinks (pending Q-3)').toEqual(delta?.rows ?? []);
+    expect(formula.length).toBe(facts.videoRowsBySource.formula);
+    expect(hyperlink, 'videos from plain cell hyperlinks').toEqual(facts.hyperlinkVideoRows);
     expect(formula.length + hyperlink.length).toBe(expectedOf('videoRows', facts.videoRows));
   });
 
@@ -129,6 +136,10 @@ describe('jts-7.0 matches the documented facts', () => {
       bucketRows((p) => prob(p).family),
     );
     expect(c.topics.map((t) => t.id).sort()).toEqual(Object.keys(facts.families).sort());
+  });
+
+  it('marks the 67 bright-green rows as easier, as the sheet legend says (H-7)', () => {
+    expect(c.placements.filter((p) => p.kind === 'easier').length).toBe(facts.easierRows);
   });
 
   it('maps the three documented fills and nothing else', () => {

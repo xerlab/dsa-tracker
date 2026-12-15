@@ -174,8 +174,8 @@ function HabitTab({
         }
       >
         <div className={s.dim} data-off={!h.on ? 'true' : undefined}>
-          {/* Q-6: at the start time the flyout opens (scheduler.rs). OPEN: what "Start the session
-              timer by itself" does at that time; it is stored only. */}
+          {/* H-3: at the start time the flyout opens (scheduler.rs) and nothing starts by itself, so
+              the design's "Start the session timer by itself" row is removed. */}
           <SettingRow label={S.startAt} hint={S.theTrayOpensAndThe}>
             <TimeSelect label={S.startTime} value={h.time} onChange={(time) => onChange({ ...h, time })} />
           </SettingRow>
@@ -215,13 +215,6 @@ function HabitTab({
               value={h.remind}
               onChange={(remind) => onChange({ ...h, remind })}
               options={REMIND}
-            />
-          </SettingRow>
-          <SettingRow label={S.startTheSessionTimerBy} hint={S.otherwiseItWaitsForYou}>
-            <Switch
-              checked={h.autoStart}
-              onChange={(autoStart) => onChange({ ...h, autoStart })}
-              label={S.startTheSessionTimerAt}
             />
           </SettingRow>
         </div>

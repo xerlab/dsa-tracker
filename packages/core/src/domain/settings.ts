@@ -11,6 +11,7 @@ export interface HabitSettings {
   /** Saturday first (BR-14): Sa Su Mo Tu We Th Fr. */
   days: [boolean, boolean, boolean, boolean, boolean, boolean, boolean];
   remind: string;
+  /** Kept for stored settings only: H-3 removed "Start the session timer by itself"; nothing reads it. */
   autoStart: boolean;
 }
 
