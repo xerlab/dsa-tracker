@@ -57,6 +57,13 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - name: Visual parity with the prototype and reduced motion
         run: npm run test:visual
+      - name: Keep the visual and a11y results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: test-results/
+          retention-days: 7
       - run: npm run lint:rust
       - run: npm run test:rust
       - name: Tauri build (debug, no bundle)
