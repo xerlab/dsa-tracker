@@ -18,6 +18,10 @@ extern "system" {
 pub struct WindowsPlatform;
 
 impl PlatformServices for WindowsPlatform {
+    fn taskbar_light(&self) -> Option<bool> {
+        system_uses_light_theme()
+    }
+
     fn info(&self) -> PlatformInfo {
         PlatformInfo {
             os: "windows",
@@ -235,6 +239,27 @@ mod run_key {
         }
     }
 
+    /// A DWORD value under HKCU, or `None` if it is absent or not a DWORD.
+    pub fn get_dword(key: &str, name: &str) -> Option<u32> {
+        const RRF_RT_REG_DWORD: u32 = 0x10;
+        let (k, n) = (wide(key), wide(name));
+        let mut value: u32 = 0;
+        let mut len = std::mem::size_of::<u32>() as u32;
+        // SAFETY: valid NUL-terminated strings; a DWORD buffer whose size in bytes is `len`.
+        let rc = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                k.as_ptr(),
+                n.as_ptr(),
+                RRF_RT_REG_DWORD,
+                std::ptr::null_mut(),
+                (&mut value as *mut u32).cast(),
+                &mut len,
+            )
+        };
+        (rc == 0).then_some(value)
+    }
+
     pub fn get(key: &str, name: &str) -> Result<Option<String>, String> {
         let (k, n) = (wide(key), wide(name));
         let mut buf = vec![0u16; 512];
@@ -321,6 +346,17 @@ mod run_key {
             }
         }
     }
+}
+
+/// The taskbar's theme, which Windows' own tray icons follow (separate from the apps' theme):
+/// `SystemUsesLightTheme` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`.
+/// `None` if the value is absent (older builds, whose taskbar is dark).
+fn system_uses_light_theme() -> Option<bool> {
+    run_key::get_dword(
+        r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+        "SystemUsesLightTheme",
+    )
+    .map(|v| v != 0)
 }
 
 /// Moves and resizes the window in one call (no activation, z-order kept). False if it failed.

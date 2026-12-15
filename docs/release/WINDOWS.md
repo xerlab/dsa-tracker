@@ -56,6 +56,6 @@ The package must use exactly these values: the Store rejects an upload whose ide
 
 ### Before submitting: still open (Q-10)
 
-- **Icons.** The app icon is decided (H-15) and used for the tray, the Start menu and the Store tiles. A wide 310×150 tile and per-state tray icons are not made; the Store listing also needs screenshots of your own.
+- **Icons.** The app icon is decided (H-15) and used for the Start menu and the Store tiles; the tray has a white or black version that follows the taskbar theme. A wide 310×150 tile and per-state tray icons are not made; the Store listing also needs screenshots of your own.
 - **Install test.** The package hasn't been installed, updated or uninstalled on a test machine, and the Windows App Certification Kit (WACK) hasn't run. Both need admin rights or Developer Mode. The Store runs its own certification after upload.
 - **Arm64.** Only x64 is built. An Arm64 build needs the Arm64 MSVC tools.

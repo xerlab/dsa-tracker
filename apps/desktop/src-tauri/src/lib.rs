@@ -371,6 +371,7 @@ pub fn run() {
                     rust_paused(&handle);
                 }
                 shell::refresh_tooltip(&handle, tick.now.mono_ms);
+                shell::refresh_tray_icon(&handle);
                 check_reminder(&handle);
             });
 

@@ -58,6 +58,8 @@ pub struct ShellState {
     pub keep_until: Mutex<Option<Instant>>,
     /// Counts hides and shows; a pending sleep of the hidden WebView runs only if it is unchanged.
     pub visibility_gen: std::sync::atomic::AtomicU64,
+    /// The tray icon shown: (taskbar light, size in px).
+    pub tray_icon: Mutex<Option<(bool, u32)>>,
 }
 
 /// How long after opening a problem the flyout stays up through the browser taking focus.
@@ -202,11 +204,9 @@ pub fn build_tray(
     let sep = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &toggle, &settings, &sep, &quit])?;
 
-    // OPEN: icons — placeholder until the tray icon set is designed (icons-fonts-assets.md).
-    let icon = app
-        .default_window_icon()
-        .cloned()
-        .expect("bundle icon is configured");
+    // H-15: the tree glyph, white or black to suit the taskbar; per-state icons stay OPEN.
+    let (key, icon) = tray_icon_now(app);
+    *app.state::<ShellState>().tray_icon.lock().unwrap() = Some(key);
 
     TrayIconBuilder::with_id(TRAY)
         .icon(icon)
@@ -232,6 +232,84 @@ pub fn build_tray(
             }
         })
         .build(app)
+}
+
+/// Tray icon PNGs by pixel size: (size, for a dark taskbar (white), for a light one (black)).
+/// Generated from icons/tray/*.svg.
+const TRAY_ICONS: [(u32, &[u8], &[u8]); 6] = [
+    (
+        16,
+        include_bytes!("../icons/tray/dark/16x16.png"),
+        include_bytes!("../icons/tray/light/16x16.png"),
+    ),
+    (
+        20,
+        include_bytes!("../icons/tray/dark/20x20.png"),
+        include_bytes!("../icons/tray/light/20x20.png"),
+    ),
+    (
+        24,
+        include_bytes!("../icons/tray/dark/24x24.png"),
+        include_bytes!("../icons/tray/light/24x24.png"),
+    ),
+    (
+        32,
+        include_bytes!("../icons/tray/dark/32x32.png"),
+        include_bytes!("../icons/tray/light/32x32.png"),
+    ),
+    (
+        40,
+        include_bytes!("../icons/tray/dark/40x40.png"),
+        include_bytes!("../icons/tray/light/40x40.png"),
+    ),
+    (
+        48,
+        include_bytes!("../icons/tray/dark/48x48.png"),
+        include_bytes!("../icons/tray/light/48x48.png"),
+    ),
+];
+
+/// The tray icon size for a display scale: 16 px at 100 %, the smallest drawn size that is not
+/// smaller than that (so the system only ever scales down). Pure, tested.
+pub fn tray_icon_size(scale: f64) -> u32 {
+    let want = (16.0 * scale).round() as u32;
+    TRAY_ICONS
+        .iter()
+        .map(|(n, _, _)| *n)
+        .find(|n| *n >= want)
+        .unwrap_or(48)
+}
+
+/// The tray icon to show now: (taskbar light, size) and the image.
+fn tray_icon_now(app: &AppHandle) -> ((bool, u32), tauri::image::Image<'static>) {
+    let light = crate::platform::current().taskbar_light().unwrap_or(false);
+    let scale = flyout(app)
+        .and_then(|w| w.scale_factor().ok())
+        .unwrap_or(1.0);
+    let size = tray_icon_size(scale);
+    let (_, dark_png, light_png) = TRAY_ICONS
+        .iter()
+        .find(|(n, _, _)| *n == size)
+        .expect("size from TRAY_ICONS");
+    let png = if light { light_png } else { dark_png };
+    let image = tauri::image::Image::from_bytes(png).expect("bundled tray icon is a valid PNG");
+    ((light, size), image)
+}
+
+/// Called by the heartbeat: follows the taskbar's light/dark setting and the display scale, as
+/// Windows' own tray icons do (H-15). Changes the icon only when one of them changed.
+pub fn refresh_tray_icon(app: &AppHandle) {
+    let (key, image) = tray_icon_now(app);
+    let shell = app.state::<ShellState>();
+    let mut last = shell.tray_icon.lock().unwrap();
+    if *last == Some(key) {
+        return;
+    }
+    if let Some(tray) = app.tray_by_id(TRAY) {
+        if tray.set_icon(Some(image)).is_ok() {
+            *last = Some(key);
+        }
+    }
 }
 
 pub fn flyout(app: &AppHandle) -> Option<WebviewWindow> {
@@ -619,6 +697,16 @@ mod tests {
     // 1920x1080 screen; a 40 px taskbar on one edge.
     const W: i32 = 640;
     const H: i32 = 300;
+
+    #[test]
+    fn tray_icon_size_follows_the_scale_and_only_scales_down() {
+        assert_eq!(tray_icon_size(1.0), 16);
+        assert_eq!(tray_icon_size(1.25), 20);
+        assert_eq!(tray_icon_size(1.5), 24);
+        assert_eq!(tray_icon_size(1.75), 32);
+        assert_eq!(tray_icon_size(2.0), 32);
+        assert_eq!(tray_icon_size(3.5), 48);
+    }
 
     #[test]
     fn bottom_taskbar_sits_above_the_tray_and_clamps_right() {

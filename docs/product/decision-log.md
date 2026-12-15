@@ -162,5 +162,5 @@ Answers to the implementation questions in `docs/progress/QUESTIONS.md`. They ch
 | H-12 | The flyout **opens where it last was**, its edge against the taskbar, also after starting a problem or switching away and back. The hidden view keeps rendering for 8 s after a hide (then sleeps to save memory), so a height change still in progress is applied to the hidden window before the next show; the window moves and resizes in one step. | PO request 2026-12-15 |
 | H-13 | The **selected** grid box is shown by a stronger tint (40 %) instead of a ring; hover 16 %, keyboard focus 28 %. Today's ring stays. | PO request 2026-12-15 |
 | H-14 | The upper area (Problems, History) has **12 px** above it inside the card (6 px in the prototype). | PO request 2026-12-15 |
-| H-15 | **App icon:** Fluent "organization" (filled), a tree of three connected nodes, white on a Sky rounded tile; also the tray icon. Per-state tray icons stay open. | PO choice 2026-12-15 |
+| H-15 | **App icon:** Fluent "organization" (filled), a tree of three connected nodes, in the Sky accent with **no background tile**. **Tray icon:** the same glyph in one colour, **white on a dark taskbar and black on a light one**, following the Windows taskbar setting live like the system tray icons. Per-state tray icons stay open. | PO choice 2026-12-15 |
 

@@ -56,6 +56,11 @@ pub trait PlatformServices: Send + Sync {
         body: &str,
         on_click: OnClick,
     ) -> Result<(), String>;
+    /// Whether the taskbar (notification area) uses the light theme, so the tray icon can be black
+    /// on it and white on a dark one (H-15). `None` where the platform does not say.
+    fn taskbar_light(&self) -> Option<bool> {
+        None
+    }
 }
 
 /// Hint the WebView to keep its memory low while the flyout is hidden (NFR-4).
