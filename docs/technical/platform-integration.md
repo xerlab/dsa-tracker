@@ -16,8 +16,8 @@ Product intent is tagged [CONCEPT], [APPROVED] or [OPEN]. Implementation guidanc
 - 640 px wide, height fits the content, no decorations, transparent outside the rounded card (12 px radius and shadow), always on top while visible. [M]/[RECOMMENDED]
 - **Placement:** anchored to the tray. It grows **upward** from a bottom anchor when the taskbar is at the bottom, and flips downward when the taskbar is at the top. When the content height changes (expanding the upper area, switching tabs), the window must resize **keeping the tray-side edge fixed**. [APPROVED intent]
   - Windows: use the tray icon rect from the click event plus the taskbar edge (`SHAppBarMessage`). Handle multiple monitors and DPI scaling.
-  - Linux X11: no tray rect, so place near the cursor, clamped to the monitor's work area.
-  - **Linux Wayland: apps can't set window positions**, so accept the compositor's placement (risk R3).
+  - Linux: AppIndicator gives no tray rect. **[DECIDED H-23]** The flyout opens at the right end of the panel on the monitor under the cursor: under GNOME's top bar (top-right, like Quick Settings), or above a bottom-only panel (KDE's default), from the monitor's work area (`shell::panel_corner`).
+  - **Linux Wayland: apps can't set window positions** (risk R3). **[DECIDED H-23]** When XWayland is running (`DISPLAY` set) and the user hasn't set `GDK_BACKEND`, the app starts GTK with `GDK_BACKEND=x11`, so it can be placed as above. Without XWayland it falls back to the compositor's placement.
 - **Hide on blur** (click outside) and on Esc; **timers keep running** (FR-35). Pressing the tray icon again toggles it. [RECOMMENDED]
 - The window is created at startup and reused (hide or show), so React state survives.
 - Respect the OS **reduced motion** and **high-contrast** settings (the token fallback can follow later).

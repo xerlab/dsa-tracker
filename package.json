@@ -1,7 +1,7 @@
 {
   "name": "dsa-tracker",
   "private": true,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "description": "DSA Tracker: a calm, local-first tray companion for the Junior Training Sheet V7.0",
   "engines": {

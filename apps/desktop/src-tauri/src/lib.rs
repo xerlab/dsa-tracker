@@ -417,6 +417,7 @@ pub(crate) fn quit(app: &AppHandle) {
 }
 
 pub fn run() {
+    platform::before_gui();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // EC-19: a second launch focuses the existing flyout.

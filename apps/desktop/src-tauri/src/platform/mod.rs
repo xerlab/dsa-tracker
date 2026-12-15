@@ -94,6 +94,12 @@ pub fn set_window_bounds(
     }
 }
 
+/// Process setup that must happen before the GUI toolkit starts (H-23: XWayland on Linux).
+pub fn before_gui() {
+    #[cfg(target_os = "linux")]
+    linux::prefer_xwayland();
+}
+
 /// The platform this binary was built for.
 pub fn current() -> &'static dyn PlatformServices {
     #[cfg(windows)]

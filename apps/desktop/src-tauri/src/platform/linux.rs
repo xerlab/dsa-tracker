@@ -31,9 +31,26 @@ fn clock_ms(id: libc::clockid_t) -> i64 {
     ts.tv_sec as i64 * 1000 + ts.tv_nsec as i64 / 1_000_000
 }
 
+fn env(key: &str) -> Option<std::ffi::OsString> {
+    std::env::var_os(key).filter(|v| !v.is_empty())
+}
+
+/// H-23: Wayland lets no app place its own window, so the flyout would open wherever the compositor
+/// puts it (mid-screen on GNOME). Where XWayland is running (`DISPLAY` is set), GTK is asked to use
+/// it, so the flyout can open in the panel corner. A `GDK_BACKEND` the user set is kept. Called
+/// first thing in `run`, before GTK starts and while the process has one thread.
+pub fn prefer_xwayland() {
+    if env("WAYLAND_DISPLAY").is_some() && env("DISPLAY").is_some() && env("GDK_BACKEND").is_none()
+    {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+}
+
 impl PlatformServices for LinuxPlatform {
     fn info(&self) -> PlatformInfo {
-        let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some();
+        // Native Wayland only when GTK is not on XWayland (see `prefer_xwayland`).
+        let wayland = env("WAYLAND_DISPLAY").is_some()
+            && env("GDK_BACKEND").is_none_or(|b| !b.to_string_lossy().starts_with("x11"));
         PlatformInfo {
             os: "linux",
             // AppIndicator/StatusNotifierItem delivers no click events (risk R1). G-4 asks to try

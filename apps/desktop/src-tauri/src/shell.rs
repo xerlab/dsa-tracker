@@ -345,13 +345,12 @@ pub fn show_flyout(app: &AppHandle, rect: Option<Rect>) {
     }
     let info = crate::platform::current().info();
     let mut anchor = *shell.anchor.lock().unwrap();
-    if anchor.is_none() && !info.tray_click_supported {
-        // No tray rect (Linux AppIndicator): place near the cursor, which just used the tray menu.
-        if let Ok(c) = app.cursor_position() {
-            anchor = Some((
-                PhysicalPosition::new(c.x as i32, c.y as i32),
-                tauri::PhysicalSize::new(1, 1),
-            ));
+    if rect.is_none() && !info.tray_click_supported {
+        // H-23: no tray rect (Linux AppIndicator): open at the right end of the panel, where the
+        // tray and the system menus are, on the monitor holding the cursor. Kept for resizes.
+        if let Some(a) = panel_anchor(app, &win) {
+            anchor = Some(a);
+            *shell.anchor.lock().unwrap() = Some(a);
         }
     }
     let card_h = *shell.card_h.lock().unwrap();
@@ -602,6 +601,60 @@ pub fn with_shadow(card: Area, work: Area, room: [i32; 4]) -> (Area, [i32; 4]) {
     (win, insets)
 }
 
+/// The panel corner of the monitor under the cursor (or the primary one), as a tray-icon anchor.
+fn panel_anchor(
+    app: &AppHandle,
+    win: &WebviewWindow,
+) -> Option<(PhysicalPosition<i32>, tauri::PhysicalSize<u32>)> {
+    let monitor = app
+        .cursor_position()
+        .ok()
+        .and_then(|c| win.monitor_from_point(c.x, c.y).ok().flatten())
+        .or_else(|| win.primary_monitor().ok().flatten())?;
+    let (p, s, wa) = (monitor.position(), monitor.size(), monitor.work_area());
+    let screen = Area {
+        left: p.x,
+        top: p.y,
+        right: p.x + s.width as i32,
+        bottom: p.y + s.height as i32,
+    };
+    let work = Area {
+        left: wa.position.x,
+        top: wa.position.y,
+        right: wa.position.x + wa.size.width as i32,
+        bottom: wa.position.y + wa.size.height as i32,
+    };
+    let a = panel_corner(screen, work);
+    Some((
+        PhysicalPosition::new(a.left, a.top),
+        tauri::PhysicalSize::new((a.right - a.left) as u32, (a.bottom - a.top) as u32),
+    ))
+}
+
+/// H-23: where a tray icon without a known rect is taken to be: at the right end of the panel the
+/// work area leaves out, at the bottom when only the bottom is reserved (KDE's default), otherwise
+/// at the top (GNOME's top bar, also when no panel is reserved). `flyout_position` then opens the
+/// flyout in that corner, growing away from the panel. Pure, tested.
+pub fn panel_corner(screen: Area, work: Area) -> Area {
+    let x = work.right - 1;
+    if work.bottom < screen.bottom && work.top <= screen.top {
+        Area {
+            left: x,
+            top: work.bottom,
+            right: x + 1,
+            bottom: screen.bottom,
+        }
+    } else {
+        // Its middle is above the work area even with no panel reserved.
+        Area {
+            left: x,
+            top: screen.top.min(work.top - 2),
+            right: x + 1,
+            bottom: work.top,
+        }
+    }
+}
+
 /// A rectangle in physical pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Area {
@@ -792,6 +845,38 @@ mod tests {
             flyout_position(left, Some(icon), (W, H)),
             (60 + MARGIN, 512 - H / 2)
         );
+    }
+
+    #[test]
+    fn without_a_tray_rect_the_flyout_opens_in_the_panel_corner() {
+        let screen = Area {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        // GNOME: a 32 px top bar → top-right, under the bar.
+        let gnome = Area { top: 32, ..screen };
+        let at = flyout_position(gnome, Some(panel_corner(screen, gnome)), (W, H));
+        assert_eq!(at, (1920 - W - MARGIN, 32 + MARGIN));
+        // KDE: a 44 px bottom panel → bottom-right, above it.
+        let kde = Area {
+            bottom: 1036,
+            ..screen
+        };
+        let at = flyout_position(kde, Some(panel_corner(screen, kde)), (W, H));
+        assert_eq!(at, (1920 - W - MARGIN, 1036 - H - MARGIN));
+        // No panel reserved → top-right; also on a second monitor to the right.
+        let at = flyout_position(screen, Some(panel_corner(screen, screen)), (W, H));
+        assert_eq!(at, (1920 - W - MARGIN, MARGIN));
+        let right = Area {
+            left: 1920,
+            right: 3840,
+            ..screen
+        };
+        let work = Area { top: 32, ..right };
+        let at = flyout_position(work, Some(panel_corner(right, work)), (W, H));
+        assert_eq!(at, (3840 - W - MARGIN, 32 + MARGIN));
     }
 
     #[test]
