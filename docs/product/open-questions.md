@@ -50,7 +50,7 @@ Owner: product owner. When one is answered, record it in `decision-log.md` and u
 
 | ID | Question | Context |
 |---|---|---|
-| OQ-23 | **How is challenge pace calculated?** It could be linear from the start date (prototype), based on practice days, or something else. What happens at or after the deadline? | **Prototype does:** expected = done at start + remaining × elapsed / total days. "Behind by N" is the difference. |
+| OQ-23 | **How is challenge pace calculated?** It could be linear from the start date (prototype), based on practice days, or something else. What happens at or after the deadline? **→ After the deadline: answered by H-16 (EC-15).** | **Prototype does:** expected = done at start + remaining × elapsed / total days. "Behind by N" is the difference. |
 | OQ-24 | **→ Provisionally answered: G-16 (decision-log §G).** **Several active challenges**: which one drives today's problems, if any? Should the active challenge appear in the tray's normal view? | Suggested in review and not decided. |
 | OQ-25 | **What does the habit actually do at start time?** Open the tray, show a notification, start the session timer (setting exists)? What happens on a missed day? | Settings exist; there's no behaviour yet. |
 | OQ-26 | **Which notifications are in the MVP?** Countdown reached, AC detected, daily target met, habit reminder. | Concept §24: optional and restrained. |

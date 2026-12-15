@@ -143,6 +143,8 @@ export interface ChallengeView {
   pace: { text: string; tone: PaceTone };
   due: string;
   daysLeft: number;
+  /** EC-15: days past the due date with problems left; 0 otherwise. */
+  overdue: number;
   todayText: string;
   targetText: string;
   sessions: number;
@@ -159,9 +161,11 @@ export function challengeView(c: Challenge, data: ChallengeData): ChallengeView 
   const pace =
     pr.left === 0
       ? { text: 'Done', tone: 'ok' as const }
-      : pr.delta >= 0
-        ? { text: pr.delta > 0 ? M.aheadBy(pr.delta) : S.onTrack, tone: 'ok' as const }
-        : { text: M.behindBy(-pr.delta), tone: 'rose' as const };
+      : pr.overdue > 0
+        ? { text: M.overdueBy(pr.overdue), tone: 'rose' as const }
+        : pr.delta >= 0
+          ? { text: pr.delta > 0 ? M.aheadBy(pr.delta) : S.onTrack, tone: 'ok' as const }
+          : { text: M.behindBy(-pr.delta), tone: 'rose' as const };
   return {
     id: c.id,
     title: challengeTitle(c, data.topicLabel),
@@ -170,12 +174,15 @@ export function challengeView(c: Challenge, data: ChallengeData): ChallengeView 
     done: pr.done,
     n: pr.n,
     left: pr.left,
-    behind: pr.left > 0 && pr.delta < 0,
+    behind: pr.left > 0 && (pr.delta < 0 || pr.overdue > 0),
     pace,
     due: shortDate(c.due),
     daysLeft: pr.daysLeft,
-    todayText: pr.perDay < 1 ? M.solvedN(todayCell.solved) : M.nOfM(todayCell.solved, dailyTarget),
-    targetText: dailyTargetLabel(pr.perDay),
+    overdue: pr.overdue,
+    todayText:
+      pr.perDay < 1 || pr.overdue > 0 ? M.solvedN(todayCell.solved) : M.nOfM(todayCell.solved, dailyTarget),
+    // EC-15: past the due date there is no pace to keep until the challenge is extended.
+    targetText: pr.overdue > 0 ? '—' : dailyTargetLabel(pr.perDay),
     sessions: pr.sessions,
     time: hm(pr.minutes),
     cells: pr.last14.map((d) => ({
@@ -245,6 +252,11 @@ export function newChallengePreview(
 
 export function dueDate(today: string, weeks: FinishWithin): string {
   return addDays(today, Number(weeks) * 7);
+}
+
+/** EC-15: the challenge with a new due date `weeks` from today; start and scope are kept. */
+export function extendChallenge(c: Challenge, today: string, weeks: FinishWithin): Challenge {
+  return { ...c, due: dueDate(today, weeks) };
 }
 
 /** The challenge the form creates: starts today, scope fields cleared where the goal does not use them. */

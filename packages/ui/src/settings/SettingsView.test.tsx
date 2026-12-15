@@ -237,6 +237,38 @@ describe('Challenges (FR-74, AC-53)', () => {
     expect(screen.getByRole('article', { name: 'DP in C1' })).toBeTruthy();
   });
 
+  it('an overdue challenge says so, has no daily target, and extends from today (EC-15)', async () => {
+    const late: Challenge = { ...levelA, start: addDays(TODAY, -40), due: addDays(TODAY, -3) };
+    const { store } = await setup(async (t) => {
+      await t.saveChallenge(late);
+    });
+    await tab('Challenges');
+    const list = within(screen.getByRole('navigation', { name: 'Challenges' }));
+    expect(
+      list.getByRole('button', { name: /Finish level A/ }).querySelector('[title="Overdue by 3 days"]'),
+    ).not.toBeNull();
+    const detail = within(screen.getByRole('article', { name: 'Finish level A' }));
+    expect(detail.getByText('Overdue by 3 days')).toBeTruthy();
+    expect(detail.getByText('Was due Fri 4 Dec')).toBeTruthy();
+    expect(detail.getByText('Daily target').nextElementSibling?.textContent).toBe('—');
+    await click(detail.getByRole('button', { name: 'Extend Finish level A by 2 weeks' }));
+    expect(store.challenges).toEqual([{ ...late, due: addDays(TODAY, 14) }]);
+    const after = within(screen.getByRole('article', { name: 'Finish level A' }));
+    expect(after.getByText('Due Mon 21 Dec · 14 days left')).toBeTruthy();
+    expect(after.queryByRole('group', { name: 'Extend by' })).toBeNull();
+    expect(after.queryByText(/^Overdue/)).toBeNull();
+  });
+
+  it('a challenge due today is not overdue and cannot be extended yet (EC-15)', async () => {
+    await setup(async (t) => {
+      await t.saveChallenge({ ...levelA, due: TODAY });
+    });
+    await tab('Challenges');
+    const detail = within(screen.getByRole('article', { name: 'Finish level A' }));
+    expect(detail.getByText('Due Mon 7 Dec · 0 days left')).toBeTruthy();
+    expect(detail.queryByRole('group', { name: 'Extend by' })).toBeNull();
+  });
+
   it('deletes: the next challenge opens, then New challenge after the last one (EC-16)', async () => {
     const { store } = await setup(async (t) => {
       await t.saveChallenge(levelA);

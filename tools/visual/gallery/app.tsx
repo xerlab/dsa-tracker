@@ -19,6 +19,7 @@ import { defaultSettings } from '../../../prototype/src/explore/Settings';
 import { App } from '../../../apps/desktop/src/App';
 
 const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+const overdue = new URLSearchParams(location.search).get('overdue') === '1';
 const catalog = loadCatalog(catalogFile);
 const idOf = new Map([...catalog.problems.values()].map((p) => [p.code, p.id]));
 const MIN = 60_000;
@@ -62,7 +63,8 @@ async function seed(): Promise<MemoryDomainStore> {
       level: c.level ?? null,
       topic: c.topic ?? null,
       start: c.start,
-      due: c.due,
+      // ?overdue=1: the first challenge was due 3 days ago, for checking EC-15 by eye.
+      due: overdue && c === defaultSettings.challenges[0] ? '2026-12-04' : c.due,
     });
   await t.updateSettings('appearance', { ...t.settings.appearance, theme });
   return store;

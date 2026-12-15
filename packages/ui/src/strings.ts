@@ -101,6 +101,7 @@ export const S = {
   remindMe: 'Remind me',
   reminder: 'Reminder',
   removeChallenge: 'Remove challenge',
+  extendBy: 'Extend by',
   removeFromToday: 'Remove from today',
   reopensTheAttemptPaused: 'Reopens the attempt, paused',
   resetThisAttemptSTime: 'Reset this attempt’s time',
@@ -209,6 +210,9 @@ export const M = {
   // Settings
   aheadBy: (n: number) => `Ahead by ${n}`,
   behindBy: (n: number) => `Behind by ${n}`,
+  // EC-15. OPEN: NFR-12 plural rules per locale; English adds "s".
+  overdueBy: (days: number) => `Overdue by ${days} day${days === 1 ? '' : 's'}`,
+  extendChallenge: (title: string, by: string) => `Extend ${title} by ${by}`,
   beforeChallenge: (date: string) => `${date} · before the challenge`,
   removeChallenge: (title: string) => `Remove challenge ${title}`,
   levelOption: (level: string) => `Level ${level}`,
@@ -292,6 +296,7 @@ export const R = {
   ],
   challengeSub: (done: ReactNode, n: ReactNode, left: ReactNode) => [done, ' of ', n, ' · ', left, ' left'],
   dueDaysLeft: (due: ReactNode, days: ReactNode) => ['Due ', due, ' · ', days, ' days left'],
+  wasDue: (due: ReactNode) => ['Was due ', due],
   previewEmpty: (topic: ReactNode, level: ReactNode) => [
     'The sheet has no ',
     topic,

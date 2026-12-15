@@ -312,7 +312,7 @@ Full layout, sizes and behaviour per screen: `../design/screens-and-interactions
 | EC-12 | A problem has no video solution | The video icon is not shown (or is disabled). The menu shows no video item. | [ACCEPTED] |
 | EC-13 | A Topics-mode level with no problems in that topic | The level choice is disabled, with a tooltip "No ‹topic› problems in ‹level›". | [APPROVED] |
 | EC-14 | A challenge scope that's empty or already complete | Start is disabled and the preview explains why. | [ACCEPTED] |
-| EC-15 | A challenge past its deadline | [OPEN] OQ-23. Recommended: keep it, show "Overdue by N days", and allow extending it. | [OPEN] |
+| EC-15 | A challenge past its deadline | It stays. With problems left it shows **"Overdue by N days"** (rose, with the list dot), "Was due …" and no daily target ("—"), and offers **Extend by** 1 week, 2 weeks, 1 month or 3 months, counted from today (start and scope kept). | [APPROVED] H-16 |
 | EC-16 | Deleting the last challenge | The pane switches to New challenge. | [ACCEPTED] |
 | EC-17 | Mode switched after acceptance | Not possible; the toggle is disabled with a tooltip. | [APPROVED] |
 | EC-18 | ↺ on an accepted problem | Not shown. Use "Mark as not accepted" first. | [APPROVED] |

@@ -191,6 +191,8 @@ export function challengeProgress(
       minutes += Math.floor(items.reduce((a, x) => a + x.ms, 0) / 60_000);
     }
   }
+  // EC-15: days past the due date while problems are left (0 otherwise).
+  const overdue = left > 0 ? Math.max(0, dayDiff(c.due, today)) : 0;
   const perDay = daysLeft ? left / daysLeft : left;
   const todaySolved = ids.filter((id) => s.firstAccepted(id) === today).length;
   return {
@@ -199,6 +201,7 @@ export function challengeProgress(
     left,
     expected,
     daysLeft,
+    overdue,
     last14,
     sessions,
     minutes,

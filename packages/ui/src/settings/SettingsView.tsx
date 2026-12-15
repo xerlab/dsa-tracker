@@ -29,6 +29,7 @@ import { LEVELS, sameScope, type ChallengeScope } from '../upper/problemsData';
 import {
   challengeView,
   dueDate,
+  extendChallenge,
   FINISH_WITHIN,
   habitSummary,
   leftText,
@@ -403,6 +404,7 @@ function ChallengesTab({
           <ChallengeCard
             c={current}
             data={data}
+            onExtend={(weeks) => onCreate(extendChallenge(current, data.today, weeks))}
             onRemove={() => {
               // EC-16: removing the last one opens New challenge.
               const rest = list.filter((x) => x.id !== current.id);
@@ -471,7 +473,17 @@ function BigRing({ f, label }: { f: number; label: string }) {
   );
 }
 
-function ChallengeCard({ c, data, onRemove }: { c: Challenge; data: ChallengeData; onRemove: () => void }) {
+function ChallengeCard({
+  c,
+  data,
+  onExtend,
+  onRemove,
+}: {
+  c: Challenge;
+  data: ChallengeData;
+  onExtend: (weeks: FinishWithin) => void;
+  onRemove: () => void;
+}) {
   const v = challengeView(c, data);
   return (
     <article className={s.detail} aria-label={v.title}>
@@ -485,7 +497,9 @@ function ChallengeCard({ c, data, onRemove }: { c: Challenge; data: ChallengeDat
             </span>
           </div>
           <div className={s.cardSub}>{R.challengeSub(v.done, v.n, v.left)}</div>
-          <div className={s.cardSub}>{R.dueDaysLeft(v.due, v.daysLeft)}</div>
+          <div className={s.cardSub}>
+            {v.overdue > 0 ? R.wasDue(v.due) : R.dueDaysLeft(v.due, v.daysLeft)}
+          </div>
         </div>
         <button
           type="button"
@@ -497,6 +511,23 @@ function ChallengeCard({ c, data, onRemove }: { c: Challenge; data: ChallengeDat
           <Icon name="trash" size={14} />
         </button>
       </div>
+      {v.overdue > 0 && (
+        // EC-15: an overdue challenge stays; a new due date, counted from today, restores its pace.
+        <div className={s.extend} role="group" aria-label={S.extendBy}>
+          <span>{S.extendBy}</span>
+          {FINISH_WITHIN.map((w) => (
+            <button
+              key={w.value}
+              type="button"
+              className={s.ghostBtn}
+              aria-label={M.extendChallenge(v.title, w.label)}
+              onClick={() => onExtend(w.value)}
+            >
+              {w.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={s.cardStats}>
         <div>
           <span>{S.today}</span>

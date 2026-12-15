@@ -212,6 +212,24 @@
   background: var(--hover);
   color: var(--rose);
 }
+/* EC-15: "Extend by" row on an overdue challenge. */
+.extend {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line2);
+}
+.extend > span {
+  font-size: 12px;
+  color: var(--fg3);
+  margin-inline-end: 6px;
+}
+.extend .ghostBtn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
 .cardStats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -121,8 +121,26 @@ describe('selectors with a two-day log', () => {
     };
     const pr = challengeProgress(catalog, t.status, idx, c, '2026-12-07');
     expect(pr.daysLeft).toBe(0);
+    expect(pr.overdue).toBe(0); // due today is not overdue yet
     expect(pr.perDay).toBe(pr.left);
     expect(pr.sessions).toBe(1); // the day before the start is not counted
+  });
+
+  it('a challenge past its due date with problems left is overdue by the days since (EC-15)', async () => {
+    const { store, t } = await twoDays();
+    const idx = historyIndex(t.ledger, store.clock.now());
+    const c = {
+      id: 'c',
+      kind: 'level' as const,
+      level: 'A' as const,
+      topic: null,
+      start: '2026-11-01',
+      due: '2026-12-04',
+    };
+    const pr = challengeProgress(catalog, t.status, idx, c, '2026-12-07');
+    expect(pr.overdue).toBe(3);
+    expect(pr.daysLeft).toBe(0);
+    expect(pr.expected).toBe(pr.n); // the whole scope was expected by the due date
   });
 
   it('the ledger orders attempts by their first event and ignores attempts with no events', () => {
