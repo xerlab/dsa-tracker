@@ -1,10 +1,11 @@
 /**
  * History block, year view only (FR-60…65, F-5): half-year pages, Saturday-first weeks, Solved / Time
- * colouring, the day column (hovered, else selected, else today) and the period summary.
+ * colouring, the day column (hovered, else selected, else today) and the period summary. H-21: the pager
+ * reaches back to the first day with activity, with a year list and a Today button.
  * Markup and copy follow prototype/src/explore/History.tsx with the approved "stack" day info.
  */
 import { hm, type HistoryMetric } from '@dsa/core';
-import { Icon } from '@dsa/design-system';
+import { Icon, Select } from '@dsa/design-system';
 import { useMemo, useState } from 'react';
 import {
   collectDays,
@@ -13,8 +14,10 @@ import {
   DOW,
   dowIdx,
   halfYear,
+  historyReach,
   level,
   MONTHS,
+  offsetForYear,
   parseDay,
   periodSummary,
   weekGrid,
@@ -27,8 +30,8 @@ import { S, M, R } from '../strings';
 const CELL = 14;
 const GAP = 2;
 /**
- * OPEN: OQ-35 — how far back the pager goes with real data is not decided. As in the prototype, it reaches
- * one half-year before the current one.
+ * The pager always reaches at least this many half-years back (the prototype's one); with older activity
+ * it reaches the half-year of the first active day (H-21, answers OQ-35).
  */
 export const HISTORY_PAGES_BACK = 1;
 
@@ -39,9 +42,17 @@ export interface HistoryPanelProps {
   day: DaySource;
   initialMetric?: HistoryMetric;
   onMetricChange?: (m: HistoryMetric) => void;
+  /** H-21: the first day with any activity, "YYYY-MM-DD", or null when there is none. */
+  firstDay?: string | null;
 }
 
-export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricChange }: HistoryPanelProps) {
+export function HistoryPanel({
+  today,
+  day,
+  initialMetric = 'solved',
+  onMetricChange,
+  firstDay = null,
+}: HistoryPanelProps) {
   const [metric, setMetricState] = useState<HistoryMetric>(initialMetric);
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState(today);
@@ -54,7 +65,13 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
   const range = useMemo(() => halfYear(today, offset), [today, offset]);
   const days = collectDays(day, today, range);
   const sum = periodSummary(days);
-  const canBack = offset < HISTORY_PAGES_BACK;
+  const reach = useMemo(() => historyReach(today, firstDay, HISTORY_PAGES_BACK), [today, firstDay]);
+  const canBack = offset < reach.maxOffset;
+  const shownYear = range.start.getFullYear();
+  const goToday = () => {
+    setOffset(0);
+    setSelected(today);
+  };
   const shownKey = hovered ?? selected;
 
   return (
@@ -82,7 +99,29 @@ export function HistoryPanel({ today, day, initialMetric = 'solved', onMetricCha
             {S.time}
           </button>
         </span>
+        {reach.years.length > 1 && (
+          <span data-added="h21-years">
+            <Select
+              label={S.historyYear}
+              width={84}
+              value={String(shownYear)}
+              options={reach.years.map((y) => ({ value: String(y), label: String(y) }))}
+              onChange={(y) => setOffset(offsetForYear(today, Number(y), reach.maxOffset))}
+            />
+          </span>
+        )}
         <span className={u.pager}>
+          {offset !== 0 && (
+            <button
+              type="button"
+              className={`${u.outBtn} ${u.todayBtn}`}
+              data-added="h21-today"
+              onClick={goToday}
+              title={S.backToToday}
+            >
+              {S.today}
+            </button>
+          )}
           <button
             type="button"
             className={u.outBtn}

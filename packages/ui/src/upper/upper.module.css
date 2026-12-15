@@ -796,3 +796,11 @@
 .reviseRow .pathLv {
   width: 18px;
 }
+
+/* H-21: back to the current half-year */
+.todayBtn {
+  width: auto;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 12px;
+}

@@ -201,6 +201,9 @@ export const S = {
     'Use the sheet’s pacing instead: 20 min for the easiest up to 90 min for the hardest',
   stopwatchSuffix: ' · stopwatch',
   todaysTargetReached: 'Today’s target reached',
+  // H-21
+  historyYear: 'Year',
+  backToToday: 'Back to the current half-year and today',
   // H-19
   revision: 'Revision',
   revisionReasons: 'Why to revise',

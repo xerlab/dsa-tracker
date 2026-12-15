@@ -126,6 +126,8 @@ function Ours() {
       problemsMode="level"
       level="C1"
       historyMetric="solved"
+      // H-21: ?firstDay=YYYY-MM-DD shows the year list (not in the reference screenshots)
+      firstDay={params.get('firstDay')}
     />
   );
 }

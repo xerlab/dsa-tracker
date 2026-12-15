@@ -103,3 +103,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · Later · Codeforces verdicts on the card (H-20): the latest rejected verdict of the timed problem with a try trail (one pip per rejected try, compile errors hollow, times on hover); four options previewed, C chosen · (this commit)
 2026-12-15 · Later · Revision tab: a running or paused problem is no longer listed as Deferred; narrower level column · (this commit)
 2026-12-15 · P10 · Version 0.1.7 (Codeforces verdicts with the try trail, Revision tab fix) · (this commit)
+2026-12-15 · Later · History reaches previous years: pager back to the first active day, a year list and a Today button (H-21, answers OQ-35) · (this commit)

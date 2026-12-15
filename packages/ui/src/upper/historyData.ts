@@ -43,6 +43,33 @@ export function dayView(source: DaySource, today: string, d: Date): DayView {
 }
 
 /** Half-year page `offset` back from the one containing today (FR-60). */
+/** Half-years counted from year 0: `year * 2 + (0 for Jan–Jun, 1 for Jul–Dec)`. */
+export function halfIndex(day: string): number {
+  const t = parseDay(day);
+  return t.getFullYear() * 2 + (t.getMonth() < 6 ? 0 : 1);
+}
+
+/**
+ * H-21: how far back the pager goes: to the half-year of the first day with activity, and never less
+ * than `minBack` pages (the prototype's one half-year). The years to choose from, newest first.
+ */
+export function historyReach(today: string, firstDay: string | null | undefined, minBack: number) {
+  const cur = halfIndex(today);
+  const maxOffset = Math.max(minBack, firstDay ? cur - halfIndex(firstDay) : 0);
+  const firstYear = Math.floor((cur - maxOffset) / 2);
+  const lastYear = Math.floor(cur / 2);
+  const years: number[] = [];
+  for (let y = lastYear; y >= firstYear; y--) years.push(y);
+  return { maxOffset, years };
+}
+
+/** H-21: the page for a year: the current half for this year, else that year's Jul–Dec (clamped). */
+export function offsetForYear(today: string, year: number, maxOffset: number): number {
+  const cur = halfIndex(today);
+  if (year >= Math.floor(cur / 2)) return 0;
+  return Math.min(maxOffset, cur - (year * 2 + 1));
+}
+
 export function halfYear(today: string, offset: number) {
   const t = parseDay(today);
   const idx = t.getFullYear() * 2 + (t.getMonth() < 6 ? 0 : 1) - offset;

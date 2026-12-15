@@ -150,10 +150,10 @@ for (const theme of ['light', 'dark'] as const) {
       // covered by SettingsView.test.tsx; here they are hidden so the approved rest still compares.
       // Q-5 (2026-12-15): "Open DSA Tracker when I sign in" under Daily habit. H-18: the "Your data"
       // group (backup, restore, CSV) under Appearance. H-17: the "Codeforces" group under Session.
-      // H-19: the Revision item of the Problems block's switch.
+      // H-19: the Revision item of the Problems block's switch. H-21: History's year list and Today.
       await ours.addStyleTag({
         content:
-          '[data-added="q5-sign-in"], [data-added="h18-your-data"], [data-added="h17-codeforces"], [data-added="h19-revision"] { display: none !important; }',
+          '[data-added="q5-sign-in"], [data-added="h18-your-data"], [data-added="h17-codeforces"], [data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"] { display: none !important; }',
       });
       const b = await open(
         proto,

@@ -44,6 +44,8 @@ export interface UpperAreaProps {
   onLevelChange?: (l: LevelId) => void;
   onMetricChange?: (m: HistoryMetric) => void;
   onChallenge?: (scope: ChallengeScope) => void;
+  /** H-21: the first day with activity (History pages back to it). */
+  firstDay?: string | null;
   /** H-19 */
   revision?: readonly RevisionRow[];
   onRevise?: (problemId: string) => void;
@@ -71,6 +73,7 @@ export const UpperArea = memo(function UpperArea(p: UpperAreaProps) {
         today={p.today}
         day={p.day}
         initialMetric={p.historyMetric}
+        firstDay={p.firstDay ?? null}
         {...(p.onMetricChange ? { onMetricChange: p.onMetricChange } : {})}
       />
     </>
@@ -110,6 +113,7 @@ export function useUpperArea(opts: { tracker: Tracker; catalog: Catalog; clock: 
   'rows' | 'topicLabel' | 'challenges' | 'today' | 'day'
 > & {
   revision: readonly RevisionRow[];
+  firstDay: string | null;
 } {
   const { tracker, catalog, clock } = opts;
   const version = useSyncExternalStore(
@@ -141,6 +145,7 @@ export function useUpperArea(opts: { tracker: Tracker; catalog: Catalog; clock: 
       })),
       today: localDate(now.wall),
       day: daySource(index),
+      firstDay: [...index.keys()].sort()[0] ?? null,
     };
   }, [tracker, catalog, clock, topicLabel, version, minute]);
 }

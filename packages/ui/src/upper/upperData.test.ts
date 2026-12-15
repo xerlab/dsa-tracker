@@ -6,7 +6,9 @@ import {
   dayTip,
   dayView,
   halfYear,
+  historyReach,
   level,
+  offsetForYear,
   parseDay,
   periodSummary,
   weekGrid,
@@ -117,6 +119,15 @@ describe('History data (FR-60…64, AC-40, AC-42)', () => {
   it('pages by half-year', () => {
     expect(halfYear('2026-12-07', 0).label).toBe('Jul – Dec 2026');
     expect(halfYear('2026-12-07', 1).label).toBe('Jan – Jun 2026');
+    // H-21: back to the first active day's half-year, never less than one page; years newest first
+    expect(historyReach('2026-12-07', null, 1)).toEqual({ maxOffset: 1, years: [2026] });
+    expect(historyReach('2026-03-01', null, 1)).toEqual({ maxOffset: 1, years: [2026, 2025] });
+    const r = historyReach('2026-12-07', '2024-09-02', 1);
+    expect(r).toEqual({ maxOffset: 4, years: [2026, 2025, 2024] });
+    expect(halfYear('2026-12-07', r.maxOffset).label).toBe('Jul – Dec 2024');
+    expect(offsetForYear('2026-12-07', 2026, r.maxOffset)).toBe(0);
+    expect(offsetForYear('2026-12-07', 2025, r.maxOffset)).toBe(2);
+    expect(offsetForYear('2026-12-07', 2024, r.maxOffset)).toBe(4);
     expect(halfYear('2026-03-01', 1).label).toBe('Jul – Dec 2025');
   });
 

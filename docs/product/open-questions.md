@@ -72,7 +72,7 @@ Owner: product owner. When one is answered, record it in `decision-log.md` and u
 | ID | Question | Context / prototype does |
 |---|---|---|
 | OQ-34 | **Subtopic tag clean-up**: merge near-duplicates ("cycle"/"cycles"), split "X or Y" tags, hide tags that name another topic ("greedy", "impl" under Graph)? | **Prototype does:** shows tags as written (FR-66). |
-| OQ-35 | **History paging range**: how far back can ‹ go with real data (all years with activity)? | **Prototype does:** stops at Jan–Jun of the current year (sample data starts in January). |
+| OQ-35 | **→ Answered: H-21 (back to the first active day, year list, Today).** **History paging range**: how far back can ‹ go with real data (all years with activity)? | **Prototype does:** stops at Jan–Jun of the current year (sample data starts in January). |
 | OQ-36 | **Covered rule** for a subtopic: all problems solved (current), or a threshold such as 50%? | **Prototype does:** all solved. |
 | OQ-37 | **Level filter in Learning** (e.g. "subtopics up to C1")? | **Prototype does:** none — whole sheet. |
 | OQ-38 | **Clicking a subtopic** in the learning path: should it jump to Practicing filtered to that subtopic? | **Prototype does:** nothing (tooltip only). |

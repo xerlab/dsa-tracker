@@ -4,6 +4,7 @@ import { loadCatalog, ManualClock, MemoryDomainStore, Tracker } from '@dsa/core'
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HistoryPanel } from './HistoryPanel';
 import { UpperArea, useUpperArea } from './UpperArea';
 import type { ChallengeScope } from './problemsData';
 
@@ -265,6 +266,25 @@ describe('History', () => {
     fireEvent.click(earlier);
     expect(history().getByText('Jan – Jun 2026')).toBeTruthy();
     expect(earlier.disabled).toBe(true);
+  });
+
+  it('H-21: pages back to the first active year, with a year list and a Today button', async () => {
+    const zero = { solved: 0, helped: 0, deferred: 0, minutes: 0, solvedMinutes: 0 };
+    render(<HistoryPanel today="2026-12-07" day={() => zero} firstDay="2024-09-02" />);
+    const h = within(screen.getByRole('region', { name: 'History' }));
+    const earlier = h.getByRole('button', { name: 'Earlier' }) as HTMLButtonElement;
+    expect(h.queryByRole('button', { name: 'Today' })).toBeNull();
+    fireEvent.click(h.getByRole('button', { name: 'Year: 2026' }));
+    fireEvent.click(h.getByRole('option', { name: '2024' }));
+    expect(h.getByText('Jul – Dec 2024')).toBeTruthy();
+    expect(earlier.disabled).toBe(true); // the first active day's half-year
+    fireEvent.click(h.getByRole('button', { name: 'Later' }));
+    expect(h.getByText('Jan – Jun 2025')).toBeTruthy();
+    expect(h.getByRole('button', { name: 'Year: 2025' })).toBeTruthy();
+    fireEvent.click(h.getByRole('button', { name: 'Today' }));
+    expect(h.getByText('Jul – Dec 2026')).toBeTruthy();
+    expect(h.getByRole('complementary').textContent).toBe('Today · 7 DecNothing yet today');
+    expect(h.queryByRole('button', { name: 'Today' })).toBeNull();
   });
 
   it('shows the hovered day, then the selected day or today (AC-41)', async () => {

@@ -67,8 +67,13 @@ async function open(page: Page, theme: string, impl: 'ours' | 'proto') {
   await page.locator('[data-impl]').waitFor();
   await page.evaluate(() => document.fonts.ready);
   if (impl === 'proto') await page.addStyleTag({ content: PROTOTYPE_PO_CHANGES });
-  // H-19: the Revision switch item came after the reference screenshots (UpperArea.test.tsx covers it).
-  else await page.addStyleTag({ content: '[data-added="h19-revision"] { display: none !important; }' });
+  // H-19: the Revision switch item, H-21: History's year list and Today button came after the reference
+  // screenshots (UpperArea.test.tsx covers them).
+  else
+    await page.addStyleTag({
+      content:
+        '[data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"] { display: none !important; }',
+    });
 }
 
 for (const theme of ['light', 'dark'] as const) {
