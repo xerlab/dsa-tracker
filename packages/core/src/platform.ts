@@ -49,6 +49,14 @@ export interface OpenUrlOptions {
 }
 
 /** The last time the database had to be recovered (NFR-10), shown in Settings (Q-9). */
+/** What restoring a backup brought in (H-18). */
+export interface RestoreSummary {
+  attempts: number;
+  events: number;
+  /** When the backup was made (wall time with offset). */
+  exportedAt: string;
+}
+
 export interface RecoveryInfo {
   /** Local date of the recovery, "YYYY-MM-DD". */
   on: string;
@@ -107,6 +115,14 @@ export interface PlatformServices {
 
   /** The last database recovery, or null if there was none (Q-9). */
   recovery(): Promise<Result<RecoveryInfo | null>>;
+
+  /** Your data (H-18): files go to the Downloads folder, which is then shown; each returns the path. */
+  data: {
+    exportBackup(): Promise<Result<string>>;
+    saveCsv(text: string): Promise<Result<string>>;
+    /** Replaces all personal data with the backup's (a copy of the current data is kept first). */
+    restoreBackup(text: string): Promise<Result<RestoreSummary>>;
+  };
 }
 
 /** A recording fake for tests and the web build. */
@@ -117,6 +133,8 @@ export interface FakePlatform extends PlatformServices {
   emitPower(event: PowerEvent): void;
   /** What `recovery()` returns (null: none). */
   lastRecovery: RecoveryInfo | null;
+  /** Make `data.restoreBackup` fail with this message. */
+  restoreError: string | null;
 }
 
 export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatform {
@@ -185,6 +203,23 @@ export function createFakePlatform(info: Partial<PlatformInfo> = {}): FakePlatfo
     async recovery() {
       return ok(fake.lastRecovery);
     },
+    data: {
+      async exportBackup() {
+        record('data.exportBackup');
+        return ok('Downloads/dsa-tracker-backup.json');
+      },
+      async saveCsv(text) {
+        record('data.saveCsv', text);
+        return ok('Downloads/dsa-tracker-progress.csv');
+      },
+      async restoreBackup(text) {
+        record('data.restoreBackup', text);
+        return fake.restoreError
+          ? { ok: false, error: fake.restoreError }
+          : ok({ attempts: 0, events: 0, exportedAt: '' });
+      },
+    },
+    restoreError: null,
   };
   return fake;
 }

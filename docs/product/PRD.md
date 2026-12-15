@@ -403,7 +403,9 @@ Given/When/Then, grouped by area. An item passes when the behaviour matches and 
 
 ## 11. Future scope (not designed)
 
-These are candidates only, and each needs a product decision: Codeforces auto-sync, revision/upsolving mode, custom filtered practice, session summary, progress import/export, notifications for countdown/AC/daily target, multi-topic membership, sheet version updates, macOS, Arabic UI.
+These are candidates only, and each needs a product decision: custom filtered practice, session summary, notifications for countdown/AC/daily target, multi-topic membership, sheet version updates, macOS, Arabic UI.
+
+**Decided after the MVP (2026-12-15):** Codeforces auto-sync (H-17), progress backup, restore and CSV export (H-18), and the Revision tab (H-19). See the decision log, section H.
 
 ## 12. Success metrics [CONCEPT §28, refined]
 

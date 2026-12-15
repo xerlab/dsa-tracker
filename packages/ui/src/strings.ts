@@ -135,6 +135,18 @@ export const S = {
   // Q-9: the last database recovery
   yourData: 'Your data',
   restoredFromABackup: 'Restored from a backup',
+  // H-18: backup, restore and CSV
+  backUpYourProgress: 'Back up your progress',
+  backUpHint: 'A file you can restore here or on another PC',
+  exportBackup: 'Export backup',
+  restoreFromABackup: 'Restore from a backup',
+  restoreHint: 'Replaces all progress here; a copy of it is kept first',
+  chooseFile: 'Choose file…',
+  exportForSpreadsheets: 'Export for spreadsheets',
+  csvHint: 'One row per sheet problem, as CSV',
+  exportCsv: 'Export CSV',
+  replace: 'Replace',
+  notABackup: 'This file is not a DSA Tracker backup.',
   startTime: 'Start time',
   staysInTheSheet: 'Stays in the sheet',
   stopwatchSwitchToCountdown: 'Stopwatch — switch to countdown',
@@ -191,6 +203,11 @@ export const M = {
   startedEmpty: (on: string) =>
     `On ${on} the data file could not be read and no backup worked, so the app started empty.`,
   keptAs: (kept: string) => `The damaged file was kept beside it as ${kept}.`,
+  // H-18
+  savedTo: (path: string) => `Saved to ${path}`,
+  replaceWith: (date: string, attempts: number) =>
+    `Replace all progress here with the backup of ${date} (${attempts} attempt${attempts === 1 ? '' : 's'})?`,
+  restoredBackupOf: (date: string) => `Restored the backup of ${date}.`,
   // Card
   sessionLabel: (done: number, target: number, complete: boolean, minutes: number) =>
     `Session: ${done} of ${target} accepted${complete ? ' — target reached' : ''}, ${minutes} min practised`,

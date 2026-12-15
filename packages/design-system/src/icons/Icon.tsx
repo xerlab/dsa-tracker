@@ -64,6 +64,7 @@ import delete16 from '@fluentui/svg-icons/icons/delete_16_regular.svg';
 import paint16 from '@fluentui/svg-icons/icons/paint_brush_16_regular.svg';
 import tag16 from '@fluentui/svg-icons/icons/tag_16_regular.svg';
 import dumbbell16 from '@fluentui/svg-icons/icons/dumbbell_16_regular.svg';
+import database16 from '@fluentui/svg-icons/icons/database_16_regular.svg';
 import barsUp16 from '@fluentui/svg-icons/icons/data_bar_vertical_ascending_16_regular.svg';
 
 export const icons = {
@@ -107,6 +108,7 @@ export const icons = {
   flag: flag16r,
   flagFilled: flag16f,
   warning: warning16,
+  database: database16,
   search: search16,
   swap: swap16,
   graduation: grad16,

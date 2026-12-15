@@ -4,7 +4,14 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { PlatformInfo, PlatformServices, PowerEvent, RecoveryInfo, Result } from '@dsa/core';
+import type {
+  PlatformInfo,
+  PlatformServices,
+  PowerEvent,
+  RecoveryInfo,
+  RestoreSummary,
+  Result,
+} from '@dsa/core';
 
 async function call<T = void>(cmd: string, args?: Record<string, unknown>): Promise<Result<T>> {
   try {
@@ -47,6 +54,11 @@ export function createTauriPlatform(): PlatformServices {
     // StartupTask arrives with the package (Phase 10).
     // Q-9: a note the shell keeps beside the database when it had to recover it.
     recovery: () => call<RecoveryInfo | null>('platform_recovery_get'),
+    data: {
+      exportBackup: () => call<string>('data_export_backup'),
+      saveCsv: (text) => call<string>('data_save_csv', { text }),
+      restoreBackup: (text) => call<RestoreSummary>('data_restore_backup', { text }),
+    },
     autostart: {
       isEnabled: () => call<boolean>('platform_autostart_get'),
       setEnabled: (enabled) => call('platform_autostart_set', { enabled }),

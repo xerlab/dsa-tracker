@@ -9,6 +9,7 @@ export * from './domain/ledger';
 export * from './domain/history';
 export * from './domain/settings';
 export * from './domain/progress';
+export * from './domain/exportCsv';
 export * from './domain/plan';
 export * from './domain/session';
 export * from './domain/store';

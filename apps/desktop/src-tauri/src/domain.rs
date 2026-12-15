@@ -113,7 +113,7 @@ pub struct AppendResult {
     pub event: DomainEvent,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
     pub now: Stamp,

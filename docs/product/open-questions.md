@@ -30,7 +30,7 @@ Owner: product owner. When one is answered, record it in `decision-log.md` and u
 
 | ID | Question | Context |
 |---|---|---|
-| OQ-13 | **Automatic submission sync** (Codeforces API first): is it in the MVP? How do manual and verified acceptance coexist? Does a verified AC override a manual "not accepted"? | Concept §17. The prototype simulates a WA verdict only. |
+| OQ-13 | **→ Answered: H-17 (Codeforces auto-sync).** **Automatic submission sync** (Codeforces API first): is it in the MVP? How do manual and verified acceptance coexist? Does a verified AC override a manual "not accepted"? | Concept §17. The prototype simulates a WA verdict only. |
 | OQ-14 | **→ Provisionally answered: G-13 (decision-log §G).** **Judges other than Codeforces** (UVa 220 rows, SPOJ 66, TopCoder 54, and others): is manual-only acceptable? | See `../technical/data-model.md` for counts. |
 | OQ-15 | **→ Provisionally answered: G-14 (decision-log §G).** **How should assisted attempts be shown long-term?** Are they revision candidates, and do they count fully toward challenge progress? | **Prototype does:** "with help" counts as done in every progress number. |
 
@@ -63,7 +63,7 @@ Owner: product owner. When one is answered, record it in `decision-log.md` and u
 | OQ-28 | **→ Provisionally answered: G-4 (decision-log §G).** **Taskbar and tray peripheral status**: the prototype mocks a taskbar pill showing "29:58 · Summation of Four". What is feasible on Windows 10/11 and the Linux desktops you support (tray tooltip, tray icon badge or progress, overlay icon)? | Concept §24. See `../technical/platform-integration.md`. |
 | OQ-29 | **→ Provisionally answered: G-5 (decision-log §G).** **Which Linux desktops and package formats are supported?** | Recommendation in `../technical/cross-platform-and-packaging.md`. |
 | OQ-30 | **→ Provisionally answered: G-6 (decision-log §G).** **Launch at login**: on by default? Microsoft Store policies apply. | |
-| OQ-31 | **Import or export of personal progress** to or from the sheet's own columns (Status, Submit Count, Reading/Thinking/Coding/Debug time, By yourself?, Comments). | The sheet has these per-problem columns. |
+| OQ-31 | **→ Answered: H-18 (backup, restore, CSV export).** **Import or export of personal progress** to or from the sheet's own columns (Status, Submit Count, Reading/Thinking/Coding/Debug time, By yourself?, Comments). | The sheet has these per-problem columns. |
 | OQ-32 | **Localisation and RTL** (the Mawaqeet heritage supports Arabic). Is there an Arabic UI requirement? | Not required so far. Structural RTL support is kept. |
 | OQ-33 | **Sheet updates**: what happens when a new sheet version (V7.1+) changes problems or levels? | Concept §9: the source sheet stays unchanged. |
 

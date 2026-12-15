@@ -10,6 +10,8 @@ import {
   type HabitSettings,
   type LevelId,
   type RecoveryInfo,
+  type RestoreSummary,
+  type Result,
   type SessionSettings,
 } from '@dsa/core';
 import {
@@ -23,7 +25,7 @@ import {
   type IconName,
   type Palette,
 } from '@dsa/design-system';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { DOW } from '../upper/historyData';
 import { LEVELS, sameScope, type ChallengeScope } from '../upper/problemsData';
 import {
@@ -67,6 +69,15 @@ export interface SettingsViewProps {
   signIn?: { on: boolean; onChange: (on: boolean) => void } | undefined;
   /** The last database recovery (Q-9); the line shows only after one happened. */
   recovery?: RecoveryInfo | null | undefined;
+  /** Backup, restore and CSV (H-18); the group is hidden without it. */
+  yourData?: YourDataActions | undefined;
+}
+
+/** H-18: what the "Your data" group does; each returns the saved file's path or an error. */
+export interface YourDataActions {
+  exportBackup(): Promise<Result<string>>;
+  exportCsv(): Promise<Result<string>>;
+  restore(text: string): Promise<Result<RestoreSummary>>;
 }
 
 export function SettingsView(p: SettingsViewProps) {
@@ -115,7 +126,7 @@ export function SettingsView(p: SettingsViewProps) {
         {tab === 'appearance' && (
           <>
             <AppearanceTab palette={p.palette} onPalette={p.onPalette} theme={p.theme} onTheme={p.onTheme} />
-            {p.recovery && <RecoveryNote r={p.recovery} />}
+            {(p.recovery || p.yourData) && <YourData recovery={p.recovery ?? null} actions={p.yourData} />}
           </>
         )}
       </div>
@@ -128,14 +139,17 @@ function Group({
   icon,
   children,
   aside,
+  added,
 }: {
   title: string;
   icon: IconName;
   children: ReactNode;
   aside?: ReactNode;
+  /** Marks a group the design doesn't have (the parity specs hide it). */
+  added?: string | undefined;
 }) {
   return (
-    <div className={s.group}>
+    <div className={s.group} data-added={added}>
       <div className={s.groupHead}>
         <Icon name={icon} size={16} color="var(--fg3)" />
         <span>{title}</span>
@@ -686,16 +700,138 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-/* ---------------- Your data (Q-9) ---------------- */
+/* ---------------- Your data (Q-9, H-18) ---------------- */
 
-/** After a recovery (NFR-10): what happened, from the note the shell keeps. */
-function RecoveryNote({ r }: { r: RecoveryInfo }) {
+type DataNote = { tone: 'ok' | 'rose'; text: string } | null;
+
+/** The local date a backup was made, from its wall time. */
+const backupDate = (exportedAt: string) => shortDate(exportedAt.slice(0, 10));
+
+/** Reads a chosen file as a backup: its date and attempt count, or null if it isn't one. */
+function peekBackup(text: string): { date: string; attempts: number } | null {
+  try {
+    const b = JSON.parse(text) as {
+      format?: unknown;
+      exportedAt?: unknown;
+      tables?: { attempt?: unknown };
+    };
+    if (b.format !== 'dsa-tracker-backup' || typeof b.exportedAt !== 'string') return null;
+    return {
+      date: backupDate(b.exportedAt),
+      attempts: Array.isArray(b.tables?.attempt) ? b.tables.attempt.length : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The last recovery (Q-9) and, H-18, backup, restore and CSV. A restore asks in place (no dialog)
+ * and replaces everything only after "Replace".
+ */
+function YourData({
+  recovery: r,
+  actions,
+}: {
+  recovery: RecoveryInfo | null;
+  actions: YourDataActions | undefined;
+}) {
+  const [note, setNote] = useState<DataNote>(null);
+  const [pending, setPending] = useState<{ text: string; date: string; attempts: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const run = async (f: () => Promise<Result<string>>) => {
+    setBusy(true);
+    const res = await f();
+    setBusy(false);
+    setNote(res.ok ? { tone: 'ok', text: M.savedTo(res.value) } : { tone: 'rose', text: res.error });
+  };
+  const chosen = async (f: File | undefined) => {
+    if (!f) return;
+    const text = await f.text();
+    const peek = peekBackup(text);
+    setPending(peek && { text, ...peek });
+    setNote(peek ? null : { tone: 'rose', text: S.notABackup });
+  };
+  const replace = async () => {
+    if (!pending || !actions) return;
+    setBusy(true);
+    const res = await actions.restore(pending.text);
+    setBusy(false);
+    setNote(
+      res.ok ? { tone: 'ok', text: M.restoredBackupOf(pending.date) } : { tone: 'rose', text: res.error },
+    );
+    setPending(null);
+  };
   return (
-    <Group title={S.yourData} icon="warning">
-      <SettingRow
-        label={S.restoredFromABackup}
-        hint={`${r.backup ? M.restoredFrom(shortDate(r.on), shortDate(r.backup)) : M.startedEmpty(shortDate(r.on))} ${M.keptAs(r.kept)}`}
-      />
+    <Group title={S.yourData} icon="database" added={r ? undefined : 'h18-your-data'}>
+      {r && (
+        <SettingRow
+          label={S.restoredFromABackup}
+          hint={`${r.backup ? M.restoredFrom(shortDate(r.on), shortDate(r.backup)) : M.startedEmpty(shortDate(r.on))} ${M.keptAs(r.kept)}`}
+        />
+      )}
+      {actions && (
+        <div data-added="h18-your-data">
+          <SettingRow label={S.backUpYourProgress} hint={S.backUpHint}>
+            <button
+              type="button"
+              className={s.ghostBtn}
+              disabled={busy}
+              onClick={() => void run(actions.exportBackup)}
+            >
+              {S.exportBackup}
+            </button>
+          </SettingRow>
+          <SettingRow label={S.restoreFromABackup} hint={S.restoreHint}>
+            <button
+              type="button"
+              className={s.ghostBtn}
+              disabled={busy}
+              onClick={() => file.current?.click()}
+            >
+              {S.chooseFile}
+            </button>
+            <input
+              ref={file}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              aria-label={S.restoreFromABackup}
+              onChange={(e) => {
+                void chosen(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </SettingRow>
+          {pending && (
+            <div className={s.confirm} role="group" aria-label={S.restoreFromABackup}>
+              <span>{M.replaceWith(pending.date, pending.attempts)}</span>
+              <button type="button" className={s.ghostBtn} onClick={() => setPending(null)}>
+                {S.cancel}
+              </button>
+              <button type="button" className={s.primaryBtn} disabled={busy} onClick={() => void replace()}>
+                {S.replace}
+              </button>
+            </div>
+          )}
+          <SettingRow label={S.exportForSpreadsheets} hint={S.csvHint}>
+            <button
+              type="button"
+              className={s.ghostBtn}
+              disabled={busy}
+              onClick={() => void run(actions.exportCsv)}
+            >
+              {S.exportCsv}
+            </button>
+          </SettingRow>
+          {note && (
+            <div className={s.dataNote} data-tone={note.tone} role="status">
+              {note.text}
+            </div>
+          )}
+        </div>
+      )}
     </Group>
   );
 }

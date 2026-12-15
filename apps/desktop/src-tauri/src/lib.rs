@@ -1,5 +1,6 @@
 //! DSA Tracker backend: owns the clock, storage and the tray shell (architecture.md §2).
 
+pub mod backup;
 pub mod clock;
 pub mod domain;
 pub mod heartbeat;
@@ -176,6 +177,88 @@ fn open_url(app: &AppHandle, url: &str) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(err)
 }
 
+/// Where the database lives, for the copy kept before a restore (H-18).
+struct DataDir(std::path::PathBuf);
+
+/// Where exports go (H-18): the Downloads folder (debug builds take `DSA_EXPORT_DIR`, for tests).
+fn export_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    #[cfg(debug_assertions)]
+    if let Some(dir) = std::env::var_os("DSA_EXPORT_DIR") {
+        return Ok(dir.into());
+    }
+    let p = app.path();
+    p.download_dir()
+        .or_else(|_| p.document_dir())
+        .or_else(|_| p.home_dir())
+        .map_err(err)
+}
+
+/// Writes `contents` as `<stem>-<today>.<ext>` (or `…-2`, `-3` if taken) in the export folder,
+/// shows it in the file manager, and returns its path.
+fn write_export(app: &AppHandle, stem: &str, ext: &str, contents: &[u8]) -> Result<String, String> {
+    let dir = export_dir(app)?;
+    std::fs::create_dir_all(&dir).map_err(err)?;
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    let mut path = dir.join(format!("{stem}-{today}.{ext}"));
+    let mut n = 2;
+    while path.exists() {
+        path = dir.join(format!("{stem}-{today}-{n}.{ext}"));
+        n += 1;
+    }
+    std::fs::write(&path, contents).map_err(err)?;
+    #[cfg(debug_assertions)]
+    let reveal = std::env::var_os("DSA_EXPORT_DIR").is_none();
+    #[cfg(not(debug_assertions))]
+    let reveal = true;
+    if reveal {
+        let _ = app.opener().reveal_item_in_dir(&path);
+    }
+    Ok(path.to_string_lossy().into_owned())
+}
+
+/// H-18: a full backup of the personal data, as JSON in the Downloads folder.
+#[tauri::command]
+fn data_export_backup(app: AppHandle, core: tauri::State<'_, Core>) -> Result<String, String> {
+    let backup = with_core(&core, |c| {
+        c.store()
+            .export_backup(&app.package_info().version.to_string(), &c.now().wall)
+    })?;
+    let json = serde_json::to_vec_pretty(&backup).map_err(err)?;
+    write_export(&app, "dsa-tracker-backup", "json", &json)
+}
+
+/// H-18: progress for spreadsheets; the page builds the CSV (it has the catalog).
+#[tauri::command]
+fn data_save_csv(app: AppHandle, text: String) -> Result<String, String> {
+    write_export(&app, "dsa-tracker-progress", "csv", text.as_bytes())
+}
+
+/// H-18: replaces all personal data with a backup's, after copying the database into backups/.
+#[tauri::command]
+fn data_restore_backup(
+    app: AppHandle,
+    core: tauri::State<'_, Core>,
+    dir: tauri::State<'_, DataDir>,
+    text: String,
+) -> Result<backup::RestoreSummary, String> {
+    let b: backup::Backup = serde_json::from_str(&text)
+        .map_err(|_| "This file is not a DSA Tracker backup.".to_string())?;
+    let stamp = chrono::Local::now().format("%Y-%m-%d-%H%M%S").to_string();
+    let copy = dir
+        .0
+        .join("backups")
+        .join(format!("dsa-tracker-{stamp}-pre-restore.sqlite3"));
+    let summary = with_core(&core, |c| {
+        c.store()
+            .backup_to(&copy)
+            .map_err(domain::DomainError::from)?;
+        c.store().restore_backup(&b)
+    })?;
+    shell::clear_live(&app);
+    let _ = app.emit("domain-reload", ());
+    Ok(summary)
+}
+
 /// App data directory (platform-integration.md §6). Debug builds accept `DSA_DATA_DIR` so tests
 /// never touch the real profile.
 fn data_dir(app: &tauri::App) -> tauri::Result<std::path::PathBuf> {
@@ -345,6 +428,7 @@ pub fn run() {
         .setup(|app| {
             let dir = data_dir(app)?;
             std::fs::create_dir_all(&dir)?;
+            app.manage(DataDir(dir.clone()));
             // NFR-10: a damaged database is kept aside and the newest good backup restored.
             // Q-9: Settings tells the user, from a note kept beside the database.
             let (store, recovery) =
@@ -413,6 +497,9 @@ pub fn run() {
             domain_set_watched,
             domain_save_challenge,
             domain_delete_challenge,
+            data_export_backup,
+            data_save_csv,
+            data_restore_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running DSA Tracker");

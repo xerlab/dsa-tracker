@@ -7,6 +7,7 @@ import { catalogFile } from '@dsa/catalog';
 import {
   loadCatalog,
   localDate,
+  progressCsv,
   Tracker,
   type DomainStore,
   type PlatformServices,
@@ -25,8 +26,9 @@ import {
   useSettings,
   useUpperArea,
   type ChallengeScope,
+  type YourDataActions,
 } from '@dsa/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './app.css';
 import { S } from './strings';
 
@@ -117,6 +119,16 @@ function Card({
   const [signInOn, setSignInOn] = useState<boolean | null>(null);
   const [recovery, setRecovery] = useState<RecoveryInfo | null>(null);
   const settingsOpen = settings !== null;
+  // H-18: backup, restore and CSV. A restore makes the shell reload the store ("domain-reload").
+  const topicLabel = upperData.topicLabel;
+  const yourData = useMemo<YourDataActions>(
+    () => ({
+      exportBackup: () => platform.data.exportBackup(),
+      exportCsv: () => platform.data.saveCsv(progressCsv(catalog, tracker.ledger, topicLabel, clock.now())),
+      restore: (text) => platform.data.restoreBackup(text),
+    }),
+    [platform, tracker, topicLabel, clock],
+  );
   useEffect(() => {
     if (!settingsOpen) return;
     let live = true;
@@ -233,6 +245,7 @@ function Card({
             onClose={closeSettings}
             signIn={signInOn === null ? undefined : { on: signInOn, onChange: onSignIn }}
             recovery={recovery}
+            yourData={yourData}
             {...(newId ? { newId } : {})}
           />
         ) : view ? (

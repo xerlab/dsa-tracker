@@ -446,3 +446,101 @@ describe('Your data (Q-9)', () => {
     expect(screen.queryByText('Your data')).toBeNull();
   });
 });
+
+describe('Your data: backup, restore and CSV (H-18)', () => {
+  const backup = (attempts: number) =>
+    JSON.stringify({
+      format: 'dsa-tracker-backup',
+      version: 1,
+      schemaVersion: 2,
+      appVersion: '0.1.6',
+      exportedAt: '2026-12-14T21:05:00.000+02:00',
+      tables: { attempt: Array.from({ length: attempts }, (_, i) => ({ id: `a${i}` })) },
+    });
+  async function open(restoreError: string | null = null) {
+    const calls: string[] = [];
+    const actions = {
+      exportBackup: async () => {
+        calls.push('backup');
+        return { ok: true as const, value: 'C:\\Users\\me\\Downloads\\dsa-tracker-backup-2026-12-15.json' };
+      },
+      exportCsv: async () => {
+        calls.push('csv');
+        return { ok: true as const, value: 'C:\\Users\\me\\Downloads\\dsa-tracker-progress-2026-12-15.csv' };
+      },
+      restore: async (text: string) => {
+        calls.push(`restore:${text.length}`);
+        return restoreError
+          ? { ok: false as const, error: restoreError }
+          : {
+              ok: true as const,
+              value: { attempts: 3, events: 9, exportedAt: '2026-12-14T21:05:00.000+02:00' },
+            };
+      },
+    };
+    const clock = new ManualClock(`${TODAY}T19:42:00.000+02:00`);
+    const tracker = await Tracker.open(new MemoryDomainStore(clock), catalog);
+    function WithData() {
+      const props = useSettings({ tracker, catalog, clock, topicLabel });
+      return <SettingsView {...props} onClose={() => {}} yourData={actions} />;
+    }
+    render(<WithData />);
+    await flush();
+    await tab('Appearance');
+    return calls;
+  }
+  const choose = (text: string, name = 'b.json') =>
+    act(async () => {
+      fireEvent.change(screen.getByLabelText('Restore from a backup', { selector: 'input' }), {
+        target: { files: [new File([text], name, { type: 'application/json' })] },
+      });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+
+  it('exports the backup and the CSV and says where they went', async () => {
+    const calls = await open();
+    await click(screen.getByRole('button', { name: 'Export backup' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Saved to C:\\Users\\me\\Downloads\\dsa-tracker-backup-2026-12-15.json',
+    );
+    await click(screen.getByRole('button', { name: 'Export CSV' }));
+    expect(screen.getByRole('status').textContent).toContain('dsa-tracker-progress-2026-12-15.csv');
+    expect(calls).toEqual(['backup', 'csv']);
+  });
+
+  it('asks in place before a restore, and Cancel changes nothing', async () => {
+    const calls = await open();
+    await choose(backup(3));
+    const q = within(screen.getByRole('group', { name: 'Restore from a backup' }));
+    expect(q.getByText('Replace all progress here with the backup of Mon 14 Dec (3 attempts)?')).toBeTruthy();
+    await click(q.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('group', { name: 'Restore from a backup' })).toBeNull();
+    expect(calls).toEqual([]);
+    await choose(backup(1));
+    await click(screen.getByRole('button', { name: 'Replace' }));
+    expect(calls).toEqual([`restore:${backup(1).length}`]);
+    expect(screen.getByRole('status').textContent).toBe('Restored the backup of Mon 14 Dec.');
+  });
+
+  it('refuses a file that is not a backup, and shows a failed restore', async () => {
+    const calls = await open('This backup was made by a newer version of DSA Tracker.');
+    await choose('{"hello": 1}');
+    expect(screen.getByRole('status').textContent).toBe('This file is not a DSA Tracker backup.');
+    expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull();
+    await choose('not json at all');
+    expect(screen.getByRole('status').textContent).toBe('This file is not a DSA Tracker backup.');
+    await choose(backup(2));
+    await click(screen.getByRole('button', { name: 'Replace' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'This backup was made by a newer version of DSA Tracker.',
+    );
+    expect(calls).toHaveLength(1);
+  });
+
+  it('has no axe violations with the restore question open', async () => {
+    await open();
+    await choose(backup(2));
+    const res = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } });
+    expect(res.violations.map((v) => v.id)).toEqual([]);
+  });
+});

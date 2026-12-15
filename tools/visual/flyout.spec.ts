@@ -148,8 +148,11 @@ for (const theme of ['light', 'dark'] as const) {
       const a = await open(ours, `/app.html?theme=${theme}`, 'main.app > [class*="flyout"]');
       // Rows added by product-owner answers after the reference screenshots were taken. They are
       // covered by SettingsView.test.tsx; here they are hidden so the approved rest still compares.
-      // Q-5 (2026-12-15): "Open DSA Tracker when I sign in" under Daily habit.
-      await ours.addStyleTag({ content: '[data-added="q5-sign-in"] { display: none !important; }' });
+      // Q-5 (2026-12-15): "Open DSA Tracker when I sign in" under Daily habit. H-18: the "Your data"
+      // group (backup, restore, CSV) under Appearance.
+      await ours.addStyleTag({
+        content: '[data-added="q5-sign-in"], [data-added="h18-your-data"] { display: none !important; }',
+      });
       const b = await open(
         proto,
         `/explore.html?theme=${theme}`,
