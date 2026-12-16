@@ -114,4 +114,4 @@ There is no network access apart from opening problem links and the optional Cod
 
 ## Credits
 
-The curriculum is Mostafa Saad's **Junior Training Sheet V7.0**. Problem data comes only from the sheet and from the Codeforces API.
+The curriculum is Mostafa Saad's **Junior Training Sheet V7.0**. Problem data comes only from the sheet and from the Codeforces API. The spreadsheet itself isn't in this repository; the app ships the catalog extracted from it (`packages/catalog/data/jts-7.0.json`).

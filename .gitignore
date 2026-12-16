@@ -32,3 +32,7 @@ Thumbs.db
 
 # Claude local settings
 .claude/settings.local.json
+
+# Third-party material kept locally, not in the public repo (tools/verify-package.py LOCAL_ONLY)
+source-data/Junior_Training_Sheet_V7.0.xlsx
+design-reference/

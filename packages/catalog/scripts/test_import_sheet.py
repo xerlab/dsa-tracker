@@ -10,6 +10,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 import import_sheet as imp  # noqa: E402
 
 
+# The sheet itself is not in the public repository (it is Dr. Mostafa Saad's file): the importer
+# runs where a copy is in source-data/. Without it, the committed catalog is what ships.
+HAS_SHEET = os.path.exists(imp.DEFAULT_SHEET)
+
+
+@unittest.skipUnless(HAS_SHEET, "source-data/Junior_Training_Sheet_V7.0.xlsx is not here (kept out of the repo)")
 class Determinism(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
