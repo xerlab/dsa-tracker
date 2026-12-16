@@ -109,3 +109,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · P10 · First Linux CI run on GitHub: LF checkouts (.gitattributes), a11y contrast measured after fades end (WebKitGTK was mid-fade), PHASE-0 script path fixed · (this commit)
 2026-12-15 · Later · Linux flyout opens in the panel corner (top-right under GNOME's bar), through XWayland on Wayland (H-23) · (this commit)
 2026-12-15 · P10 · Version 0.1.9 (Linux flyout placement) · (this commit)
+2026-12-16 · Docs · README rewritten as the project page; the handoff text moved to docs/HANDOFF.md · (this commit)
