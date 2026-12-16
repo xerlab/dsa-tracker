@@ -1,5 +1,9 @@
 # DSA Tracker: design-to-development handoff package (v2)
 
+<p align="center">
+  <img src="screenshots/dark/01-tray-expanded-default.png" alt="DSA Tracker flyout in the dark theme: Problems by level and topic, the History year view, and the Actions Card with the timer" width="480">
+</p>
+
 This package holds everything needed to build the **production** DSA Tracker desktop app (a Windows and Linux system-tray app, Ubuntu first, extensible to macOS, distributed through the Microsoft Store as MSIX) from the approved design and prototype. It also contains the plan, tracking and rules that let Claude Code develop it **end to end, phase by phase**.
 
 ## Start in 3 steps
