@@ -114,3 +114,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-18 · P10 · New app and tray icon: a five-node binary tree in one colour (H-24), all sizes generated · (this commit)
 2026-12-18 · P10 · Version 0.1.10 (new icon, in bright blue) · (this commit)
 2026-12-18 · Later · Solve now: any problem from the grid on the card, apart from the daily plan and session (H-25) · (this commit)
+2026-12-18 · P10 · Version 0.1.11 (Solve now) · (this commit)
