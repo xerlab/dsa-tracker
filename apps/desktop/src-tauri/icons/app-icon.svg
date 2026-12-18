@@ -1,7 +1,9 @@
-<!-- App icon (H-15): Fluent System Icons "organization" filled (@fluentui/svg-icons, MIT), a tree
-     of three connected nodes, in the Sky accent on a transparent background. Regenerate the sizes
-     with `npx tauri icon src-tauri/icons/app-icon.svg` from apps/desktop. The tray uses
-     tray/*.svg instead (white or black, following the taskbar). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="1.5 1.5 21 21">
-  <g fill="#1F5FA8"><path d="M8 5.75a3.75 3.75 0 1 1 4.5 3.68v2.07h3.25c1.24 0 2.25 1 2.25 2.25v.82a3.75 3.75 0 1 1-1.5 0v-.82a.75.75 0 0 0-.75-.75h-8a.75.75 0 0 0-.75.75v.82a3.75 3.75 0 1 1-1.5 0v-.82c0-1.24 1-2.25 2.25-2.25H11V9.43a3.75 3.75 0 0 1-3-3.68"/></g>
+<!-- App icon (H-24): an original binary tree of five equal nodes, in the Sky accent on a transparent
+     background. Regenerate the sizes with `npx tauri icon src-tauri/icons/app-icon.svg` from
+     apps/desktop. The tray uses tray/*.svg instead (white or black, following the taskbar). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0.55 0.8 22.4 22.4">
+  <g fill="#1F5FA8" stroke="#1F5FA8">
+    <path d="M19.6 12 13.4 4.4 7.6 12 3.9 19.6M7.6 12 12 19.6" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+    <g stroke="none"><circle cx="13.4" cy="4.4" r="2.6"/><circle cx="7.6" cy="12" r="2.6"/><circle cx="19.6" cy="12" r="2.6"/><circle cx="3.9" cy="19.6" r="2.6"/><circle cx="12" cy="19.6" r="2.6"/></g>
+  </g>
 </svg>

@@ -111,3 +111,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-15 · P10 · Version 0.1.9 (Linux flyout placement) · (this commit)
 2026-12-16 · Docs · README rewritten as the project page; the handoff text moved to docs/HANDOFF.md · (this commit)
 2026-12-16 · Docs · The sheet .xlsx and the Mawaqeet design zip are kept locally, out of the public repo (catalog tests skip without the sheet; verify-package knows the local-only paths) · (this commit)
+2026-12-18 · P10 · New app and tray icon: a five-node binary tree in one colour (H-24), all sizes generated · (this commit)
