@@ -1,8 +1,8 @@
-<!-- App icon (H-24): an original binary tree of five equal nodes, in the Sky accent on a transparent
+<!-- App icon (H-24): an original binary tree of five equal nodes, in bright blue on a transparent
      background. Regenerate the sizes with `npx tauri icon src-tauri/icons/app-icon.svg` from
      apps/desktop. The tray uses tray/*.svg instead (white or black, following the taskbar). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0.55 0.8 22.4 22.4">
-  <g fill="#1F5FA8" stroke="#1F5FA8">
+  <g fill="#3B8FE4" stroke="#3B8FE4">
     <path d="M19.6 12 13.4 4.4 7.6 12 3.9 19.6M7.6 12 12 19.6" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
     <g stroke="none"><circle cx="13.4" cy="4.4" r="2.6"/><circle cx="7.6" cy="12" r="2.6"/><circle cx="19.6" cy="12" r="2.6"/><circle cx="3.9" cy="19.6" r="2.6"/><circle cx="12" cy="19.6" r="2.6"/></g>
   </g>
