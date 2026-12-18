@@ -31,7 +31,7 @@ function Harness({
   platform: FakePlatform;
   store: MemoryDomainStore;
 }) {
-  const { view, flash, handlers, judgeAccept, revise } = useActionsCard({
+  const { view, flash, handlers, judgeAccept, revise, solveNow } = useActionsCard({
     tracker,
     catalog,
     platform,
@@ -40,6 +40,7 @@ function Harness({
   useEffect(() => {
     judgeRef.current = judgeAccept;
     reviseRef.current = revise;
+    solveRef.current = solveNow;
   });
   if (!view) return <p>No problems today</p>;
   return <ActionsCard view={view} flash={flash} handlers={handlers} theme="light" onToggleTheme={() => {}} />;
@@ -47,6 +48,8 @@ function Harness({
 
 /** The controller's Codeforces entry point (H-17), from the last render. */
 const judgeRef: { current: ((a: JudgeAccept) => Promise<void>) | null } = { current: null };
+/** "Solve now" in the Problems grid (H-25). */
+const solveRef: { current: ((problemId: string) => Promise<void>) | null } = { current: null };
 /** The Revision tab's entry point (H-19). */
 const reviseRef: { current: ((problemId: string) => Promise<void>) | null } = { current: null };
 
@@ -207,6 +210,53 @@ describe('Actions Card', () => {
     expect(rev.state.revision).toBe(true);
     expect(tracker.ledger.byProblem.get(ids[0]!)!.attempts).toHaveLength(2);
     expect(tracker.status.firstAccepted(ids[0]!)).toBe(TODAY);
+  });
+
+  it('H-25: Solve now pauses the planned problem, runs apart from the session, and goes back', async () => {
+    const { store, tracker, platform, ids, names } = await setup();
+    const p = catalog.placements.find((x) => x.level === 'C1' && !ids.includes(x.problemId) && x.url)!;
+    const solve = () =>
+      act(async () => {
+        await solveRef.current!(p.problemId);
+      });
+    await click(btn('Next problem')); // the second problem of the plan
+    await click(btn(/^Start problem/));
+    await jump(store, 5 * MIN);
+    const opened = platform.calls.length;
+    await solve();
+    await flush();
+    // Ready on the card: labelled, nothing started or opened; the planned one is paused, not deferred.
+    expect(status()).toBe(`${names[1]} paused · 5 min kept`);
+    expect(tracker.attemptOf(ids[1]!)!.state.phase).toBe('paused');
+    expect(tracker.attemptOf(p.problemId)).toBeUndefined();
+    expect(platform.calls.length).toBe(opened);
+    expect(screen.getByText('Extra')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Next problem/ })).toBeNull();
+    await click(btn(/^Start problem/));
+    await jump(store, 10 * MIN);
+    expect(screen.getByTitle('Extra practice today: 10 min').textContent).toBe('0:10:00');
+    // Back to today and in again: both keep their time.
+    await click(btn('Back to today’s plan'));
+    expect(tracker.attemptOf(p.problemId)!.state.phase).toBe('paused');
+    expect(tracker.sessionRunningMs(store.clock.now())).toBe(5 * MIN);
+    expect(btn(/^Resume timer/)).toBeTruthy();
+    expect(screen.queryByText('Back to today’s plan')).toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(400); // the slide ends
+    });
+    await solve();
+    await flush();
+    await click(btn('Mark accepted'));
+    expect(status()).toContain(`${p.name} accepted · 10 min`);
+    await act(async () => {
+      vi.advanceTimersByTime(650 + 400);
+    });
+    // Back on the planned problem it left; the daily target is untouched.
+    expect(screen.getByLabelText(/^Session: 0 of 3 accepted.*\+1 extra$/)).toBeTruthy();
+    expect(btn(/^Resume timer/)).toBeTruthy();
+    await click(btn('Undo'));
+    expect(tracker.attemptOf(p.problemId)!.state.phase).toBe('paused');
+    expect(btn('Back to today’s plan')).toBeTruthy();
   });
 
   it('H-20: Codeforces verdicts show the latest one with a try trail; the timer keeps running', async () => {

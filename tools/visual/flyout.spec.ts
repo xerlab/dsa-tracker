@@ -153,7 +153,7 @@ for (const theme of ['light', 'dark'] as const) {
       // H-19: the Revision item of the Problems block's switch. H-21: History's year list and Today.
       await ours.addStyleTag({
         content:
-          '[data-added="q5-sign-in"], [data-added="h18-your-data"], [data-added="h17-codeforces"], [data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"], [data-added="h22-open"] { display: none !important; }',
+          '[data-added="q5-sign-in"], [data-added="h18-your-data"], [data-added="h17-codeforces"], [data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"], [data-added="h22-open"], [data-added="h25-solve"] { display: none !important; }',
       });
       const b = await open(
         proto,

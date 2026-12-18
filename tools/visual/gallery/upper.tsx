@@ -130,6 +130,7 @@ function Ours() {
       // H-21: ?firstDay=YYYY-MM-DD shows the year list (not in the reference screenshots)
       firstDay={params.get('firstDay')}
       onOpenProblem={() => {}}
+      onSolveNow={() => {}}
     />
   );
 }

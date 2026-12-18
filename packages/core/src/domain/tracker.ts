@@ -4,14 +4,22 @@
  * single Undo window (G-11) and listeners (BR-15: one source of progress data) up to date.
  */
 import type { Catalog } from '../catalog/model';
-import { applyEvent, canApply, canUndo, initialAttempt, isRunning, type AttemptState } from './attempt';
+import {
+  applyEvent,
+  canApply,
+  canUndo,
+  countedIntervals,
+  initialAttempt,
+  isRunning,
+  type AttemptState,
+} from './attempt';
 import { buildLedger, currentAttempt, type Ledger } from './ledger';
-import { buildPlan, removeFromPlan, type PlanItem } from './plan';
+import { buildPlan, initialIndex, isExtra, removeFromPlan, type PlanItem } from './plan';
 import { statusIndex, type Challenge, type StatusIndex } from './progress';
 import { openSession, sessionAccepted, sessionEnded, sessionMs, sessionOutlivedItsDay } from './session';
 import { mergeSettings, targetFor, type Settings, type SettingsKey } from './settings';
 import type { DomainStore } from './store';
-import { intervalMs, localDate } from './time';
+import { intervalMs, localDate, splitByDay } from './time';
 import type { Attempt, DomainEvent, EventType, Session, SolvePhase, Stamp } from './types';
 
 /** G-11: one 6-second Undo flash for every undoable event. */
@@ -121,13 +129,43 @@ export class Tracker {
   }
   /**
    * H-19: the problem was chosen for revision today, it is solved, and no revision attempt has begun:
-   * the card shows it in Ready and the next start (or ✓) opens a new revision attempt.
+   * the card shows it in Ready and the next start (or ✓) opens a new revision attempt. A revision
+   * finished on an earlier day is over: choosing the problem again begins another.
    */
   revisionDue(problemId: string): boolean {
-    const today = this.plan(localDate(this.lastNow.wall));
-    if (!today.some((x) => x.problemId === problemId && x.origin === 'revision')) return false;
+    const date = localDate(this.lastNow.wall);
+    const item = this.plan(date).find((x) => x.problemId === problemId);
+    if (item?.origin !== 'revision' && item?.origin !== 'extra-revision') return false;
     const latest = currentAttempt(this.ledger.byProblem.get(problemId));
-    return !!latest && !latest.state.revision && this.status.done(problemId);
+    if (!latest || !this.status.done(problemId)) return false;
+    const { revision, acceptedAt } = latest.state;
+    return !revision || (!!acceptedAt && localDate(acceptedAt.wall) !== date);
+  }
+  /** H-25: the problem is an extra today (chosen with "Solve now", outside the plan). */
+  isExtraToday(problemId: string): boolean {
+    return this.plan(localDate(this.lastNow.wall)).some((x) => x.problemId === problemId && isExtra(x));
+  }
+  /** H-25: extras first accepted on `date`; they are left out of the daily target. */
+  extrasAccepted(date: string): number {
+    return this.plan(date).filter((x) => isExtra(x) && this.status.firstAccepted(x.problemId) === date)
+      .length;
+  }
+  /** H-25: running ms spent on `date`'s extras that day (kept apart from the session's time). */
+  extraMs(date: string, now: Stamp | null): number {
+    let ms = 0;
+    for (const x of this.plan(date))
+      if (isExtra(x))
+        for (const { state } of this.ledger.byProblem.get(x.problemId)?.attempts ?? [])
+          for (const iv of countedIntervals(state, now))
+            for (const part of splitByDay(iv.from.wall, iv.ms)) if (part.date === date) ms += part.ms;
+    return ms;
+  }
+  /** Where the card opens: the extra being timed last, if any (H-25), else the plan's first open item. */
+  openingIndex(date: string): number {
+    const plan = this.plan(date);
+    const timed = this.timedAttempt()?.problemId;
+    const at = plan.findIndex((x) => isExtra(x) && x.problemId === timed);
+    return at >= 0 ? at : initialIndex(plan, this.status);
   }
   /** The attempt running now, if any (only one runs at a time). */
   running(): { attempt: Attempt; state: AttemptState } | undefined {
@@ -164,9 +202,11 @@ export class Tracker {
     const cur = this.attemptOf(problemId);
     const phase = cur && !this.isFresh(cur.state) ? cur.state.phase : 'ready';
     if (phase === 'running') return this.emit(problemId, 'pause', { reason: 'user' });
-    if (phase === 'paused') return this.emit(problemId, 'resume');
-    if (phase === 'ready' || phase === 'deferred') return this.emit(problemId, 'start');
-    throw new GuardError(`toggle not allowed while ${phase}`);
+    if (phase === 'accepted') throw new GuardError(`toggle not allowed while ${phase}`);
+    // Only one timer runs at a time.
+    const other = this.running();
+    if (other) await this.emit(other.attempt.problemId, 'pause', { reason: 'user' });
+    return this.emit(problemId, phase === 'paused' ? 'resume' : 'start');
   }
 
   /** ✓ (FR-13); clicking the filled ✓ again undoes the acceptance (FR-14, G-2). */
@@ -228,12 +268,21 @@ export class Tracker {
     return out;
   }
 
-  /** H-20: the attempt being timed, if any: its problem and when it began (epoch ms). */
+  /**
+   * H-20: the attempt being timed, if any: its problem and when it began (epoch ms). The running one,
+   * else the one paused last (H-25 leaves a problem paused while another is solved).
+   */
   timedAttempt(): { problemId: string; sinceMs: number } | null {
-    for (const { attempt, state } of this.ledger.attempts.values())
-      if ((state.phase === 'running' || state.phase === 'paused') && this.isTiming(attempt.problemId))
-        return { problemId: attempt.problemId, sinceMs: Date.parse(attempt.createdAt) };
-    return null;
+    let best: { attempt: Attempt; state: AttemptState } | null = null;
+    for (const x of this.ledger.attempts.values()) {
+      if (!this.isTiming(x.attempt.problemId)) continue;
+      if (x.state.phase === 'running') {
+        best = x;
+        break;
+      }
+      if (x.state.phase === 'paused' && (!best || x.state.seq > best.state.seq)) best = x;
+    }
+    return best && { problemId: best.attempt.problemId, sinceMs: Date.parse(best.attempt.createdAt) };
   }
 
   /** Whether the problem's attempt is running or paused. */
@@ -290,15 +339,32 @@ export class Tracker {
    */
   async revise(date: string, problemId: string): Promise<number> {
     const plan = [...(await this.ensurePlan(date))];
-    const origin = this.status.done(problemId) ? 'revision' : 'resume';
+    const done = this.status.done(problemId);
     const at = plan.findIndex((x) => x.problemId === problemId);
     if (at >= 0) {
-      if (origin === 'revision' && plan[at]!.origin !== 'revision') {
+      // An extra stays an extra (H-25), so it still counts apart from the plan.
+      const origin = isExtra(plan[at]!) ? 'extra-revision' : 'revision';
+      if (done && plan[at]!.origin !== origin) {
         plan[at] = { ...plan[at]!, origin };
         await this.savePlan(date, plan);
       }
       return at;
     }
+    return this.addToday(date, problemId, done ? 'revision' : 'resume');
+  }
+
+  /**
+   * H-25 "Solve now": put any problem of the sheet on the card, apart from today's plan. One that is in
+   * the plan already keeps its place there; a solved one is revised. Returns its index.
+   */
+  async solveNow(date: string, problemId: string): Promise<number> {
+    const plan = await this.ensurePlan(date);
+    if (plan.some((x) => x.problemId === problemId)) return this.revise(date, problemId);
+    return this.addToday(date, problemId, this.status.done(problemId) ? 'extra-revision' : 'extra');
+  }
+
+  private async addToday(date: string, problemId: string, origin: PlanItem['origin']): Promise<number> {
+    const plan = this.plan(date);
     const globalSeq = this.catalog.problem(problemId).placements[0]!.globalSeq;
     await this.savePlan(date, [...plan, { seq: plan.length, problemId, globalSeq, origin }]);
     return plan.length;
@@ -353,7 +419,16 @@ export class Tracker {
 
   /** Make sure today's plan exists (built once per day in sheet order, then stored). */
   async ensurePlan(date: string): Promise<readonly PlanItem[]> {
-    if (!this.plans[date]) await this.savePlan(date, buildPlan(this.catalog, this.status));
+    if (!this.plans[date]) {
+      // H-25: an extra still running at the day change stays reachable on the card.
+      const id = this.running()?.attempt.problemId;
+      const extra = id !== undefined && this.isExtraOn(id);
+      await this.savePlan(
+        date,
+        buildPlan(this.catalog, this.status, extra ? { exclude: new Set([id]) } : {}),
+      );
+      if (extra) await this.addToday(date, id, 'extra');
+    }
     return this.plan(date);
   }
 
@@ -363,6 +438,16 @@ export class Tracker {
   }
 
   /* ------------------------------ internals ---------------------------- */
+
+  /** The problem was an extra on the last day that planned it. */
+  private isExtraOn(problemId: string): boolean {
+    const last = Object.keys(this.plans)
+      .sort()
+      .reverse()
+      .map((d) => this.plans[d]!.find((x) => x.problemId === problemId))
+      .find((x) => x !== undefined);
+    return !!last && isExtra(last);
+  }
 
   /** A reset attempt is spent: the next start creates a new attempt with a fresh target. */
   private isFresh(s: AttemptState) {
@@ -381,6 +466,7 @@ export class Tracker {
     if (!canApply(probe, type)) throw new GuardError(`${type} not allowed while ${probe.phase}`);
     if (
       opts.session !== false &&
+      !this.isExtraToday(problemId) && // H-25: extras belong to no session
       (type === 'start' || type === 'accept' || (type === 'resume' && this.newDay()))
     )
       await this.ensureSession();
@@ -456,7 +542,9 @@ export class Tracker {
       type,
       payload,
       undoesSeq,
-      sessionId: this.currentSession()?.id ?? null,
+      sessionId: this.isExtraToday((attempt ?? newAttempt)!.problemId)
+        ? null
+        : (this.currentSession()?.id ?? null),
       runningAfter: isRunning(next),
     });
     if (!attempt) this.attempts = [...this.attempts, res.attempt];

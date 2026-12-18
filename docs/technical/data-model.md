@@ -89,7 +89,7 @@ CREATE TABLE attempt_event (
   undoes_seq INTEGER                  -- compensating event for Undo
 );
 CREATE TABLE heartbeat (attempt_id TEXT PRIMARY KEY, at_wall TEXT, at_mono_ms INTEGER, boot_id TEXT); -- ≥1 Hz while running
-CREATE TABLE plan_item (date TEXT, seq INT, problem_id TEXT, origin TEXT, PRIMARY KEY(date, seq));    -- OQ-1; origin: sheet | revision | resume (H-19)
+CREATE TABLE plan_item (date TEXT, seq INT, problem_id TEXT, origin TEXT, PRIMARY KEY(date, seq));    -- OQ-1; origin: sheet | revision | resume (H-19) | extra | extra-revision (H-25: outside the plan; their events have no session_id)
 CREATE TABLE lesson_watched (video_id TEXT PRIMARY KEY, watched_at TEXT);
 CREATE TABLE challenge (
   id TEXT PRIMARY KEY, kind TEXT CHECK (kind IN ('level','topic','topicLevel')),

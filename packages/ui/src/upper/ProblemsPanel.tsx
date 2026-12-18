@@ -22,6 +22,7 @@ import {
   subtopicsOf,
   topicList,
   UNTAGGED,
+  isDoneRow,
   type ChallengeScope,
   type ProblemRow,
   type RevisionRow,
@@ -53,6 +54,8 @@ export interface ProblemsPanelProps {
   onChallenge?: (scope: ChallengeScope) => void;
   /** H-22: open the selected problem's page (its link shows beside the problem's line). */
   onOpenProblem?: (url: string, judge: string) => void;
+  /** H-25: put the selected problem on the card, apart from today's plan. */
+  onSolveNow?: (problemId: string) => void;
   /** H-19: the Revision tab's problems, and putting one on the card. */
   revision?: readonly RevisionRow[];
   onRevise?: (problemId: string) => void;
@@ -73,6 +76,7 @@ export function ProblemsPanel({
   revision = [],
   onRevise,
   onOpenProblem,
+  onSolveNow,
 }: ProblemsPanelProps) {
   const label = (t: string) => topicLabel(t);
   const [area, setArea] = useState<ProblemsArea>(initialArea);
@@ -490,7 +494,9 @@ export function ProblemsPanel({
       <div className={`${u.below} ${u.belowFixed}`}>
         {area === 'revise' ? null : focus && area === 'practice' ? (
           <div className={`${u.summary} ${u.hoverLine}`}>
-            <span className={u.hoverName}>{focus.name}</span>
+            <span className={u.hoverName} title={focus.name}>
+              {focus.name}
+            </span>
             <span className={u.sep} />
             <span>{mode === 'topic' ? focus.level : label(focus.topic)}</span>
             <span className={u.sep} />
@@ -501,6 +507,23 @@ export function ProblemsPanel({
               {focus.minutes ? ` · ${hm(focus.minutes)}` : ''}
               {focus.via ? ` · ${S.viaCodeforces}` : ''}
             </span>
+            {focus.i === selected && onSolveNow && (
+              <span data-added="h25-solve">
+                {focus.problemId === currentProblemId ? (
+                  <span className={u.onCard}>{S.onTheCard}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${u.openProblem} ${u.solveNow}`}
+                    onClick={() => onSolveNow(focus.problemId)}
+                    title={M.solveNowTip(focus.name)}
+                  >
+                    <Icon name="play" size={12} />
+                    {isDoneRow(focus) ? S.solveAgain : S.solveNow}
+                  </button>
+                )}
+              </span>
+            )}
             {focus.i === selected && focus.url && onOpenProblem && (
               <button
                 type="button"

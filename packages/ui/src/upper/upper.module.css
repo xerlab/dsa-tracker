@@ -823,3 +823,14 @@
 .openProblem:hover {
   background: var(--hover);
 }
+
+/* H-25: solve the selected problem now, apart from today's plan */
+.solveNow {
+  background: var(--ramp-1);
+  color: var(--fg1);
+  font-weight: 500;
+}
+.onCard {
+  margin-inline-start: 4px;
+  color: var(--acc);
+}

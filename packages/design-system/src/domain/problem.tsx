@@ -130,9 +130,17 @@ export function ProblemTitle({
 }
 
 /** ⏱ icon + H:MM:SS in fg3, tabular numbers. */
-export function SessionTimer({ seconds, running }: { seconds: number; running?: boolean }) {
+export function SessionTimer({
+  seconds,
+  running,
+  title = M.practiceSession(spokenDuration(seconds), running),
+}: {
+  seconds: number;
+  running?: boolean;
+  title?: string;
+}) {
   return (
-    <span className={s.session} title={M.practiceSession(spokenDuration(seconds), running)}>
+    <span className={s.session} title={title}>
       <Icon name="clock" size={12} />
       <span className="ds-ltr-isolate">{formatDuration(seconds, { forceHours: true })}</span>
     </span>

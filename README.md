@@ -25,6 +25,7 @@ No dialogs while you solve, no sounds, no streak badges. The app lives in the tr
 ### Problems: Learning, Practicing and Revision
 
 - **Practicing** shows every problem as a box, **by level** or **by topic**, coloured by status. Click a box to see its name, topic, judge and status, and open it directly.
+- **Solve now** puts any problem on the card, outside today's plan. It's timed and recorded like the others, but kept apart from the daily target.
 - **Learning** follows the order the sheet teaches each topic's subtopics, with "Next up".
 - **Revision** lists problems you deferred, solved with help, or solved slowly (more than twice the target). Choose one to put it on the card again.
 - **Challenges**, e.g. "Finish level C1 in 4 weeks", show a daily pace and how much is left.

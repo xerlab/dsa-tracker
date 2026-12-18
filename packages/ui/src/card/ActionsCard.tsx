@@ -36,7 +36,7 @@ export interface Flash {
   id: number;
   text: string;
   tone: 'neutral' | 'acc' | 'ok' | 'attention';
-  icon: 'defer' | 'forward' | 'video' | 'check' | 'undo' | 'lesson' | 'warning';
+  icon: 'defer' | 'forward' | 'video' | 'check' | 'undo' | 'lesson' | 'warning' | 'pause';
   /** The inline action: "Undo" for undoable events, "Copy link" for EC-1. */
   action?: { label: string; run: () => void };
 }
@@ -48,6 +48,8 @@ export interface CardHandlers {
   onOpenTitle(): void;
   onPrev(): void;
   onNext(): void;
+  /** H-25: from an extra problem back to today's plan. */
+  onBackToPlan?(): void;
   onReset(): void;
   onPhase(p: SolvePhase): void;
   onMenu(k: MenuKey): void;
@@ -217,11 +219,22 @@ function ModeToggle({
   );
 }
 
-function SessionRing({ done, target, minutes }: { done: number; target: number; minutes: number }) {
+function SessionRing({
+  done,
+  target,
+  minutes,
+  extra,
+}: {
+  done: number;
+  target: number;
+  minutes: number;
+  /** H-25: problems solved today outside the plan; named in the tooltip, not in the ring. */
+  extra: number;
+}) {
   const pct = Math.min(1, target ? done / target : 0) * 100;
   const complete = done >= target;
   const color = complete ? 'var(--ok-fg)' : 'var(--acc)';
-  const label = M.sessionLabel(done, target, complete, minutes);
+  const label = `${M.sessionLabel(done, target, complete, minutes)}${extra ? `, ${M.plusExtra(extra)}` : ''}`;
   return (
     <span className={c.ringTipWrap} tabIndex={0} aria-label={label}>
       <span className={c.ringBox} style={{ width: 18, height: 18 }}>
@@ -234,12 +247,27 @@ function SessionRing({ done, target, minutes }: { done: number; target: number; 
         <b>{R.ofAccepted(done, target)}</b>
         <span>{complete ? S.todaysTargetReached : M.toGo(target - done)}</span>
         <span>{R.minPractised(minutes)}</span>
+        {extra > 0 && <span>{M.plusExtra(extra)}</span>}
       </span>
     </span>
   );
 }
 
 function Switcher({ v, h }: { v: CardView; h: CardHandlers }) {
+  if (v.extra)
+    return (
+      <button
+        type="button"
+        className={`${c.outBtn} ${c.backBtn}`}
+        disabled={v.position.of === 0}
+        onClick={() => h.onBackToPlan?.()}
+        aria-label={S.backToPlan}
+        title={S.backToPlan}
+      >
+        <Icon name="chevronLeft" size={14} />
+        {S.today}
+      </button>
+    );
   const nextHi = v.phase === 'accepted' && v.canNext ? 'true' : undefined;
   const nextLabel =
     v.phase === 'untouched' || v.phase === 'accepted' ? S.nextProblem : S.nextProblemDefersThisOne;
@@ -278,6 +306,7 @@ const flashIcon: Record<Flash['icon'], IconName> = {
   undo: 'undo',
   lesson: 'lesson',
   warning: 'warning',
+  pause: 'pause',
 };
 const toneColor = (t: Flash['tone']) =>
   t === 'ok' ? 'var(--ok-fg)' : t === 'acc' ? 'var(--acc)' : t === 'attention' ? 'var(--rose)' : 'var(--fg3)';
@@ -558,6 +587,11 @@ export function ActionsCard({
     : S.knowledgeProblemPractisesALesson;
   const badges = (
     <>
+      {v.extra && (
+        <Tag tone="acc" title={S.extraTip}>
+          {S.extra}
+        </Tag>
+      )}
       {p.kind === 'easier' && <KindTag kind="easier" />}
       {v.assisted && v.phase !== 'untouched' && (
         <Tag tone="acc" title={S.aSolutionVideoOrOther}>
@@ -680,11 +714,20 @@ export function ActionsCard({
         <span className={c.barRight}>
           <Switcher v={v} h={h} />
           <span className={c.dotSep} aria-hidden="true" />
-          <SessionTimer seconds={secOf(v.sessionMs)} running={v.sessionRunning} />
+          {v.extra ? (
+            <SessionTimer
+              seconds={secOf(v.extraMs ?? 0)}
+              running={v.sessionRunning}
+              title={M.extraTime(spokenDuration(secOf(v.extraMs ?? 0)))}
+            />
+          ) : (
+            <SessionTimer seconds={secOf(v.sessionMs)} running={v.sessionRunning} />
+          )}
           <SessionRing
             done={v.acceptedToday}
             target={v.dailyTarget}
             minutes={Math.floor(v.sessionMs / 60_000)}
+            extra={v.extraToday ?? 0}
           />
         </span>
       </div>

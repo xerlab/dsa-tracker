@@ -17,12 +17,14 @@ function Harness({
   onChallenge,
   onRevise,
   onOpenProblem,
+  onSolveNow,
 }: {
   tracker: Tracker;
   store: MemoryDomainStore;
   onChallenge?: (s: ChallengeScope) => void;
   onRevise?: (id: string) => void;
   onOpenProblem?: (url: string, judge: string) => void;
+  onSolveNow?: (id: string) => void;
 }) {
   const data = useUpperArea({ tracker, catalog, clock: { now: () => store.clock.now() } });
   return (
@@ -36,6 +38,7 @@ function Harness({
       {...(onChallenge ? { onChallenge } : {})}
       {...(onRevise ? { onRevise } : {})}
       {...(onOpenProblem ? { onOpenProblem } : {})}
+      {...(onSolveNow ? { onSolveNow } : {})}
     />
   );
 }
@@ -211,6 +214,38 @@ describe('Problems · open link (H-22)', () => {
     const other = [...cells()].find((c) => c !== cell)!;
     fireEvent.mouseEnter(other);
     expect(problems().queryByRole('button', { name: 'Open problem' })).toBeNull();
+  });
+});
+
+describe('Problems · Solve now (H-25)', () => {
+  it('a clicked box offers Solve now, Solve again when solved, and says when it is on the card', async () => {
+    const store = new MemoryDomainStore(new ManualClock('2026-12-07T19:00:00.000+02:00'));
+    const tracker = await Tracker.open(store, catalog);
+    const onSolve = vi.fn();
+    render(<Harness tracker={tracker} store={store} onSolveNow={onSolve} />);
+    await flush();
+    const inC1 = catalog.placements.filter((x) => x.level === 'C1');
+    const p = inC1.find((x) => x.problemId !== 'UVA10168')!;
+    const pick = (name: string) => {
+      const cell = [
+        ...screen
+          .getByRole('region', { name: 'Problems' })
+          .querySelectorAll('button[aria-pressed][aria-label]'),
+      ].find((c) => c.getAttribute('aria-label')!.startsWith(`${name} ·`))!;
+      fireEvent.click(cell);
+      fireEvent.mouseLeave(cell.closest('[style]')!);
+    };
+    pick(p.name);
+    expect(onSolve).not.toHaveBeenCalled(); // the box only selects (G-16)
+    fireEvent.click(problems().getByRole('button', { name: 'Solve now' }));
+    expect(onSolve).toHaveBeenCalledWith(p.problemId);
+    await act(async () => {
+      await tracker.accept(p.problemId);
+    });
+    expect(problems().getByRole('button', { name: 'Solve again' })).toBeTruthy();
+    pick(inC1.find((x) => x.problemId === 'UVA10168')!.name);
+    expect(problems().getByText('On the card')).toBeTruthy();
+    expect(problems().queryByRole('button', { name: /^Solve/ })).toBeNull();
   });
 });
 

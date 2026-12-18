@@ -113,3 +113,4 @@ One line per completed task: `YYYY-MM-DD · P<n>.<task> · <what> · <commit sha
 2026-12-16 · Docs · The sheet .xlsx and the Mawaqeet design zip are kept locally, out of the public repo (catalog tests skip without the sheet; verify-package knows the local-only paths) · (this commit)
 2026-12-18 · P10 · New app and tray icon: a five-node binary tree in one colour (H-24), all sizes generated · (this commit)
 2026-12-18 · P10 · Version 0.1.10 (new icon, in bright blue) · (this commit)
+2026-12-18 · Later · Solve now: any problem from the grid on the card, apart from the daily plan and session (H-25) · (this commit)

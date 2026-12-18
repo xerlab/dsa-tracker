@@ -203,6 +203,12 @@ export const S = {
   todaysTargetReached: 'Today’s target reached',
   // H-22
   openProblem: 'Open problem',
+  // H-25
+  solveNow: 'Solve now',
+  solveAgain: 'Solve again',
+  extra: 'Extra',
+  extraTip: 'Outside today’s plan: counted in History and progress, not in today’s target',
+  backToPlan: 'Back to today’s plan',
   // H-21
   historyYear: 'Year',
   backToToday: 'Back to the current half-year and today',
@@ -311,6 +317,11 @@ export const M = {
     `${topic}${level ? ` · ${level}` : ''}: ${done} of ${n}`,
   startChallenge: (title: string) => `Start a challenge: ${title}`,
   topicLevel: (topic: string, level: string | null) => (level ? `${topic} · ${level}` : topic),
+  // H-25
+  solveNowTip: (name: string) => `Put ${name} on the card, apart from today’s plan`,
+  pausedKept: (name: string, kept: string) => `${name} paused · ${kept} kept`,
+  extraTime: (duration: string) => `Extra practice today: ${duration}`,
+  plusExtra: (n: number) => `+${n} extra`,
   // H-22
   openOn: (judge: string) => `Open on ${judge}`,
   // H-20: Codeforces verdicts on the card

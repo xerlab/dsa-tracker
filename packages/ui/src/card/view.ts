@@ -7,9 +7,11 @@ import {
   DAILY_TARGET,
   formatDuration,
   SOLVE_PHASES,
+  isExtra,
   isStarting,
   localDate,
   phaseMs,
+  plannedNeighbor,
   runningMs,
   sessionProgress,
   targetFor,
@@ -78,8 +80,14 @@ export interface CardView {
   position: { n: number; of: number };
   canPrev: boolean;
   canNext: boolean;
+  /** Accepted today toward the daily target (extras left out, H-25). */
   acceptedToday: number;
   dailyTarget: number;
+  /** H-25: the problem was chosen with "Solve now", outside today's plan. */
+  extra?: boolean;
+  /** H-25: extras accepted today, and the time spent on them today. */
+  extraToday?: number;
+  extraMs?: number;
   /** All "Watch –" videos the sheet puts right before this problem, and those still unwatched. */
   watchFirst: readonly LessonVideo[];
   pendingVideos: readonly LessonVideo[];
@@ -174,6 +182,10 @@ export function buildCardView(
     compile: t.verdict === 'COMPILATION_ERROR',
   }));
   const lastTry = tries.at(-1);
+  const extra = isExtra(item);
+  const extraToday = tracker.extrasAccepted(today);
+  const running = tracker.running();
+  const planned = plan.filter((x) => !isExtra(x));
   const sp = sessionProgress(tracker.status, catalog.problems.keys(), today, 0, DAILY_TARGET);
 
   return {
@@ -192,12 +204,16 @@ export function buildCardView(
     solvePhase: state?.solvePhase ?? 'read',
     phaseSec,
     sessionMs: tracker.sessionRunningMs(now),
-    sessionRunning: !!tracker.running(),
-    position: { n: i + 1, of: plan.length },
-    canPrev: i > 0,
-    canNext: i < plan.length - 1,
-    acceptedToday: sp.accepted,
+    // The clock shown belongs to the card's kind: the session's, or the extras' own (H-25).
+    sessionRunning: !!running && tracker.isExtraToday(running.attempt.problemId) === extra,
+    position: { n: planned.indexOf(item) + 1, of: planned.length },
+    canPrev: !extra && plannedNeighbor(plan, i, -1) !== null,
+    canNext: !extra && plannedNeighbor(plan, i, 1) !== null,
+    acceptedToday: sp.accepted - extraToday,
     dailyTarget: sp.target,
+    extra,
+    extraToday,
+    extraMs: extra ? tracker.extraMs(today, now) : 0,
     watchFirst,
     pendingVideos: watchFirst.filter((v) => !tracker.watched(v.id)),
   };
@@ -369,7 +385,7 @@ export function menuItems(v: CardView) {
         show: v.elapsedMs > 0 && v.phase !== 'accepted',
         danger: true,
       },
-      { k: 'remove', icon: 'dismiss', label: S.removeFromToday, hint: S.staysInTheSheet, show: true },
+      { k: 'remove', icon: 'dismiss', label: S.removeFromToday, hint: S.staysInTheSheet, show: !v.extra },
     ];
   return items.filter((i) => i.show);
 }

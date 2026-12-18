@@ -72,7 +72,7 @@ async function open(page: Page, theme: string, impl: 'ours' | 'proto') {
   else
     await page.addStyleTag({
       content:
-        '[data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"], [data-added="h22-open"] { display: none !important; }',
+        '[data-added="h19-revision"], [data-added="h21-years"], [data-added="h21-today"], [data-added="h22-open"], [data-added="h25-solve"] { display: none !important; }',
     });
 }
 

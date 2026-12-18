@@ -192,6 +192,15 @@
   color: var(--acc);
 }
 
+/* H-25: from an extra problem back to today's plan, in place of ‹ › */
+.backBtn {
+  flex: none;
+  width: auto;
+  gap: 2px;
+  padding: 0 9px 0 5px;
+  font: inherit;
+}
+
 /* Session ring with its tooltip */
 .miniRing {
   width: 16px;

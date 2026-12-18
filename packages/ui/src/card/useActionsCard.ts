@@ -10,7 +10,9 @@
 import {
   UNDO_WINDOW_MS,
   initialIndex,
+  isExtra,
   localDate,
+  plannedNeighbor,
   spokenDuration,
   type Catalog,
   type DomainEvent,
@@ -53,6 +55,8 @@ export interface ActionsCardController {
   revise(problemId: string): Promise<void>;
   /** H-22: open a problem's page from the Problems grid (a failure shows the card's Copy link note). */
   openProblem(url: string, judge: string): Promise<void>;
+  /** H-25: put a problem from the Problems grid on the card, apart from today's plan (Ready, not started). */
+  solveNow(problemId: string): Promise<void>;
 }
 
 export function useActionsCard(opts: {
@@ -70,12 +74,22 @@ export function useActionsCard(opts: {
   );
 
   const today = localDate(clock.now().wall);
-  const [index, setIndex] = useState(() => initialIndex(tracker.plan(today), tracker.status));
+  const [index, setIndex] = useState(() => tracker.openingIndex(today));
   const [flash, setFlash] = useState<Flash | null>(null);
   const flashId = useRef(0);
   const flashTimer = useRef<number | undefined>(undefined);
   const advanceTimer = useRef<number | undefined>(undefined);
   const [frame, setFrame] = useState(0);
+  /** H-25: the planned problem an extra was chosen from; "Today" goes back to it. */
+  const returnTo = useRef<number | null>(null);
+
+  // H-25: at the day change the plan is new; an extra still running keeps the card.
+  const [planDay, setPlanDay] = useState(today);
+  if (planDay !== today && tracker.plan(today).length > 0) {
+    setPlanDay(today);
+    const at = tracker.openingIndex(today);
+    if (isExtra(tracker.plan(today)[at]!)) setIndex(at);
+  }
 
   const now = clock.now();
   // `version` and `frame` only drive re-rendering; the view is rebuilt from the tracker each time.
@@ -127,16 +141,29 @@ export function useActionsCard(opts: {
     setFlash(null);
   }, []);
 
-  const { handlers, judgeAccept, revise, openProblem } = useMemo(() => {
+  const { handlers, judgeAccept, revise, openProblem, solveNow } = useMemo(() => {
     const cur = () => buildCardView(tracker, catalog, clock.now(), index);
     const plan = () => tracker.plan(localDate(clock.now().wall));
+    /** H-25: where the card goes from an extra: the planned problem it was chosen from. */
+    const planIndex = () => {
+      const p = plan();
+      const r = returnTo.current;
+      return r !== null && p[r] && !isExtra(p[r]) ? r : initialIndex(p, tracker.status);
+    };
+    /** The card's next problem: the plan's next one, or back to the plan from an extra; null at the end. */
+    const nextOf = (v: CardView) => {
+      if (!v.extra) return plannedNeighbor(plan(), v.index, 1);
+      const to = planIndex();
+      return to === v.index || isExtra(plan()[to]!) ? null : to;
+    };
     /**
      * The accept beat for the card's problem (FR-13): flash with Undo, then the next problem in
      * Ready. `viaJudge`: a Codeforces AC did it (H-17).
      */
     const acceptCurrent = async (v: CardView, accept: () => Promise<DomainEvent>, viaJudge: boolean) => {
       const from = v.index;
-      const hasNext = from < plan().length - 1;
+      const next = nextOf(v);
+      const hasNext = next !== null || !!v.extra;
       const e = await accept();
       const time = spokenDuration(Math.floor(v.elapsedMs / 1000));
       showFlash({
@@ -161,10 +188,10 @@ export function useActionsCard(opts: {
         },
       });
       // Auto-advance after the beat: the next problem in Ready, its timer NOT started (BR-6).
-      if (hasNext) {
+      if (next !== null) {
         window.clearTimeout(advanceTimer.current);
         advanceTimer.current = window.setTimeout(
-          () => setIndex((i) => (i === from ? from + 1 : i)),
+          () => setIndex((i) => (i === from ? next : i)),
           reducedMotion() ? 0 : ACCEPT_BEAT_MS,
         );
       }
@@ -203,11 +230,48 @@ export function useActionsCard(opts: {
       });
     };
 
-    const move = async (to: number) => {
+    /** H-25: leaving for an extra, or from one, pauses a running timer (it is not deferred). */
+    const park = async (v: CardView) => {
+      if (v.phase !== 'opening' && v.phase !== 'solving') return clearFlash();
+      await tracker.toggle(v.problem.problemId);
+      showFlash({
+        text: M.pausedKept(v.problem.name, spokenDuration(Math.floor(v.elapsedMs / 1000))),
+        tone: 'neutral',
+        icon: 'pause',
+      });
+    };
+
+    const goTo = (to: number) => {
+      window.clearTimeout(advanceTimer.current);
+      setIndex(to);
+    };
+
+    const backToPlan = async () => {
       const v = cur();
-      if (!v || to < 0 || to >= plan().length || to === v.index) return;
+      const to = v && nextOf(v);
+      if (!v?.extra || to === null) return;
+      await park(v);
+      goTo(to);
+    };
+
+    const solveNow = async (problemId: string) => {
+      const v = cur();
+      const to = await tracker.solveNow(localDate(clock.now().wall), problemId);
+      if (v) {
+        if (to === v.index) return;
+        if (!v.extra) returnTo.current = v.index;
+        await park(v);
+      }
+      goTo(to);
+    };
+
+    const move = async (to: number | null) => {
+      const v = cur();
+      if (!v || to === null || to === v.index) return;
       const from = v.index;
-      if (v.phase === 'opening' || v.phase === 'solving' || v.phase === 'paused') {
+      if (v.extra) {
+        await park(v);
+      } else if (v.phase === 'opening' || v.phase === 'solving' || v.phase === 'paused') {
         await leaveWithFlash(v, from);
       } else if (v.phase === 'untouched' && to > from) {
         showFlash({
@@ -225,8 +289,7 @@ export function useActionsCard(opts: {
       } else {
         clearFlash();
       }
-      window.clearTimeout(advanceTimer.current);
-      setIndex(to);
+      goTo(to);
     };
 
     const reset = async () => {
@@ -299,8 +362,9 @@ export function useActionsCard(opts: {
         const v = cur();
         if (v) void open(v.problem.url, v.problem.judge, true); // never changes timing (FR-18)
       },
-      onPrev: () => void move((cur()?.index ?? 0) - 1),
-      onNext: () => void move((cur()?.index ?? 0) + 1),
+      onPrev: () => void move(plannedNeighbor(plan(), cur()?.index ?? 0, -1)),
+      onNext: () => void move(plannedNeighbor(plan(), cur()?.index ?? 0, 1)),
+      onBackToPlan: () => void backToPlan(),
       onReset: () => void reset(),
       onPhase: (p: SolvePhase) => {
         const v = cur();
@@ -315,7 +379,8 @@ export function useActionsCard(opts: {
           switch (k) {
             case 'defer': {
               await leaveWithFlash(v, v.index);
-              if (v.index < plan().length - 1) setIndex(v.index + 1);
+              const next = nextOf(v);
+              if (next !== null) setIndex(next);
               break;
             }
             case 'assist':
@@ -341,7 +406,8 @@ export function useActionsCard(opts: {
             case 'remove': {
               // OPEN: OQ-8 ("Remove from today" semantics); G-10: removes the plan item only.
               await tracker.removeFromToday(localDate(clock.now().wall), id);
-              setIndex((i) => Math.max(0, Math.min(i, plan().length - 1)));
+              const p = plan();
+              setIndex((i) => plannedNeighbor(p, i - 1, 1) ?? plannedNeighbor(p, i, -1) ?? 0);
               break;
             }
           }
@@ -378,7 +444,7 @@ export function useActionsCard(opts: {
 
     const openProblem = (url: string, judge: string) => open(url, judge, true);
 
-    return { handlers, judgeAccept, revise, openProblem };
+    return { handlers, judgeAccept, revise, openProblem, solveNow };
   }, [tracker, catalog, clock, platform, index, showFlash, clearFlash]);
 
   // Keys 1–4 pick the solving phase; ignored outside an attempt and in text fields / Selects (EC-20).
@@ -403,5 +469,5 @@ export function useActionsCard(opts: {
     return () => window.removeEventListener('keydown', onKey);
   }, [handlers]);
 
-  return { view, flash, handlers, judgeAccept, revise, openProblem };
+  return { view, flash, handlers, judgeAccept, revise, openProblem, solveNow };
 }

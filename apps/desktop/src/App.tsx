@@ -107,7 +107,7 @@ function Card({
 }) {
   // The card's controller lives here, not in ActionsCard, so opening Settings and coming back keeps the
   // card's state (AC-50).
-  const { view, flash, handlers, judgeAccept, revise, openProblem } = useActionsCard({
+  const { view, flash, handlers, judgeAccept, revise, openProblem, solveNow } = useActionsCard({
     tracker,
     catalog,
     platform,
@@ -144,6 +144,8 @@ function Card({
     (url: string, judge: string) => void openProblem(url, judge),
     [openProblem],
   );
+  // H-25: "Solve now" on the grid's selected problem.
+  const onSolveNow = useCallback((id: string) => void solveNow(id), [solveNow]);
   const closeSettings = useCallback(() => setSettings(null), []);
   // Launch at sign-in (Q-5) and the last recovery (Q-9), read from the shell when Settings opens.
   const [signInOn, setSignInOn] = useState<boolean | null>(null);
@@ -322,6 +324,7 @@ function Card({
                 onChallenge={onChallenge}
                 onRevise={onRevise}
                 onOpenProblem={onOpenProblem}
+                onSolveNow={onSolveNow}
               />
             }
             // OPEN: OQ-7 — Blind mode (FR-25, G-15) stays behind the card's `blind` prop until its entry
