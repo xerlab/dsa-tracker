@@ -66,14 +66,14 @@ All 49 screens, in both themes, are in [`screenshots/`](screenshots/).
 
 ## Install
 
-Installers are built by GitHub Actions on every push to `main`. Open the latest green run under **Actions → CI** and download the **packages-Windows** or **packages-Linux** artifact.
+Download the file for your system from the [**latest release**](https://github.com/xerlab/dsa-tracker/releases/latest).
 
-**Windows:** run `DSA Tracker_<version>_x64-setup.exe`. It installs for your user only, so no admin rights are needed. DSA Tracker then appears in the tray; click the icon to open it.
+**Windows:** run `DSA-Tracker_<version>_x64-setup.exe`. It installs for your user only, so no admin rights are needed. It isn't code-signed yet, so Windows may warn about an unknown publisher: choose **More info → Run anyway**. DSA Tracker then appears in the tray; click the icon to open it.
 
 **Ubuntu / Debian:**
 
 ```bash
-sudo apt install "./DSA Tracker_<version>_amd64.deb"
+sudo apt install ./DSA-Tracker_<version>_amd64.deb
 ```
 
 Start **DSA Tracker** from the app grid, then choose **Open DSA Tracker** from its tray icon in the top bar. The panel opens at the top-right. Other distributions can use the `.AppImage` (run `chmod +x` on it first) or the `.rpm`.
